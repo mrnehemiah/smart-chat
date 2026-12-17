@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Smart Chat",
+    "slug": "smart-chat",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "android": { "package": "com.smartchat.app" },
+    "ios": { "bundleIdentifier": "com.smartchat.app" },
+    "web": { "bundler": "metro" }
+  }
+}
