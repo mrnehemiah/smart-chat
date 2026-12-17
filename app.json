@@ -7,10 +7,19 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "android": {
-      "package": "com.smartchat.app"
+      "package": "com.smartchat.app",
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "POST_NOTIFICATIONS"
+      ]
     },
     "ios": {
-      "bundleIdentifier": "com.smartchat.app"
+      "bundleIdentifier": "com.smartchat.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Smart Chat hutumia kamera kwa simu za video.",
+        "NSMicrophoneUsageDescription": "Smart Chat hutumia maikrofoni kwa ujumbe wa sauti na simu."
+      }
     },
     "web": {
       "bundler": "metro",
@@ -18,6 +27,7 @@
     },
     "experiments": {
       "baseUrl": "/smart-chat"
-    }
+    },
+    "scheme": "smartchat"
   }
 }
