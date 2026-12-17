@@ -72,7 +72,6 @@ export default function App() {
     setDraft('');
     const { error } = await supabase.from('messages').insert({ conversation_id: active.id, sender_id: session.user.id, message_type: 'text', body });
     if (error) { setDraft(body); Alert.alert('Ujumbe haukutumwa', error.message); }
-    else await supabase.from('conversations').update({ last_message_at: new Date().toISOString() }).eq('id', active.id);
   }
 
   if (loading) return <Safe><ActivityIndicator color={green} size="large"/><Text style={styles.sub}>Inafungua Smart Chat…</Text></Safe>;
