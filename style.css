@@ -91,3 +91,5 @@
 .nav-dot{position:absolute;top:7px;right:calc(50% - 22px);width:7px;height:7px;border-radius:50%;background:#f28c28;border:1.5px solid white}
 @media(min-width:800px){.bottom-nav{border-radius:0 0 0 24px}}
 @media(max-width:700px){.sidebar{height:100dvh;min-height:100dvh;padding-bottom:0}.chat-list{min-height:120px}.bottom-nav{position:fixed;left:0;right:0;bottom:0;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.sidebar{padding-bottom:calc(76px + env(safe-area-inset-bottom))}.main-layout.thread-open .bottom-nav{display:none}.main-layout.thread-open .sidebar{padding-bottom:0}}
+
+.nav-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.nav-item.active .nav-icon svg{stroke-width:2.1}
