@@ -1,37 +1,44 @@
 # Smart Chat
 
-Smart Chat ni programu huru ya mawasiliano, tofauti na ZUNE Marketplace. Toleo la sasa ni web app ya HTML, CSS na JavaScript ya kawaida (hakuna React, JSX au bundler) inayotumia Supabase project yake.
+Smart Chat ni programu huru ya mawasiliano, tofauti na ZUNE Marketplace. Web app imetengenezwa kwa HTML, CSS na JavaScript ya kawaida; Supabase project yake ni tofauti.
 
-## Vilivyotekelezwa
-- Usajili na kuingia kwa email/password kupitia Supabase Auth, pamoja na uthibitisho wa email na kutuma tena uthibitisho.
-- Wasifu wa mtumiaji na kutafuta watu kwa jina au username.
+## Vilivyopo kwenye web app
+- Usajili/kuingia kwa email na password kupitia Supabase Auth.
+- Wasifu, username na kutafuta watu.
 - Mazungumzo binafsi na group chats.
-- Kutuma ujumbe wa maandishi kwa realtime.
-- Reply, edit na soft-delete ya ujumbe wako; kusambaza ujumbe wa maandishi.
-- Hali za ujumbe: imetumwa, imewasilishwa na imesomwa (ticks).
-- Reactions za ujumbe.
-- Kutuma picha, video, sauti zilizorekodiwa na faili kupitia private Supabase Storage bucket.
-- Status updates na kuangalia status.
-- Online presence na typing indicator.
-- Kuhariri jina, username na maelezo ya wasifu.
-- Responsive mobile-first interface ya Kiswahili.
+- Ujumbe wa maandishi, reply, edit, soft-delete na forward ya maandishi.
+- Message receipts: sent, delivered na read.
+- Reactions, typing indicator na online presence.
+- Picha, video, voice notes na faili kwenye private Supabase Storage.
+- Status updates za saa 24 na views.
+- WebRTC voice/video calling kwa mazungumzo binafsi; hutumia STUN servers za umma. Baadhi ya mitandao itahitaji TURN server.
+- PWA inayoweza kusakinishwa kwenye vifaa vinavyotumia browser install prompt, pamoja na app-shell caching.
+- Arifa za browser wakati app iko wazi na realtime connection inafanya kazi.
 
 ## Hosting
-GitHub Actions huangalia syntax ya JavaScript na kusambaza root ya repository kwenye GitHub Pages:
-https://mrnehemiah.github.io/smart-chat/
+GitHub Pages: https://mrnehemiah.github.io/smart-chat/
 
-## Supabase na usalama
-- Tumia publishable key pekee kwenye browser.
-- Usiweke service-role au secret key kwenye frontend.
-- RLS inapaswa kubaki imewashwa kwenye jedwali zote za data binafsi.
-- Media huhifadhiwa kwenye private bucket na hutazamwa kwa signed URLs za muda mfupi.
-- Hakikisha email confirmation, redirect URL na SMTP vimesanidiwa kwenye Supabase Auth.
+GitHub Actions huendesha ukaguzi wa JavaScript na kusambaza static site.
 
-## Bado haijakamilika / inahitaji uthibitisho
-- Push notifications za simu wakati app haijafunguliwa.
-- Voice/video calls za WebRTC.
-- End-to-end encryption (E2EE); ujumbe bado haujasimbwa mwisho hadi mwisho.
-- App za native za Android/iOS na uchapishaji wa Play Store/App Store.
-- Majaribio ya mwisho ya watumiaji wawili au zaidi, hasa group receipts, realtime typing na storage permissions.
+## Native builds
+Expo project configuration ipo pamoja na eas.json build profiles:
+- Preview Android APK: eas build --platform android --profile preview
+- Production Android App Bundle: eas build --platform android --profile production
+- iOS production: eas build --platform ios --profile production
 
-Hii bado ni MVP inayoendelea kujengwa. Usichukulie kama huduma ya production salama kikamilifu kabla ya majaribio ya mwisho na ukaguzi wa usalama.
+Build halisi bado inahitaji kuunganishwa na akaunti ya Expo/EAS, EXPO_TOKEN kwa CI, na credentials za Android/iOS. Native app bado haijalingana na feature set yote ya web.
+
+## Vitu vinavyohitaji setup ya nje au kazi ya ziada
+- **Push notifications app ikiwa imefungwa:** Web Push VAPID keys na server-side sender hazijawekwa; arifa zilizopo ni za browser wakati web app iko wazi. Expo push kwa native app pia inahitaji credentials za FCM/APNs.
+- **TURN server:** STUN pekee haiwezi kuhakikisha voice/video call inafika kwenye kila aina ya NAT/firewall.
+- **End-to-end encryption (E2EE):** bado haijatekelezwa. Ujumbe haupaswi kuchukuliwa kuwa umesimbwa kutoka kifaa hadi kifaa.
+- **Native feature parity:** Android/iOS build na majaribio ya vifaa halisi bado yanahitajika.
+- **Security settings:** Washa leaked-password protection kwenye Supabase Auth dashboard.
+
+## Usalama
+- Frontend hutumia publishable key pekee; usiweke service-role/secret key kwenye browser.
+- RLS imewashwa kwenye data ya watumiaji; realtime call/typing broadcast inaruhusiwa kwa wanachama wa mazungumzo husika pekee.
+- Media huhifadhiwa kwenye private bucket na kutolewa signed URLs za muda mfupi.
+- public.rls_auto_enable() haiwezi tena kuitwa na roles za anon au authenticated.
+
+Smart Chat bado ni MVP inayohitaji majaribio ya watumiaji wengi na ukaguzi wa usalama kabla ya kuitumia kama huduma ya uzalishaji.
