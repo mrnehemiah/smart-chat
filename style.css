@@ -266,3 +266,26 @@
 .status-story small{font-size:9px;color:var(--muted)}
 .status-strip+.status-group-label{padding-top:4px}
 .status-head-actions{display:flex;align-items:center;gap:7px}.status-archive-open{width:auto;margin:0;padding:8px 12px;font-size:11px}
+
+
+/* Dedicated Status page */
+.status-page-backdrop{position:fixed;inset:0 0 calc(76px + env(safe-area-inset-bottom));z-index:6;display:block;padding:0;background:#f6faf8;overflow:hidden}
+.status-page{width:100%;max-width:760px;height:100%;max-height:none;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px 22px;border-radius:0;box-shadow:none;overflow-y:auto;background:#f8fbf9}
+.status-page .modal-head{align-items:flex-start;padding-bottom:14px;margin-bottom:8px}
+.status-page .modal-head h3{font-size:27px;margin:3px 0}
+.status-page-subtitle{font-size:12px;color:var(--muted);margin:0}
+.status-page .status-my-card{margin:8px 0 18px;padding:15px;background:linear-gradient(120deg,#eaf7f0,#fff);box-shadow:0 8px 24px rgba(16,55,42,.045)}
+.status-page .status-my-ring{width:62px;height:62px;min-width:62px}
+.status-page .status-my-ring img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.status-page .status-feed{max-height:none;overflow:visible}
+.status-page .status-strip{padding:8px 0 20px;gap:13px}
+.status-page .status-story{flex-basis:82px}
+.status-page .status-story .status-ring{width:66px;height:66px}
+.status-page .status-story strong{font-size:11px}
+.status-page .status-group-label{padding:15px 0 9px;letter-spacing:.8px}
+.status-page .status-row{padding:13px 7px;border-radius:14px;margin:3px 0}
+.status-page .status-row .status-ring{width:52px;height:52px}
+.status-page .status-composer[hidden]{display:none}
+.status-page .status-composer{margin:14px 0 18px;box-shadow:0 8px 24px rgba(16,55,42,.045)}
+@media(min-width:701px){.status-page-backdrop{inset-bottom:0;bottom:0}.status-page{border-radius:0}}
+@media(max-width:700px){.status-page-backdrop{bottom:calc(76px + env(safe-area-inset-bottom))}.status-page{padding-left:17px;padding-right:17px}}
