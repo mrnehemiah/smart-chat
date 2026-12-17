@@ -47,3 +47,4 @@
 .group-person small{font-size:11px;color:var(--muted)}
 #group-create{margin-top:14px}
 .composer{align-items:center}
+\n.voice-btn{width:42px;min-width:42px;height:44px;border:1px solid var(--line);border-radius:14px;background:#f7faf8;color:var(--green);font-size:18px}.voice-btn.recording{background:#fff0ef;border-color:#f2b8b4;color:#bd4039;animation:recordPulse 1.2s infinite}.voice-btn:disabled{opacity:.55}.message-audio{display:block;width:min(100%,280px);height:42px;max-width:100%}@keyframes recordPulse{50%{box-shadow:0 0 0 6px #e94b4b20}}\n
