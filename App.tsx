@@ -12,7 +12,8 @@ export default function App(){
  const [session,setSession]=useState<any>(null),[loading,setLoading]=useState(true);
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[name,setName]=useState(''),[register,setRegister]=useState(false),[busy,setBusy]=useState(false);
  const [chats,setChats]=useState<Chat[]>([]),[active,setActive]=useState<Chat|null>(null),[messages,setMessages]=useState<Message[]>([]),[draft,setDraft]=useState('');
- const [tab,setTab]=useState('Chats'),[search,setSearch]=useState('');\n const [newChat,setNewChat]=useState(false),[peopleQuery,setPeopleQuery]=useState(''),[people,setPeople]=useState<any[]>([]),[peopleBusy,setPeopleBusy]=useState(false),[starting,setStarting]=useState<string|null>(null);
+ const [tab,setTab]=useState('Chats'),[search,setSearch]=useState('');
+ const [newChat,setNewChat]=useState(false),[peopleQuery,setPeopleQuery]=useState(''),[people,setPeople]=useState<any[]>([]),[peopleBusy,setPeopleBusy]=useState(false),[starting,setStarting]=useState<string|null>(null);
  useEffect(()=>{supabase.auth.getSession().then(({data})=>{setSession(data.session);setLoading(false)});const {data}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s));return()=>data.subscription.unsubscribe()},[]);
  useEffect(()=>{if(session?.user)loadChats();else setChats([])},[session?.user?.id]);
  async function loadChats(){const {data,error}=await supabase.from('conversation_members').select('conversation_id,conversations(id,type,title,last_message_at)').eq('user_id',session.user.id);if(error){console.warn(error.message);return}setChats((data||[]).map((r:any)=>r.conversations).filter(Boolean).sort((a:Chat,b:Chat)=>new Date(b.last_message_at||0).getTime()-new Date(a.last_message_at||0).getTime()))}
