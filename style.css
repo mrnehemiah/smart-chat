@@ -143,3 +143,69 @@
 .resend-confirmation{font-size:12px}
 @media(max-width:480px){.auth-screen{padding:26px 17px 20px;justify-content:center}.auth-brand{margin-bottom:21px}.auth-brand .brand-mark{width:60px;height:60px;border-radius:21px}.auth-brand .brand-name{font-size:27px}.auth-card{padding:24px 20px 19px;border-radius:24px}.auth-card h2{font-size:23px}.auth-footer{max-width:300px}}
 @media(max-height:720px){.auth-screen{align-items:flex-start;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:18px}.auth-brand{margin-bottom:15px}.auth-brand .brand-mark{width:54px;height:54px;margin-bottom:8px}.auth-brand .brand-name{font-size:24px}.auth-pills{margin-top:9px}.auth-card{padding-top:20px;padding-bottom:17px}.auth-card-top{margin-bottom:17px}.auth-input-wrap{margin-bottom:12px}.auth-footer{margin-top:10px}}
+
+
+/* Smart Chat home refresh: clear header, search, empty state and always-visible tabs */
+.app-shell{overflow:visible}
+.main-layout{min-height:calc(100dvh - 82px)}
+.sidebar{min-height:calc(100dvh - 82px);padding-bottom:12px}
+.topbar{padding:25px 20px 18px;gap:10px}
+.brand-heading{min-width:0}
+.heading{font:800 29px Manrope,sans-serif;letter-spacing:-1px;margin:5px 0 0;color:#14251f}
+.header-actions{gap:8px;align-items:center}
+.header-actions .icon-btn{width:44px;height:44px;border-radius:16px;background:#fff;border:1px solid #e5eee9;box-shadow:0 3px 12px rgba(15,69,48,.035);color:#087f65}
+.header-actions .icon-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.header-actions .primary-icon{background:linear-gradient(145deg,#e8f6ef,#f8fcfa);border-color:#d9ece2}
+.header-actions .primary-icon svg{width:25px;height:25px;stroke-width:2}
+.profile-chip{width:48px;height:48px;border-radius:17px;background:linear-gradient(145deg,#e6f5ed,#d8efe4);font-size:16px;box-shadow:inset 0 1px 0 #fff}
+.search-shell{display:flex;align-items:center;gap:11px;margin:3px 20px 22px;padding:0 16px;height:56px;border:1px solid #e2ece6;border-radius:18px;background:#f7faf8;box-shadow:0 3px 10px rgba(20,55,40,.025)}
+.search-shell .search-icon{display:grid;place-items:center;color:#82978c;flex:0 0 auto}
+.search-shell .search-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.search-shell .search-input{height:100%;padding:0;border:0;background:transparent;box-shadow:none!important;font-size:14px;color:#21382d}
+.search-shell .search-input::placeholder{color:#8e9b94}
+.section-heading-row{display:flex;align-items:center;justify-content:space-between;padding:0 20px 11px}
+.section-heading-row .section-label{padding:0;color:#81958a;font-size:11px;letter-spacing:1.6px}
+.filter-chip{border:1px solid #e1eee7;border-radius:20px;background:#f4faf6;color:#087f65;font-size:11px;font-weight:700;padding:6px 12px}
+.chat-list{min-height:220px;overflow-y:auto}
+.chat-row{padding:14px 20px;gap:13px;border-top:1px solid #f1f5f2}
+.chat-row .avatar{width:52px;height:52px;border-radius:18px}
+.empty-state{padding:44px 25px 36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:300px}
+.empty-state .empty-icon{width:78px;height:78px;border-radius:27px;margin:0 auto 18px;box-shadow:inset 0 1px 0 #fff}
+.empty-state .empty-icon svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.empty-state strong{font-size:17px;letter-spacing:-.25px;margin-bottom:7px}
+.empty-state>span{font-size:13px;line-height:1.6;max-width:280px;color:#8a9991}
+.empty-action{border:0;border-radius:13px;padding:11px 18px;margin-top:17px;background:linear-gradient(110deg,#087f65,#0b9b79);color:#fff;font-weight:800;font-size:12px;box-shadow:0 7px 18px #087f6525}
+.empty-action:active{transform:scale(.97)}
+.bottom-nav{position:fixed!important;left:50%!important;right:auto!important;bottom:0!important;transform:translateX(-50%);width:min(100%,1100px);z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);border-top:1px solid rgba(220,235,227,.95);backdrop-filter:blur(24px) saturate(1.55);-webkit-backdrop-filter:blur(24px) saturate(1.55);box-shadow:0 -8px 28px rgba(18,67,49,.075)}
+.nav-item{position:relative;min-width:0;min-height:56px;border:0;border-radius:16px;background:transparent;color:#8a9a92;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:700;transition:background .2s ease,color .2s ease,transform .2s ease}
+.nav-item svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-item span{white-space:nowrap}
+.nav-item.active{color:#087f65;background:linear-gradient(145deg,#eaf7f1,#f5fbf8)}
+.nav-item.active svg{stroke-width:2.15}
+.nav-dot{position:absolute;top:6px;right:calc(50% - 21px);width:7px;height:7px;border-radius:50%;background:#f28c28;border:1.5px solid white}
+.main-layout{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+@media(max-width:700px){
+ .main-layout{display:block;min-height:calc(100dvh - 76px);padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+ .sidebar{min-height:calc(100dvh - 76px);padding-bottom:0}
+ .content-panel{display:none}
+ .main-layout.thread-open{padding-bottom:0}
+ .main-layout.thread-open .sidebar{display:none}
+ .main-layout.thread-open .content-panel{display:flex;position:fixed;inset:0;z-index:45;min-height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+ .main-layout.thread-open+.bottom-nav{display:none}
+ .topbar{padding:20px 18px 16px;padding-top:max(18px,env(safe-area-inset-top))}
+ .heading{font-size:28px}
+ .header-actions{gap:7px}
+ .header-actions .icon-btn{width:40px;height:40px;border-radius:14px}
+ .profile-chip{width:43px;height:43px;border-radius:15px}
+ .search-shell{margin:3px 18px 23px;height:54px;border-radius:17px}
+ .section-heading-row{padding-left:19px;padding-right:19px}
+ .chat-list{min-height:260px}
+ .empty-state{min-height:330px;padding-top:54px}
+ .bottom-nav{width:100%;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));border-radius:0}
+ .nav-item{min-height:55px;font-size:10px}
+}
+@media(min-width:701px){
+ .bottom-nav{border-radius:18px 18px 0 0}
+ .main-layout{padding-bottom:88px}
+ .sidebar{min-height:calc(100dvh - 88px)}
+}
