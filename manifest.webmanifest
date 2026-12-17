@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Smart Chat",
+  "short_name": "Smart Chat",
+  "description": "Ungana na watu wako kupitia Smart Chat.",
+  "lang": "sw",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f8f6",
+  "theme_color": "#087f65",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
