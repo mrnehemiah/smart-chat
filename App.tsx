@@ -27,7 +27,64 @@ export default function App(){
  const visibleChats=useMemo(()=>chats.filter(c=>(c.title||'Mazungumzo binafsi').toLowerCase().includes(search.toLowerCase())),[chats,search]);
  if(loading)return <Safe><ActivityIndicator color={C.green} size="large"/><Text style={s.muted}>Inaandaa Smart Chat…</Text></Safe>;
  if(!session)return <Safe style={s.auth}><StatusBar barStyle="dark-content"/><View style={s.authBrand}><View style={s.logo}><Text style={s.logoGlyph}>✦</Text></View><Text style={s.brand}>Smart Chat</Text><Text style={s.tagline}>Karibu. Ungana na watu wako.</Text></View><View style={s.authCard}><Text style={s.h1}>{register?'Tengeneza akaunti':'Karibu tena'}</Text><Text style={s.muted}>{register?'Fungua akaunti yako ya Smart Chat.':'Ingia ili kuendelea na mazungumzo yako.'}</Text>{register&&<Field value={name} onChangeText={setName} placeholder="Jina lako"/>}<Field value={email} onChangeText={setEmail} placeholder="Email" autoCapitalize="none" keyboardType="email-address"/><Field value={password} onChangeText={setPassword} placeholder="Password" secureTextEntry/><Pressable style={s.primary} onPress={auth} disabled={busy}>{busy?<ActivityIndicator color="#fff"/>:<Text style={s.primaryText}>{register?'Jisajili':'Ingia'}</Text>}</Pressable><Pressable onPress={()=>setRegister(!register)}><Text style={s.link}>{register?'Tayari una akaunti? Ingia':'Huna akaunti? Jisajili'}</Text></Pressable></View><Text style={s.foot}>Bure kutumia · Hakuna ada ya usajili</Text></Safe>;
- if(newChat)return <Safe style={s.page}><StatusBar barStyle="dark-content"/><View style={s.chatHeader}><Pressable onPress={()=>setNewChat(false)} style={s.backBtn}><Text style={s.backGlyph}>‹</Text></Pressable><View style={{flex:1}}><Text style={s.chatTitle}>Anzisha mazungumzo</Text><Text style={s.online}>Tafuta watumiaji wa Smart Chat</Text></View></View><View style={s.peopleSearch}><Text style={s.searchIcon}>⌕</Text><TextInput value={peopleQuery} onChangeText={findPeople} placeholder="Tafuta kwa jina au username..." placeholderTextColor={C.muted} style={s.searchInput}/></View>{peopleBusy?<ActivityIndicator color={C.green} style={{marginTop:24}}/>:<FlatList style={{width:'100%'}} data={people} keyExtractor={p=>p.id} renderItem={({item})=><Pressable style={s.chatRow} onPress={()=>startDirectChat(item)} disabled={!!starting}><View style={s.chatAvatar}><Text style={s.chatAvatarText}>{initials(item.display_name||item.username||'S')}</Text></View><View style={s.chatInfo}><Text style={s.rowName}>{item.display_name||item.username}</Text><Text style={s.lastMessage}>{item.username?'@'+item.username:'Mtumiaji wa Smart Chat'}</Text></View>{starting===item.id?<ActivityIndicator color={C.green}/>:<Text style={s.chevron}>›</Text>}</Pressable>} ListEmptyComponent={<View style={s.emptyCard}><View style={s.emptyIcon}><Text style={{fontSize:27}}>⌕</Text></View><Text style={s.emptyTitle}>{peopleQuery.length<2?'Tafuta mtu wa kuzungumza naye':'Hakuna mtumiaji aliyepatikana'}</Text><Text style={s.emptyText}>Andika angalau herufi mbili za jina au username.</Text></View>}/></Safe>;
+ if (newChat) {
+  return (
+   <Safe style={s.page}>
+    <StatusBar barStyle="dark-content" />
+    <View style={s.chatHeader}>
+     <Pressable onPress={() => setNewChat(false)} style={s.backBtn}>
+      <Text style={s.backGlyph}>‹</Text>
+     </Pressable>
+     <View style={{flex:1}}>
+      <Text style={s.chatTitle}>Anzisha mazungumzo</Text>
+      <Text style={s.online}>Tafuta watumiaji wa Smart Chat</Text>
+     </View>
+    </View>
+    <View style={s.peopleSearch}>
+     <Text style={s.searchIcon}>⌕</Text>
+     <TextInput
+      value={peopleQuery}
+      onChangeText={findPeople}
+      placeholder="Tafuta kwa jina au username..."
+      placeholderTextColor={C.muted}
+      style={s.searchInput}
+     />
+    </View>
+    {peopleBusy ? (
+     <ActivityIndicator color={C.green} style={{marginTop:24}} />
+    ) : (
+     <FlatList
+      style={{width:'100%'}}
+      data={people}
+      keyExtractor={(person) => person.id}
+      renderItem={({item}) => (
+       <Pressable
+        style={s.chatRow}
+        onPress={() => startDirectChat(item)}
+        disabled={!!starting}
+       >
+        <View style={s.chatAvatar}>
+         <Text style={s.chatAvatarText}>{initials(item.display_name || item.username || 'S')}</Text>
+        </View>
+        <View style={s.chatInfo}>
+         <Text style={s.rowName}>{item.display_name || item.username}</Text>
+         <Text style={s.lastMessage}>{item.username ? '@' + item.username : 'Mtumiaji wa Smart Chat'}</Text>
+        </View>
+        {starting === item.id ? <ActivityIndicator color={C.green} /> : <Text style={s.chevron}>›</Text>}
+       </Pressable>
+      )}
+      ListEmptyComponent={
+       <View style={s.emptyCard}>
+        <View style={s.emptyIcon}><Text style={{fontSize:27}}>⌕</Text></View>
+        <Text style={s.emptyTitle}>{peopleQuery.length < 2 ? 'Tafuta mtu wa kuzungumza naye' : 'Hakuna mtumiaji aliyepatikana'}</Text>
+        <Text style={s.emptyText}>Andika angalau herufi mbili za jina au username.</Text>
+       </View>
+      }
+     />
+    )}
+   </Safe>
+  );
+ }
  if(active)return <Safe style={s.chatPage}><StatusBar barStyle="dark-content"/><View style={s.chatHeader}><Pressable onPress={()=>setActive(null)} style={s.backBtn}><Text style={s.backGlyph}>‹</Text></Pressable><View style={s.avatarSmall}><Text style={s.avatarText}>{initials(active.title||'Smart Chat')}</Text></View><View style={{flex:1}}><Text style={s.chatTitle}>{active.title||'Mazungumzo binafsi'}</Text><Text style={s.online}>Mazungumzo</Text></View><Pressable style={s.headerIcon}><Text style={s.iconGlyph}>⋯</Text></Pressable></View><FlatList style={{flex:1,width:'100%'}} data={messages} keyExtractor={m=>m.id} contentContainerStyle={s.messageList} renderItem={({item})=>{const mine=item.sender_id===session.user.id;return <View style={[s.bubble,mine?s.mine:s.theirs]}><Text style={{color:mine?'#fff':C.dark,fontSize:15,lineHeight:21}}>{item.deleted_at?'Ujumbe umefutwa':item.body}</Text><Text style={[s.msgTime,mine&&{color:'#D8F2E8'}]}>{time(item.created_at)}</Text></View>}} ListEmptyComponent={<View style={s.chatEmpty}><Text style={{fontSize:32}}>👋</Text><Text style={s.chatEmptyTitle}>Anza mazungumzo</Text><Text style={s.muted}>Ujumbe wako utaonekana hapa.</Text></View>}/><KeyboardAvoidingView style={{width:'100%'}} behavior={Platform.OS==='ios'?'padding':undefined}><View style={s.composer}><Pressable style={s.attach}><Text style={s.iconGlyph}>＋</Text></Pressable><TextInput value={draft} onChangeText={setDraft} placeholder="Andika ujumbe..." placeholderTextColor={C.muted} style={s.compose}/><Pressable style={s.send} onPress={send}><Text style={{color:'#fff',fontSize:19}}>➤</Text></Pressable></View></KeyboardAvoidingView></Safe>;
  return <Safe style={s.page}><StatusBar barStyle="dark-content"/><View style={s.header}><View style={s.headerCopy}><Text style={s.eyebrow}>SMART CHAT</Text><Text style={s.welcome}>{tab==='Chats'?'Ujumbe':tab==='Updates'?'Updates':tab==='Calls'?'Simu':'Mipangilio'}</Text><Text style={s.headerHint}>{tab==='Chats'?'Endelea kuwasiliana na watu wako':'Sehemu yako ya mawasiliano'}</Text></View><View style={{flexDirection:'row',alignItems:'center',gap:9}}><Pressable style={s.newChatBtn} onPress={()=>setNewChat(true)}><Text style={s.newChatGlyph}>＋</Text></Pressable><Pressable style={s.profile} onPress={()=>setTab('Settings')}><Text style={s.profileText}>{initials(session.user.email||'S')}</Text><View style={s.profileDot}/></Pressable></View></View>
  {tab==='Chats'?<><View style={s.searchBox}><Text style={s.searchIcon}>⌕</Text><TextInput value={search} onChangeText={setSearch} placeholder="Tafuta mazungumzo..." placeholderTextColor={C.muted} style={s.searchInput}/><Pressable onPress={()=>setSearch('')}><Text style={s.clear}>×</Text></Pressable></View><View style={s.quickRow}><View><Text style={s.sectionTitle}>Watu wako</Text><Text style={s.sectionSub}>Anza kuwasiliana kwa urahisi</Text></View><View style={s.countPill}><Text style={s.countText}>{chats.length} CHATS</Text></View></View><View style={s.listHeader}><Text style={s.listTitle}>MAZUNGUMZO YA KARIBUNI</Text><Pressable onPress={loadChats}><Text style={s.refresh}>Sasisha ↻</Text></Pressable></View><FlatList style={{width:'100%'}} data={visibleChats} keyExtractor={c=>c.id} renderItem={({item})=><Pressable style={s.chatRow} onPress={()=>openChat(item)}><View style={s.chatAvatar}><Text style={s.chatAvatarText}>{initials(item.title||'SC')}</Text><View style={s.avatarOnline}/></View><View style={s.chatInfo}><View style={s.rowTop}><Text style={s.rowName} numberOfLines={1}>{item.title||'Mazungumzo binafsi'}</Text><Text style={s.rowTime}>{time(item.last_message_at)}</Text></View><Text style={s.lastMessage} numberOfLines={1}>Gusa hapa kufungua mazungumzo</Text></View><Text style={s.chevron}>›</Text></Pressable>} ListEmptyComponent={<View style={s.emptyCard}><View style={s.emptyIcon}><Text style={{fontSize:27}}>✉</Text></View><Text style={s.emptyTitle}>{search?'Hakuna matokeo':'Bado hakuna mazungumzo'}</Text><Text style={s.emptyText}>{search?'Jaribu jina lingine.':'Mazungumzo yako yataonekana hapa utakapoanza kuwasiliana.'}</Text></View>}/></>:tab==='Settings'?<View style={s.settingsCard}><View style={s.settingsAvatar}><Text style={s.avatarText}>{initials(session.user.email||'S')}</Text></View><Text style={s.settingsName}>Akaunti yangu</Text><Text style={s.muted}>{session.user.email}</Text><View style={s.settingLine}><Text style={s.settingIcon}>◉</Text><View style={{flex:1}}><Text style={s.settingTitle}>Akaunti</Text><Text style={s.settingSub}>Taarifa za kuingia</Text></View><Text style={s.chevron}>›</Text></View><View style={s.settingLine}><Text style={s.settingIcon}>盾</Text><View style={{flex:1}}><Text style={s.settingTitle}>Faragha na usalama</Text><Text style={s.settingSub}>Mipangilio ya akaunti</Text></View><Text style={s.chevron}>›</Text></View><Pressable style={s.logout} onPress={()=>supabase.auth.signOut()}><Text style={s.logoutText}>Toka kwenye akaunti</Text></Pressable></View>:<View style={s.emptyCard}><View style={s.emptyIcon}><Text style={{fontSize:27}}>{tab==='Calls'?'☎':'◉'}</Text></View><Text style={s.emptyTitle}>{tab==='Calls'?'Simu zako':'Status na updates'}</Text><Text style={s.emptyText}>{tab==='Calls'?'Historia ya simu itaonekana hapa kadri kipengele cha simu kinavyojengwa.':'Updates za watu unaowasiliana nao zitaonekana hapa.'}</Text></View>}
