@@ -31,3 +31,19 @@
 .status-date{position:absolute;bottom:22px;font-size:11px;opacity:.8}
 .profile-editor{width:100%}
 .profile-editor .modal-head{margin-bottom:18px}
+
+/* Private media sharing and group creation */
+.attach-btn{width:42px;min-width:42px;height:44px;border:1px solid var(--line);border-radius:14px;display:grid;place-items:center;color:var(--green);font-size:25px;cursor:pointer;background:#f7faf8}
+.attach-btn:active{transform:scale(.96)}
+.message-image{display:block;max-width:min(100%,260px);max-height:280px;object-fit:cover;border-radius:12px}
+.media-link{display:block;line-height:0}
+.message-video{display:block;width:min(100%,280px);max-height:300px;border-radius:12px;background:#111}
+.file-attachment{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;background:#ffffff20;border:1px solid #ffffff30;border-radius:12px;color:inherit;text-decoration:none;font-size:12px;overflow-wrap:anywhere}
+.bubble.theirs .file-attachment{background:#f0f8f4;border-color:#dcece4;color:#245d49}
+.attachment-placeholder{font-size:12px;opacity:.75}
+.group-person{display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid var(--line);font-size:13px}
+.group-person input{width:18px;height:18px;accent-color:var(--green)}
+.group-person span{display:flex;flex-direction:column;gap:3px}
+.group-person small{font-size:11px;color:var(--muted)}
+#group-create{margin-top:14px}
+.composer{align-items:center}
