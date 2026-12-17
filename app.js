@@ -131,11 +131,16 @@ async function startDirectChat(person,modal){
   const {data:created,error}=await supabase.from('conversations').insert({type:'direct',title:person.display_name||person.username||'Mazungumzo binafsi',created_by:me}).select('id,type,title,last_message_at').single();
   if(error){notify('Imeshindikana kuunda chat: '+error.message);return}
   conv=created;
-  const {error:membersError}=await supabase.from('conversation_members').insert([
-   {conversation_id:conv.id,user_id:me,role:'owner',added_by:me},
-   {conversation_id:conv.id,user_id:person.id,role:'member',added_by:me}
-  ]);
-  if(membersError){notify('Chat imeundwa lakini washiriki hawajaongezwa: '+membersError.message);return}
+  // Add the creator first. RLS requires the creator to be a member
+  // before they can add another participant to this conversation.
+  const {error:ownerError}=await supabase.from('conversation_members').insert({
+   conversation_id:conv.id,user_id:me,role:'owner',added_by:me
+  });
+  if(ownerError){notify('Imeshindikana kujiunga na chat: '+ownerError.message);return}
+  const {error:memberError}=await supabase.from('conversation_members').insert({
+   conversation_id:conv.id,user_id:person.id,role:'member',added_by:me
+  });
+  if(memberError){notify('Chat imeundwa lakini mshiriki wa pili hajaongezwa: '+memberError.message);return}
  }
  modal?.remove();
  await loadChats();
