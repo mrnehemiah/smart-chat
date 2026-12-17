@@ -93,3 +93,53 @@
 @media(max-width:700px){.sidebar{height:100dvh;min-height:100dvh;padding-bottom:0}.chat-list{min-height:120px}.bottom-nav{position:fixed;left:0;right:0;bottom:0;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.sidebar{padding-bottom:calc(76px + env(safe-area-inset-bottom))}.main-layout.thread-open .bottom-nav{display:none}.main-layout.thread-open .sidebar{padding-bottom:0}}
 
 .nav-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.nav-item.active .nav-icon svg{stroke-width:2.1}
+
+
+/* Smart Chat premium authentication */
+.auth-screen{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;padding:34px 20px 22px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% -8%,rgba(14,166,125,.19),transparent 43%),linear-gradient(160deg,#f4fbf7 0%,#fbfdfc 48%,#edf7f2 100%)}
+.auth-wrap{position:relative;z-index:1;width:min(100%,440px);display:flex;flex-direction:column;align-items:center}
+.auth-glow{position:absolute;z-index:-1;border-radius:50%;filter:blur(2px);pointer-events:none}
+.auth-glow-one{width:250px;height:250px;top:8%;left:-125px;background:radial-gradient(circle,#bfe9d7aa,transparent 70%)}
+.auth-glow-two{width:280px;height:280px;right:-145px;bottom:5%;background:radial-gradient(circle,#d5eee3aa,transparent 70%)}
+.auth-brand{text-align:center;margin:0 0 24px;width:100%}
+.auth-brand .brand-mark{position:relative;width:66px;height:66px;margin:0 auto 12px;border-radius:23px;background:linear-gradient(145deg,#10a982 0%,#08765f 72%);box-shadow:0 14px 30px rgba(8,127,101,.24),inset 0 1px 0 #ffffff55}
+.auth-brand .brand-mark svg{width:39px;height:39px;color:#fff}
+.brand-online{position:absolute;right:-2px;bottom:1px;width:14px;height:14px;border-radius:50%;background:#39d98a;border:3px solid #f5fbf8}
+.auth-brand .brand-name{font:800 29px Manrope,sans-serif;letter-spacing:-1.1px;margin:0;color:#172c24}
+.auth-brand .brand-name span{color:var(--green)}
+.auth-brand .tagline{font-size:13px;margin-top:5px;color:#71857b}
+.auth-pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.auth-pills span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #dcece4;background:#ffffffa8;border-radius:30px;color:#648074;font-size:10px;font-weight:700}
+.auth-pills b{width:6px;height:6px;border-radius:50%;background:#21b77f}
+.auth-card{width:100%;padding:27px 26px 21px;border:1px solid rgba(220,235,227,.95);border-radius:27px;background:rgba(255,255,255,.94);box-shadow:0 22px 65px rgba(17,69,48,.10),0 2px 8px rgba(17,69,48,.035);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.auth-card-top{margin-bottom:23px}
+.auth-kicker{font-size:9px;letter-spacing:2px;font-weight:800;color:var(--green);margin-bottom:8px}
+.auth-card h2{font:800 25px Manrope,sans-serif;letter-spacing:-.7px;margin:0 0 7px;color:#172c24}
+.auth-card .muted{font-size:12px;line-height:1.6;margin:0;color:#819087}
+.auth-label{display:block;font-size:11px;font-weight:800;color:#3e5d4f;margin:0 0 7px 2px}
+.auth-input-wrap{position:relative;margin:0 0 16px}
+.auth-input-wrap .field{height:51px;width:100%;margin:0;padding:0 46px 0 43px;border-radius:14px;border:1px solid #e2ece6;background:#f9fcfa;color:#1c3329;font-size:13px;transition:border-color .18s,box-shadow .18s,background .18s}
+.auth-input-wrap .field:focus{border-color:#69b99a;background:#fff;box-shadow:0 0 0 4px rgba(8,127,101,.09)}
+.auth-input-wrap .field::placeholder{color:#a2aea8}
+.auth-input-icon{position:absolute;z-index:1;left:15px;top:50%;transform:translateY(-50%);font-size:17px;color:#78a18e;line-height:1}
+.auth-password-heading{display:flex;justify-content:space-between;align-items:center}
+.auth-secure-note{font-size:10px;color:#7b9b8a;margin:0 2px 7px}
+.password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:#789588;font-size:17px}
+.password-toggle:active{background:#eaf5ef}
+.auth-submit{height:52px;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:3px;border-radius:15px;padding:0 17px;background:linear-gradient(105deg,#087f65,#0ca47c);box-shadow:0 10px 22px rgba(8,127,101,.2);font-size:13px;letter-spacing:.1px;transition:transform .18s,box-shadow .18s}
+.auth-submit:hover{box-shadow:0 13px 26px rgba(8,127,101,.25);transform:translateY(-1px)}
+.auth-submit:active{transform:scale(.985)}
+.auth-submit:disabled{transform:none}
+.auth-submit-arrow{font-size:19px;font-weight:500;line-height:1}
+.auth-switch{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;margin-top:15px;color:#84938b;font-size:11px}
+.auth-switch .text-button{padding:4px 3px;font-size:11px}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:16px 0 12px;color:#a3b2aa;font-size:8px;font-weight:800;letter-spacing:2px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:#edf2ef}
+.auth-trust{display:flex;justify-content:center;align-items:center;gap:6px;color:#7b8e84;font-size:10px}
+.auth-trust>span:first-child{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#e6f6ed;color:#14966c;font-size:10px;font-weight:900}
+.trust-dot{color:#c1cec6}
+.auth-footer{font-size:10px;color:#91a198;text-align:center;margin-top:16px;line-height:1.5}
+.auth-feedback{overflow-wrap:anywhere}
+.resend-confirmation{font-size:12px}
+@media(max-width:480px){.auth-screen{padding:26px 17px 20px;justify-content:center}.auth-brand{margin-bottom:21px}.auth-brand .brand-mark{width:60px;height:60px;border-radius:21px}.auth-brand .brand-name{font-size:27px}.auth-card{padding:24px 20px 19px;border-radius:24px}.auth-card h2{font-size:23px}.auth-footer{max-width:300px}}
+@media(max-height:720px){.auth-screen{align-items:flex-start;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:18px}.auth-brand{margin-bottom:15px}.auth-brand .brand-mark{width:54px;height:54px;margin-bottom:8px}.auth-brand .brand-name{font-size:24px}.auth-pills{margin-top:9px}.auth-card{padding-top:20px;padding-bottom:17px}.auth-card-top{margin-bottom:17px}.auth-input-wrap{margin-bottom:12px}.auth-footer{margin-top:10px}}
