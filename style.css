@@ -265,3 +265,4 @@
 .status-story strong{font-size:10px;max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status-story small{font-size:9px;color:var(--muted)}
 .status-strip+.status-group-label{padding-top:4px}
+.status-head-actions{display:flex;align-items:center;gap:7px}.status-archive-open{width:auto;margin:0;padding:8px 12px;font-size:11px}
