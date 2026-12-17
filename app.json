@@ -6,8 +6,18 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "android": { "package": "com.smartchat.app" },
-    "ios": { "bundleIdentifier": "com.smartchat.app" },
-    "web": { "bundler": "metro" }
+    "android": {
+      "package": "com.smartchat.app"
+    },
+    "ios": {
+      "bundleIdentifier": "com.smartchat.app"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "experiments": {
+      "baseUrl": "/smart-chat"
+    }
   }
 }
