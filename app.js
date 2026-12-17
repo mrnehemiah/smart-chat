@@ -4,7 +4,7 @@ const SUPABASE_KEY = 'sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy';
 const AUTH_REDIRECT_URL = 'https://mrnehemiah.github.io/smart-chat/';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const root=document.getElementById('app');
-const state={session:null,profile:null,navTab:'messages',chats:[],active:null,messages:[],channel:null,deliveryChannel:null,search:'',people:[],peopleQuery:'',busy:false,mode:'login',statusItems:[],reactions:{},mediaUrls:{},recorder:null,recordChunks:[],channelReady:false,typingTimer:null,typingHideTimer:null,typingSentAt:0,receipts:{},replyTo:null,callChannel:null,call:null,swRegistration:null,installPrompt:null,inboxChannel:null};
+const state={session:null,profile:null,navTab:'messages',chats:[],active:null,messages:[],channel:null,deliveryChannel:null,search:'',people:[],peopleQuery:'',busy:false,mode:'login',statusItems:[],reactions:{},mediaUrls:{},recorder:null,recordChunks:[],channelReady:false,typingTimer:null,typingHideTimer:null,typingSentAt:0,receipts:{},replyTo:null,callChannel:null,call:null,swRegistration:null,installPrompt:null,inboxChannel:null,inboxFilter:'all',unreadChatIds:[]};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const initials=s=>String(s||'S').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
 const clock=v=>v?new Date(v).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
@@ -15,12 +15,26 @@ document.getElementById('toggle-auth').onclick=()=>{state.mode=state.mode==='sig
 document.getElementById('toggle-password').onclick=()=>{const input=document.getElementById('auth-password');const visible=input.type==='password';input.type=visible?'text':'password';document.getElementById('toggle-password').setAttribute('aria-label',visible?'Ficha password':'Onyesha password');document.getElementById('toggle-password').textContent=visible?'◎':'◉'};
 document.getElementById('auth-form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,fd=new FormData(form),email=String(fd.get('email')||'').trim(),password=String(fd.get('password')||''),signup=state.mode==='signup',btn=form.querySelector('button[type=submit]');let note=form.querySelector('.auth-feedback');if(!note){note=document.createElement('div');note.className='auth-feedback';note.style.cssText='margin-top:14px;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5;display:none';form.append(note)}const show=(msg,ok=false)=>{note.textContent=msg;note.style.display='block';note.style.background=ok?'#e9f7ef':'#fff0ef';note.style.color=ok?'#176344':'#a43c35'};btn.disabled=true;btn.querySelector('span').textContent=signup?'Inatuma usajili…':'Inaingia…';try{const result=signup?await supabase.auth.signUp({email,password,options:{data:{display_name:String(fd.get('name')||'').trim()||'Smart Chat user'},emailRedirectTo:AUTH_REDIRECT_URL}}):await supabase.auth.signInWithPassword({email,password});if(result.error){show(result.error.message);return}if(signup){if(result.data.session){state.session=result.data.session;show('Usajili umefanikiwa. Tunaandaa akaunti yako…',true);await boot()}else{show('Ombi la usajili limepokelewa. Fungua email yako na ubofye kiungo cha uthibitisho kabla ya kuingia. Ikiwa email haijafika, angalia Spam/Junk.',true);let resend=form.querySelector('.resend-confirmation');if(!resend){resend=document.createElement('button');resend.type='button';resend.className='text-button resend-confirmation';resend.textContent='Tuma tena email ya uthibitisho';resend.style.display='block';note.after(resend)}resend.onclick=async()=>{resend.disabled=true;resend.textContent='Inatuma tena…';const sent=await supabase.auth.resend({type:'signup',email,options:{emailRedirectTo:AUTH_REDIRECT_URL}});if(sent.error)show('Imeshindikana kutuma tena: '+sent.error.message);else show('Email ya uthibitisho imetumwa tena. Angalia Inbox na Spam/Junk.',true);resend.disabled=false;resend.textContent='Tuma tena email ya uthibitisho';}}}else if(result.data.session){state.session=result.data.session;await boot()}else show('Uingiaji haujakamilika. Hakikisha email imethibitishwa.')}catch(err){console.error('Smart Chat auth error:',err);show('Hitilafu ya muunganisho: '+(err?.message||'Jaribu tena baada ya muda.'))}finally{btn.disabled=false;btn.querySelector('span').textContent=signup?'Fungua akaunti':'Ingia kwenye akaunti'}};
 }
-async function loadChats(){const {data,error}=await supabase.from('conversation_members').select('conversation_id,conversations(id,type,title,last_message_at)').eq('user_id',state.session.user.id);if(error){notify('Imeshindikana kupakia chats: '+error.message);return}state.chats=(data||[]).map(x=>x.conversations).filter(Boolean).sort((a,b)=>new Date(b.last_message_at||0)-new Date(a.last_message_at||0));renderHome()}
+async function loadChats(){const {data,error}=await supabase.from('conversation_members').select('conversation_id,conversations(id,type,title,last_message_at)').eq('user_id',state.session.user.id);if(error){notify('Imeshindikana kupakia chats: '+error.message);return}state.chats=(data||[]).map(x=>x.conversations).filter(Boolean).sort((a,b)=>new Date(b.last_message_at||0)-new Date(a.last_message_at||0));await refreshUnreadChats();renderHome()}
+
+async function refreshUnreadChats(){
+ const ids=state.chats.map(c=>c.id);state.unreadChatIds=[];
+ if(!ids.length||!state.session)return;
+ const {data:msgs,error}=await supabase.from('messages').select('id,conversation_id,sender_id,created_at').in('conversation_id',ids).neq('sender_id',state.session.user.id).is('deleted_at',null).order('created_at',{ascending:false}).limit(500);
+ if(error){console.warn('Unread messages:',error.message);return}
+ const latest=new Map();(msgs||[]).forEach(m=>{if(!latest.has(m.conversation_id))latest.set(m.conversation_id,m)});
+ const messageIds=[...latest.values()].map(m=>m.id);if(!messageIds.length)return;
+ const {data:receipts,error:receiptError}=await supabase.from('message_receipts').select('message_id,read_at').eq('user_id',state.session.user.id).in('message_id',messageIds);
+ if(receiptError){console.warn('Unread receipts:',receiptError.message);return}
+ const read=new Set((receipts||[]).filter(r=>r.read_at).map(r=>r.message_id));
+ state.unreadChatIds=[...latest.entries()].filter(([,m])=>!read.has(m.id)).map(([id])=>id);
+}
 function chatTitle(c){return c.title||'Mazungumzo binafsi'}
 function renderHome(){
 const tab=state.navTab||'messages';
 const baseChats=tab==='community'?state.chats.filter(c=>c.type==='group'):tab==='calls'?state.chats.filter(c=>c.type==='direct'):state.chats;
-const chats=baseChats.filter(c=>chatTitle(c).toLowerCase().includes(state.search.toLowerCase()));
+const filteredChats=tab==='messages'?(state.inboxFilter==='unread'?baseChats.filter(c=>state.unreadChatIds.includes(c.id)):state.inboxFilter==='groups'?baseChats.filter(c=>c.type==='group'):baseChats):baseChats;
+const chats=filteredChats.filter(c=>chatTitle(c).toLowerCase().includes(state.search.toLowerCase()));
 const pageTitle=tab==='community'?'Jamii':tab==='calls'?'Simu':tab==='settings'?'Mipangilio':tab==='status'?'Status':'Ujumbe';
 const sectionTitle=tab==='community'?'Makundi yako':tab==='calls'?'Anza simu':tab==='status'?'Status za watu':'Mazungumzo yako';
 const icon=(name)=>({
@@ -53,7 +67,7 @@ root.innerHTML=`<div class="main-layout ${state.active?'thread-open':''}">
 </div>
 </header>
 <label class="search-wrap search-shell" for="chat-search"><span class="search-icon">${icon('search')}</span><input id="chat-search" class="search-input" placeholder="Tafuta watu na mazungumzo..." value="${esc(state.search)}"></label>
-<div class="section-heading-row"><div class="section-label">${sectionTitle}</div>${tab==='messages'?'<button class="filter-chip" id="unread-filter" type="button">Yote</button>':''}</div>
+<div class="section-heading-row"><div class="section-label">${sectionTitle}</div>${tab==='messages'?`<div class="inbox-filters"><button class="filter-chip ${state.inboxFilter==='all'?'selected':''}" data-inbox-filter="all">Yote</button><button class="filter-chip ${state.inboxFilter==='unread'?'selected':''}" data-inbox-filter="unread">Haijasomwa ${state.unreadChatIds.length?`<b>${state.unreadChatIds.length}</b>`:''}</button><button class="filter-chip ${state.inboxFilter==='groups'?'selected':''}" data-inbox-filter="groups">Makundi</button></div>`:''}</div>
 <div class="chat-list">${chats.length?chats.map(c=>`<button class="chat-row" data-chat="${esc(c.id)}"><div class="avatar">${esc(initials(chatTitle(c)))}</div><div class="chat-info"><div class="row-name">${esc(chatTitle(c))}</div><div class="last-message">${c.type==='group'?'Kundi la Smart Chat':'Gusa kuendelea na mazungumzo'}</div></div><div class="chat-time">${clock(c.last_message_at)}</div></button>`).join(''):empty}</div>
 </aside>
 <section class="content-panel">${state.active?renderThreadMarkup():'<div class="welcome-panel"><div class="welcome-inner"><div class="welcome-art">'+icon('messages')+'</div><h2>Karibu Smart Chat</h2><p>Chagua mazungumzo au anzisha chat mpya ili kuanza kuwasiliana.</p><button class="empty-action" id="welcome-new-chat">Anzisha mazungumzo</button></div></div>'}</section>
@@ -66,6 +80,7 @@ document.getElementById('statuses').onclick=showStatuses;
 document.getElementById('settings').onclick=()=>{state.navTab='settings';showSettings()};
 const emptyGroup=document.getElementById('empty-create-group');if(emptyGroup)emptyGroup.onclick=showGroupCreator;
 const emptyChat=document.getElementById('empty-new-chat')||document.getElementById('empty-open-chat')||document.getElementById('welcome-new-chat');if(emptyChat)emptyChat.onclick=showPeople;
+root.querySelectorAll('[data-inbox-filter]').forEach(b=>b.onclick=()=>{state.inboxFilter=b.dataset.inboxFilter;renderHome()});
 root.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const next=b.dataset.nav;if(next==='status'){state.navTab='status';renderHome();showStatuses();return}if(next==='settings'){state.navTab='settings';showSettings();return}state.navTab=next;state.active=null;state.messages=[];renderHome()});
 root.querySelectorAll('[data-chat]').forEach(el=>el.onclick=()=>openChat(state.chats.find(c=>c.id===el.dataset.chat)));
 if(state.active)bindThread();
