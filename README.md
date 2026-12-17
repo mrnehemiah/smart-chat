@@ -1,19 +1,20 @@
 # Smart Chat
 
-A free-to-use messaging app for Android, iOS, and web. Smart Chat is independent from ZUNE Marketplace and uses its own Supabase project.
+Smart Chat is a free-to-use messaging app, independent from ZUNE Marketplace. The web version is built with plain HTML, CSS and JavaScript (no React, JSX, Expo build step or bundler) and connects to its own Supabase project.
 
-## MVP foundation
-- Expo + React Native app shell for Android, iOS and web.
-- Email/password registration and sign-in with Supabase Auth.
-- Chat list, message thread, and Supabase Realtime message subscription.
-- Basic account settings and sign out.
-- Swahili-first emerald interface.
+## Current web MVP
+- Email/password registration and sign-in through Supabase Auth.
+- Profile lookup and user search by display name or username.
+- Create or reuse a direct conversation.
+- Load chat history and send text messages.
+- Realtime incoming message updates.
+- Responsive mobile-first interface in Swahili.
 
-## Configure locally
-1. Install Node.js LTS.
-2. Copy `.env.example` to `.env`.
-3. Set `EXPO_PUBLIC_SUPABASE_URL` to `https://sbgppsuvajxvphuuzgbh.supabase.co`.
-4. Replace the example key with the project's publishable/anon key from Supabase API settings. Never put a service-role or secret key in the app.
-5. Run `npm install` then `npx expo start`.
+## Hosting
+The GitHub Actions workflow deploys the repository root as a static GitHub Pages site. The web app is served from `index.html`.
 
-Email confirmation is controlled in Supabase Auth settings. This is an initial MVP foundation, not yet production-ready: user discovery/new-chat creation, group management, media storage, push notifications, calls, and end-to-end encryption remain future work.
+## Supabase
+The app uses the Smart Chat Supabase project. The browser key is a publishable key; never place a service-role or secret key in frontend code. Configure email confirmation and database policies in Supabase Auth and Database settings.
+
+## Current limitations
+This is an MVP, not a production-complete messenger. Group chat management, media uploads, push notifications, voice/video calls, profile editing, message receipts/reactions, and end-to-end encryption are not yet implemented. Test with two separate accounts before relying on it for real conversations.
