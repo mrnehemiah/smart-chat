@@ -148,7 +148,7 @@ async function showStatuses(){
  const close=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());modal.remove()};
  modal.onclick=e=>{if(e.target===modal)close()};modal.querySelector('#close-status').onclick=close;
  const form=modal.querySelector('#status-form'),fileInput=modal.querySelector('#status-file'),preview=modal.querySelector('#status-preview'),audience=modal.querySelector('#status-audience');
- function setKind(next){kind=next;modal.querySelectorAll('[data-kind]').forEach(b=>b.classList.toggle('active',b.dataset.kind===kind));modal.querySelector('.status-backgrounds').hidden=kind!=='text';modal.querySelector('#status-file-label').hidden=kind==='text';modal.querySelector('.status-audio-tools').hidden=kind!=='audio';modal.querySelector('.status-music-fields').hidden=kind==='text';}
+ function setKind(next){kind=next;modal.querySelectorAll('[data-kind]').forEach(b=>b.classList.toggle('active',b.dataset.kind===kind));modal.querySelector('.status-backgrounds').hidden=kind!=='text';modal.querySelector('#status-file-label').hidden=kind==='text';fileInput.accept=kind==='audio'?'audio/*':'image/*,video/mp4,video/webm';modal.querySelector('#status-file-label').firstChild.nodeValue=kind==='audio'?'Chagua audio kutoka kifaa chako':'Chagua picha au video';modal.querySelector('.status-audio-tools').hidden=kind!=='audio';modal.querySelector('.status-music-fields').hidden=kind==='text';}
  modal.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>setKind(b.dataset.kind));
  modal.querySelector('#status-add').onclick=()=>{setKind('media');fileInput.click()};
  modal.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{bg=b.dataset.bg;modal.querySelectorAll('[data-bg]').forEach(x=>x.classList.toggle('chosen',x===b))});
