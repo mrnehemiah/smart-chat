@@ -28,7 +28,7 @@ function render(){let items=conversations.filter(c=>{const name=(c.type==="group
 
 function openPeople(){$("#people-modal").classList.remove("hidden");$("#people-search").value="";$("#people-results").innerHTML='<p class="search-prompt">Tafuta kwa jina, username au chagua contacts za simu.</p>';setTimeout(()=>$("#people-search").focus(),80);}
 function normalizeContactPhone(value){
-  const raw=String(value||"").trim();let digits=raw.replace(/\\D/g,"");if(!digits)return null;
+  const raw=String(value||"").trim();let digits=raw.replace(/\D/g,"");if(!digits)return null;
   let normalized="";
   if(raw.startsWith("+"))normalized="+"+digits;
   else if(digits.startsWith("00"))normalized="+"+digits.slice(2);
@@ -36,7 +36,7 @@ function normalizeContactPhone(value){
   else if(digits.startsWith("0")&&digits.length===10)normalized="+255"+digits.slice(1);
   else if(digits.length===9&&/^[67]/.test(digits))normalized="+255"+digits;
   else return null;
-  return /^\\+[1-9]\\d{7,14}$/.test(normalized)?normalized:null;
+  return /^\+[1-9]\d{7,14}$/.test(normalized)?normalized:null;
 }
 function inviteContact(name){
   const url="https://mrnehemiah.github.io/";
