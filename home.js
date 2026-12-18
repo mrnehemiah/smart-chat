@@ -25,7 +25,63 @@ function time(v){if(!v)return "";const d=new Date(v),now=new Date();return d.toD
 function avatar(p){return p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':initials(p?.display_name||p?.username);}
 async function loadChats(){const {data:members,error}=await sb.from("conversation_members").select("conversation_id").eq("user_id",me).is("archived_at",null);if(error)throw error;const ids=[...new Set((members||[]).map(x=>x.conversation_id))];if(!ids.length){conversations=[];render();return;}const {data:rows,error:e}=await sb.from("conversations").select("id,type,title,photo_url,last_message_at").in("id",ids).order("last_message_at",{ascending:false,nullsFirst:false});if(e)throw e;const {data:roster,error:re}=await sb.from("conversation_members").select("conversation_id,user_id").in("conversation_id",ids);if(re)throw re;const otherIds=[...new Set((roster||[]).filter(x=>x.user_id!==me).map(x=>x.user_id))];let people={};if(otherIds.length){const {data:p,error:pe}=await sb.from("public_profiles").select("id,username,display_name,avatar_url,avatar_path,is_online,last_seen_at").in("id",otherIds);if(pe)throw pe;for(const x of (p||[])){if(x.avatar_path){const{data:avatar}=await sb.storage.from("chat-media").createSignedUrl(x.avatar_path,3600);if(avatar)x.avatar_url=avatar.signedUrl;}people[x.id]=x;}}const {data:msgs,error:meErr}=await sb.from("messages").select("id,conversation_id,sender_id,body,message_type,created_at").in("conversation_id",ids).is("deleted_at",null).order("created_at",{ascending:false}).limit(100);if(meErr)throw meErr;const last={};(msgs||[]).forEach(m=>{if(!last[m.conversation_id])last[m.conversation_id]=m;});conversations=(rows||[]).map(c=>{const other=(roster||[]).filter(x=>x.conversation_id===c.id&&x.user_id!==me).map(x=>people[x.user_id]).find(Boolean);return{...c,person:other,last:last[c.id]||null};});render();}
 function render(){let items=conversations.filter(c=>{const name=(c.type==="group"?c.title:c.person?.display_name)||c.person?.username||"Mazungumzo";const match=(name+" "+(c.last?.body||"")).toLowerCase().includes(searchTerm);if(!match)return false;if(filter==="unread")return false;return true;});if(!items.length){$("#home-content").innerHTML='<div class="empty-chat"><div class="empty-chat-icon">✉</div><h2>'+(searchTerm?"Hakuna matokeo":"Karibu kwenye SmartChat")+'</h2><p>'+(searchTerm?"Jaribu jina jingine au ujumbe tofauti.":"Hujaanza mazungumzo bado. Tafuta mtu na utume ujumbe wako wa kwanza.")+'</p><button class="primary-button" id="empty-new">Anza chat <b>→</b></button></div>';$("#empty-new").addEventListener("click",openPeople);return;}$("#home-content").innerHTML=items.map(c=>{const p=c.person,name=c.type==="group"?(c.title||"Kikundi"):(p?.display_name||p?.username||"Mtumiaji wa SmartChat");const preview=c.last?(c.last.message_type==="text"?c.last.body||"Ujumbe":({image:"📷 Picha",video:"🎥 Video",audio:"🎤 Sauti",file:"📎 Faili"}[c.last.message_type]||"Ujumbe")):"Anza mazungumzo";return'<button class="chat-row" data-id="'+c.id+'"><span class="chat-avatar">'+(c.type==="group"?"♧":avatar(p))+'</span><span class="chat-info"><strong>'+esc(name)+'</strong><small>'+esc(preview)+'</small></span><span class="chat-time">'+time(c.last?.created_at||c.last_message_at)+'</span></button>';}).join("");document.querySelectorAll(".chat-row").forEach(b=>b.addEventListener("click",()=>location.href="./chat.html?id="+encodeURIComponent(b.dataset.id)));}
-function openPeople(){$("#people-modal").classList.remove("hidden");$("#people-search").value="";$("#people-results").innerHTML='<p class="search-prompt">Andika jina au username kutafuta watu.</p>';setTimeout(()=>$("#people-search").focus(),80);}
+
+function openPeople(){$("#people-modal").classList.remove("hidden");$("#people-search").value="";$("#people-results").innerHTML='<p class="search-prompt">Tafuta kwa jina, username au chagua contacts za simu.</p>';setTimeout(()=>$("#people-search").focus(),80);}
+function normalizeContactPhone(value){
+  const raw=String(value||"").trim();let digits=raw.replace(/\\D/g,"");if(!digits)return null;
+  let normalized="";
+  if(raw.startsWith("+"))normalized="+"+digits;
+  else if(digits.startsWith("00"))normalized="+"+digits.slice(2);
+  else if(digits.startsWith("255"))normalized="+"+digits;
+  else if(digits.startsWith("0")&&digits.length===10)normalized="+255"+digits.slice(1);
+  else if(digits.length===9&&/^[67]/.test(digits))normalized="+255"+digits;
+  else return null;
+  return /^\\+[1-9]\\d{7,14}$/.test(normalized)?normalized:null;
+}
+function inviteContact(name){
+  const url="https://mrnehemiah.github.io/";
+  const text="Jiunge nami kwenye Smart Chat ili tuwasiliane kwa urahisi.";
+  if(navigator.share){navigator.share({title:"Smart Chat",text,url}).catch(()=>{});}
+  else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(url).then(()=>alert("Kiungo cha Smart Chat kimenakiliwa. Unaweza kumtumia rafiki yako."),()=>alert(url));}
+  else alert("Shiriki kiungo hiki na "+(name||"rafiki yako")+": "+url);
+}
+async function pickPhoneContacts(){
+  const button=$("#phone-contacts"),results=$("#people-results");
+  if(!("contacts" in navigator)||typeof navigator.contacts?.select!=="function"){
+    results.innerHTML='<p class="search-prompt">Contact Picker haipatikani kwenye browser hii. Fungua Smart Chat kupitia Chrome ya Android, au tafuta mtu kwa jina/@username.</p>';return;
+  }
+  button.disabled=true;button.classList.add("loading");
+  results.innerHTML='<p class="search-prompt">Chagua contacts kwenye simu yako…</p>';
+  try{
+    const picked=await navigator.contacts.select(["name","tel"],{multiple:true});
+    if(!picked?.length){results.innerHTML='<p class="search-prompt">Hujachagua contact yoyote.</p>';return;}
+    const contacts=[],seen=new Set();
+    for(const item of picked){
+      const name=(Array.isArray(item.name)?item.name[0]:item.name)||"Contact";
+      for(const raw of (item.tel||[])){
+        const phone=normalizeContactPhone(raw);if(!phone||seen.has(phone))continue;
+        seen.add(phone);contacts.push({name,phone});
+      }
+    }
+    if(!contacts.length){results.innerHTML='<p class="search-prompt">Hakuna namba zinazotambulika. Tumia namba za kimataifa au namba za Tanzania.</p>';return;}
+    results.innerHTML='<p class="search-prompt">Inalinganisha contacts kwa usalama…</p>';
+    const {data,error}=await sb.functions.invoke("match-contacts",{body:{phoneNumbers:contacts.map(x=>x.phone)}});
+    if(error)throw error;
+    const matches=new Map((data?.matches||[]).map(x=>[x.matched_phone,x]));
+    const rows=contacts.map((contact,index)=>({contact,index,person:matches.get(contact.phone)||null}));
+    for(const row of rows){if(row.person?.avatar_path){const{data:avatarData}=await sb.storage.from("chat-media").createSignedUrl(row.person.avatar_path,3600);if(avatarData)row.person.avatar_url=avatarData.signedUrl;}}
+    results.innerHTML=rows.map(({contact,index,person})=>person
+      ? '<button class="person-result" data-user="'+esc(person.id)+'"><span class="chat-avatar">'+avatar(person)+'</span><span class="chat-info"><strong>'+esc(person.display_name||contact.name)+'</strong><small>@'+esc(person.username||"Smart Chat")+'</small></span><span class="online-dot '+(person.is_online?"online":"")+'"></span></button>'
+      : '<div class="phone-contact-row"><span class="chat-avatar">'+initials(contact.name)+'</span><span class="chat-info"><strong>'+esc(contact.name)+'</strong><small>Bado hajajiunga Smart Chat</small></span><button class="contact-invite" data-invite="'+index+'">Alika</button></div>'
+    ).join("");
+    results.querySelectorAll("[data-user]").forEach(el=>el.addEventListener("click",()=>createDirect(el.dataset.user)));
+    results.querySelectorAll("[data-invite]").forEach(el=>el.addEventListener("click",()=>inviteContact(rows[Number(el.dataset.invite)]?.contact.name)));
+  }catch(error){
+    const message=String(error?.message||error);
+    results.innerHTML='<p class="inline-error">Imeshindikana kusoma contacts: '+esc(message)+'</p>';
+  }finally{button.disabled=false;button.classList.remove("loading");}
+}
+$("#phone-contacts").addEventListener("click",pickPhoneContacts);
 $("#new-chat").addEventListener("click",openPeople);$("#close-people").addEventListener("click",()=>$("#people-modal").classList.add("hidden"));$("#people-modal").addEventListener("click",e=>{if(e.target.id==="people-modal")$("#people-modal").classList.add("hidden");});
 async function findPeople(q){if(q.length<2){$("#people-results").innerHTML='<p class="search-prompt">Andika angalau herufi 2.</p>';return;}$("#people-results").innerHTML='<p class="search-prompt">Inatafuta…</p>';const term=q.replace(/[,%]/g," ").trim();const {data,error}=await sb.from("public_profiles").select("id,username,display_name,avatar_url,avatar_path,about,is_online").neq("id",me).or("display_name.ilike.%"+term+"%,username.ilike.%"+term+"%").limit(25);if(error){$("#people-results").innerHTML='<p class="search-prompt">Imeshindikana kutafuta: '+esc(error.message)+'</p>';return;}if(!data?.length){$("#people-results").innerHTML='<p class="search-prompt">Hakuna mtu aliyepatikana.</p>';return;}for(const person of data){if(person.avatar_path){const{data:avatar}=await sb.storage.from("chat-media").createSignedUrl(person.avatar_path,3600);if(avatar)person.avatar_url=avatar.signedUrl;}}$("#people-results").innerHTML=data.map(p=>'<button class="person-result" data-user="'+p.id+'"><span class="chat-avatar">'+avatar(p)+'</span><span class="chat-info"><strong>'+esc(p.display_name||"SmartChat user")+'</strong><small>@'+esc(p.username||"username haijawekwa")+'</small></span><span class="online-dot '+(p.is_online?"online":"")+'"></span></button>').join("");document.querySelectorAll(".person-result").forEach(b=>b.addEventListener("click",()=>createDirect(b.dataset.user)));}
 $("#people-search").addEventListener("input",e=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>findPeople(e.target.value.trim()),300);});
