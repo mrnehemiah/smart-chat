@@ -1,5 +1,5 @@
-const CACHE_NAME='smart-chat-shell-v27';
-const SHELL=['./','./index.html','./style.css','./app.js','./manifest.webmanifest','./icons/icon.svg'];
+const CACHE_NAME='smart-chat-shell-v28';
+const SHELL=['./','./index.html','./style.css','./app.bundle.js','./manifest.webmanifest','./icons/icon.svg'];
 const CORE_ASSETS=['./index.html','./style.css','./app.js'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('smart-chat-shell-')&&k!==CACHE_NAME).map(k=>caches.delete(k)))));self.clients.claim()});
