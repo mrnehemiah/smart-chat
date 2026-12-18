@@ -44,7 +44,7 @@ begin
     select 1
     from unnest(p_phone_numbers) as item(phone)
     where item.phone is null
-       or item.phone !~ '^\\+[1-9][0-9]{7,14}$'
+       or item.phone !~ '^\+[1-9][0-9]{7,14}$'
   ) then
     raise exception 'Phone numbers must use international E.164 format' using errcode = '22023';
   end if;
