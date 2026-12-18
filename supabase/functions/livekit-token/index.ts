@@ -1,0 +1,100 @@
+import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { AccessToken } from "npm:livekit-server-sdk@2.20.2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "https://mrnehemiah.github.io",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
+};
+
+function json(status: number, body: Record<string, unknown>) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json(405, { error: "Method not allowed" });
+
+  const origin = req.headers.get("origin");
+  if (origin && origin !== "https://mrnehemiah.github.io") {
+    return json(403, { error: "Origin not allowed" });
+  }
+
+  const authorization = req.headers.get("Authorization");
+  const bearer = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+  if (!bearer) return json(401, { error: "Sign in is required" });
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const livekitUrl = Deno.env.get("LIVEKIT_URL");
+  const livekitApiKey = Deno.env.get("LIVEKIT_API_KEY");
+  const livekitApiSecret = Deno.env.get("LIVEKIT_API_SECRET");
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return json(503, { error: "Authentication service is not configured" });
+  }
+  if (!livekitUrl || !livekitApiKey || !livekitApiSecret) {
+    return json(503, { error: "Calling service is not configured yet" });
+  }
+
+  let payload: { conversationId?: unknown };
+  try {
+    payload = await req.json();
+  } catch {
+    return json(400, { error: "Invalid JSON body" });
+  }
+  const conversationId = typeof payload.conversationId === "string" ? payload.conversationId : "";
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId)) {
+    return json(400, { error: "A valid conversationId is required" });
+  }
+
+  const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${bearer}` } },
+  });
+
+  const { data: userData, error: authError } = await supabase.auth.getUser(bearer);
+  if (authError || !userData.user) return json(401, { error: "Session is invalid or expired" });
+
+  const { data: membership, error: membershipError } = await supabase
+    .from("conversation_members")
+    .select("conversation_id")
+    .eq("conversation_id", conversationId)
+    .eq("user_id", userData.user.id)
+    .maybeSingle();
+
+  if (membershipError) {
+    console.error("Calling membership check failed", membershipError.message);
+    return json(403, { error: "Unable to verify conversation access" });
+  }
+  if (!membership) return json(403, { error: "You are not a member of this conversation" });
+
+  const roomName = `smartchat-${conversationId}`;
+  const token = new AccessToken(livekitApiKey, livekitApiSecret, {
+    identity: userData.user.id,
+    ttl: "10m",
+  });
+  token.addGrant({
+    roomJoin: true,
+    room: roomName,
+    canPublish: true,
+    canSubscribe: true,
+    canPublishData: true,
+  });
+
+  try {
+    const jwt = await token.toJwt();
+    return json(200, {
+      serverUrl: livekitUrl,
+      token: jwt,
+      roomName,
+      expiresIn: 600,
+    });
+  } catch (error) {
+    console.error("LiveKit token signing failed", error);
+    return json(500, { error: "Could not create a calling session" });
+  }
+});
