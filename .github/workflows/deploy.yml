@@ -29,6 +29,7 @@ jobs:
           node --check home.js
           node --check signup.js
           node --check profile.js
+          node --check profile-features.js
           node --check settings.js
           node --input-type=module --check < status.js
       - name: Configure Pages
