@@ -527,3 +527,24 @@
  .unread-badge{background:linear-gradient(145deg,#22b985,#087f65);color:#fff}
 }
 @media(max-width:520px){.chat-row{padding:12px 15px;min-height:78px}.chat-row .avatar{width:49px;height:49px;min-width:49px}}
+
+
+/* Phase 1: dedicated message search and result focus */
+.search-tools{display:flex;align-items:center;gap:9px;margin:9px clamp(17px,4.5vw,30px) 21px}
+.search-tools .search-shell{flex:1;min-width:0;margin:0}
+.message-search-btn{flex:0 0 auto;min-height:56px;padding:0 13px;border:1px solid rgba(8,127,101,.13);border-radius:20px;background:rgba(255,255,255,.78);color:#087f65;font-size:11px;font-weight:850;box-shadow:0 9px 24px rgba(20,74,48,.045),inset 0 1px 0 #fff;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.message-search-btn span{margin-left:3px}
+.message-search-modal{max-height:min(82vh,760px);overflow:auto}
+.message-search-modal .field{width:100%;margin:12px 0}
+.message-search-results{display:flex;flex-direction:column;gap:7px;max-height:48vh;overflow:auto}
+.search-loading{padding:24px;text-align:center;color:#819489;font-size:13px}
+.message-search-result{display:flex;align-items:center;gap:11px;width:100%;min-height:67px;padding:10px 12px;border:1px solid rgba(8,127,101,.09);border-radius:17px;background:rgba(255,255,255,.8);text-align:left}
+.message-search-avatar{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:14px;background:#e5f6ec;color:#087f65;font-weight:850}
+.message-search-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.message-search-copy strong{color:#1b3529;font-size:12px}
+.message-search-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#87978e;font-size:11px}
+.message-search-result time{flex:0 0 auto;color:#91a198;font-size:9px}
+.bubble.search-hit{outline:3px solid rgba(12,165,112,.55);box-shadow:0 0 0 7px rgba(12,165,112,.11);animation:searchHitPulse 1s ease-in-out 2}
+@keyframes searchHitPulse{50%{transform:scale(1.015)}}
+@media(max-width:380px){.message-search-btn{padding:0 10px}.message-search-btn span{font-size:10px}.search-tools{gap:7px}}
+@media(prefers-color-scheme:dark){.message-search-btn,.message-search-result{background:rgba(25,43,33,.9);border-color:#304b39;color:#b6f0ca}.message-search-copy strong{color:#e5f2e9}.message-search-copy span,.message-search-result time{color:#9aafa2}.message-search-avatar{background:#1c4933;color:#b6f0ca}}
