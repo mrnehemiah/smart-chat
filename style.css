@@ -64,3 +64,8 @@ button,input{font:inherit}.page{width:min(100%,460px);margin:auto}.brand{text-al
 .composer .composer-action:active,.composer .composer-send:active{transform:scale(.94)}
 .composer button:disabled{opacity:.5;cursor:wait}
 @media(max-width:380px){.composer-wrap{padding-left:8px;padding-right:8px}.composer{gap:6px}.composer .composer-action,.composer .composer-send{width:40px;height:40px;min-width:40px;border-radius:14px}.composer .composer-input-wrap{min-height:43px;padding-left:12px}.composer .composer-input-wrap textarea{font-size:13px}}
+
+
+/* Chat is an immersive conversation view: no global bottom navigation */
+.chat-shell{padding-bottom:0!important;height:100svh;min-height:100svh}
+.chat-shell .composer-wrap{padding-bottom:calc(11px + env(safe-area-inset-bottom))}
