@@ -20,6 +20,19 @@
   <main id="app" class="app-shell">
     <section class="loading-screen"><div class="brand-mark">✦</div><h1>SmartChat</h1></section>
   </main>
-<script>setTimeout(function(){var root=document.getElementById('app');if(!window.__SMART_CHAT_READY__&&root&&root.querySelector('.loading-screen')){root.innerHTML='<section class="loading-screen"><div class="brand-mark">✦</div><h1>SmartChat</h1><p>Programu imeshindwa kuanza. Angalia muunganisho kisha jaribu tena.</p><button onclick="location.reload()" style="margin-top:18px;padding:12px 20px;border:0;border-radius:14px;background:#087f65;color:#fff;font-weight:700">Jaribu tena</button></section>';}},25000);</script>
+<script>
+window.__SMART_CHAT_STAGE__='html-ready';
+(function(){
+ function showFailure(reason){
+  var root=document.getElementById('app');
+  if(!root||window.__SMART_CHAT_READY__)return;
+  var msg=String(reason||window.__SMART_CHAT_STAGE__||'unknown').slice(0,180);
+  root.innerHTML='<section class="loading-screen"><div class="brand-mark">✦</div><h1>SmartChat</h1><p style="max-width:300px;text-align:center">Programu imeshindwa kuanza. Hatua: '+msg.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})+'</p><button onclick="location.reload()" style="margin-top:18px;padding:12px 20px;border:0;border-radius:14px;background:#087f65;color:#fff;font-weight:700">Jaribu tena</button></section>';
+ }
+ window.addEventListener('error',function(e){showFailure(e.message||'script-error')},true);
+ window.addEventListener('unhandledrejection',function(e){showFailure(e.reason&&e.reason.message||'promise-error')});
+ setTimeout(function(){if(!window.__SMART_CHAT_READY__)showFailure(window.__SMART_CHAT_STAGE__)},10000);
+})();
+</script>
 </body>
 </html>
