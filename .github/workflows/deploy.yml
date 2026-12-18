@@ -25,6 +25,9 @@ jobs:
           test -s app.js
           test -s style.css
           node --check app.js
+          node --check chat.js
+          node --check home.js
+          node --check signup.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
