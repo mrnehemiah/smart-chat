@@ -512,3 +512,18 @@
  .empty-state{background:rgba(25,43,33,.86);border-color:#304b39}
 }
 @media(max-width:430px){.chat-list{padding-left:11px;padding-right:11px}.chat-row{min-height:82px;padding:12px 13px;border-radius:23px}.chat-row .avatar{width:52px;height:52px;min-width:52px;border-radius:20px}}
+
+/* Inbox refinements: clear message previews and per-chat unread counts. */
+.chat-row{gap:13px;min-height:82px;transition:background .18s ease,border-color .18s ease}
+.chat-row.has-unread .row-name{font-weight:900;color:#102d20}
+.chat-info{flex:1;min-width:0}
+.chat-meta{min-width:34px;align-self:stretch;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:7px}
+.chat-time{white-space:nowrap;font-size:10px;font-weight:650}
+.unread-badge{min-width:21px;height:21px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#10a875,#087f65);color:#fff;font-size:10px;font-weight:850;box-shadow:0 4px 10px rgba(8,127,101,.2)}
+.chat-row.has-unread .last-message{color:#365e4b;font-weight:750}
+@media(prefers-color-scheme:dark){
+ .chat-row.has-unread .row-name{color:#e7f5ed}
+ .chat-row.has-unread .last-message{color:#b1d6c0}
+ .unread-badge{background:linear-gradient(145deg,#22b985,#087f65);color:#fff}
+}
+@media(max-width:520px){.chat-row{padding:12px 15px;min-height:78px}.chat-row .avatar{width:49px;height:49px;min-width:49px}}
