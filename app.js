@@ -26,7 +26,7 @@ function applyDeviceLanguage(){
 const languageObserver=new MutationObserver(()=>applyDeviceLanguage());
 languageObserver.observe(root,{childList:true,subtree:true,characterData:true});
 
-const state={session:null,profile:null,navTab:'messages',chats:[],active:null,messages:[],channel:null,deliveryChannel:null,search:'',people:[],peopleQuery:'',busy:false,mode:'login',statusItems:[],reactions:{},mediaUrls:{},recorder:null,recordChunks:[],channelReady:false,typingTimer:null,typingHideTimer:null,typingSentAt:0,receipts:{},replyTo:null,callChannel:null,call:null,swRegistration:null,installPrompt:null,inboxChannel:null,inboxFilter:'all',unreadChatIds:[]};
+const state={session:null,profile:null,navTab:'messages',chats:[],active:null,messages:[],channel:null,deliveryChannel:null,search:'',people:[],peopleQuery:'',busy:false,mode:'login',statusItems:[],reactions:{},mediaUrls:{},recorder:null,recordChunks:[],channelReady:false,typingTimer:null,typingHideTimer:null,typingSentAt:0,receipts:{},replyTo:null,callChannel:null,call:null,swRegistration:null,installPrompt:null,inboxChannel:null,inboxFilter:'all',unreadChatIds:[],unreadCounts:{},chatPreviews:{},chatLoadToken:0};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const initials=s=>String(s||'S').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
 const clock=v=>v?new Date(v).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
@@ -37,19 +37,45 @@ document.getElementById('toggle-auth').onclick=()=>{state.mode=state.mode==='sig
 document.getElementById('toggle-password').onclick=()=>{const input=document.getElementById('auth-password');const visible=input.type==='password';input.type=visible?'text':'password';document.getElementById('toggle-password').setAttribute('aria-label',visible?'Ficha password':'Onyesha password');document.getElementById('toggle-password').textContent=visible?'◎':'◉'};
 document.getElementById('auth-form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,fd=new FormData(form),email=String(fd.get('email')||'').trim(),password=String(fd.get('password')||''),signup=state.mode==='signup',btn=form.querySelector('button[type=submit]');let note=form.querySelector('.auth-feedback');if(!note){note=document.createElement('div');note.className='auth-feedback';note.style.cssText='margin-top:14px;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5;display:none';form.append(note)}const show=(msg,ok=false)=>{note.textContent=msg;note.style.display='block';note.style.background=ok?'#e9f7ef':'#fff0ef';note.style.color=ok?'#176344':'#a43c35'};btn.disabled=true;btn.querySelector('span').textContent=signup?'Inatuma usajili…':'Inaingia…';try{const result=signup?await supabase.auth.signUp({email,password,options:{data:{display_name:String(fd.get('name')||'').trim()||'Smart Chat user'},emailRedirectTo:AUTH_REDIRECT_URL}}):await supabase.auth.signInWithPassword({email,password});if(result.error){show(result.error.message);return}if(signup){if(result.data.session){state.session=result.data.session;show('Usajili umefanikiwa. Tunaandaa akaunti yako…',true);await boot()}else{show('Ombi la usajili limepokelewa. Fungua email yako na ubofye kiungo cha uthibitisho kabla ya kuingia. Ikiwa email haijafika, angalia Spam/Junk.',true);let resend=form.querySelector('.resend-confirmation');if(!resend){resend=document.createElement('button');resend.type='button';resend.className='text-button resend-confirmation';resend.textContent='Tuma tena email ya uthibitisho';resend.style.display='block';note.after(resend)}resend.onclick=async()=>{resend.disabled=true;resend.textContent='Inatuma tena…';const sent=await supabase.auth.resend({type:'signup',email,options:{emailRedirectTo:AUTH_REDIRECT_URL}});if(sent.error)show('Imeshindikana kutuma tena: '+sent.error.message);else show('Email ya uthibitisho imetumwa tena. Angalia Inbox na Spam/Junk.',true);resend.disabled=false;resend.textContent='Tuma tena email ya uthibitisho';}}}else if(result.data.session){state.session=result.data.session;await boot()}else show('Uingiaji haujakamilika. Hakikisha email imethibitishwa.')}catch(err){console.error('Smart Chat auth error:',err);show('Hitilafu ya muunganisho: '+(err?.message||'Jaribu tena baada ya muda.'))}finally{btn.disabled=false;btn.querySelector('span').textContent=signup?'Fungua akaunti':'Ingia kwenye akaunti'}};
 }
-async function loadChats(){const {data,error}=await supabase.from('conversation_members').select('conversation_id,conversations(id,type,title,last_message_at)').eq('user_id',state.session.user.id);if(error){notify('Imeshindikana kupakia chats: '+error.message);return}state.chats=(data||[]).map(x=>x.conversations).filter(Boolean).sort((a,b)=>new Date(b.last_message_at||0)-new Date(a.last_message_at||0));await refreshUnreadChats();renderHome()}
-
+async function loadChats(){
+ const {data,error}=await supabase.from('conversation_members').select('conversation_id,conversations(id,type,title,last_message_at)').eq('user_id',state.session.user.id);
+ if(error){notify('Imeshindikana kupakia chats: '+error.message);return}
+ state.chats=(data||[]).map(x=>x.conversations).filter(Boolean);
+ await refreshUnreadChats();
+ state.chats.sort((a,b)=>new Date(state.chatPreviews[b.id]?.created_at||b.last_message_at||0)-new Date(state.chatPreviews[a.id]?.created_at||a.last_message_at||0));
+ renderHome();
+}
 async function refreshUnreadChats(){
- const ids=state.chats.map(c=>c.id);state.unreadChatIds=[];
+ const ids=state.chats.map(c=>c.id);
+ state.unreadChatIds=[];state.unreadCounts={};state.chatPreviews={};
  if(!ids.length||!state.session)return;
- const {data:msgs,error}=await supabase.from('messages').select('id,conversation_id,sender_id,created_at').in('conversation_id',ids).neq('sender_id',state.session.user.id).is('deleted_at',null).order('created_at',{ascending:false}).limit(500);
- if(error){console.warn('Unread messages:',error.message);return}
- const latest=new Map();(msgs||[]).forEach(m=>{if(!latest.has(m.conversation_id))latest.set(m.conversation_id,m)});
- const messageIds=[...latest.values()].map(m=>m.id);if(!messageIds.length)return;
- const {data:receipts,error:receiptError}=await supabase.from('message_receipts').select('message_id,read_at').eq('user_id',state.session.user.id).in('message_id',messageIds);
+ const {data:msgs,error}=await supabase.from('messages')
+  .select('id,conversation_id,sender_id,body,message_type,media_name,created_at,deleted_at')
+  .in('conversation_id',ids).order('created_at',{ascending:false}).limit(1000);
+ if(error){console.warn('Inbox messages:',error.message);return}
+ const latest=new Map(),incoming=[];
+ (msgs||[]).forEach(m=>{
+  if(!latest.has(m.conversation_id))latest.set(m.conversation_id,m);
+  if(m.sender_id!==state.session.user.id&&!m.deleted_at)incoming.push(m);
+ });
+ state.chatPreviews=Object.fromEntries([...latest.entries()].map(([id,m])=>[id,m]));
+ if(!incoming.length)return;
+ const messageIds=incoming.map(m=>m.id);
+ const {data:receipts,error:receiptError}=await supabase.from('message_receipts')
+  .select('message_id,read_at').eq('user_id',state.session.user.id).in('message_id',messageIds);
  if(receiptError){console.warn('Unread receipts:',receiptError.message);return}
  const read=new Set((receipts||[]).filter(r=>r.read_at).map(r=>r.message_id));
- state.unreadChatIds=[...latest.entries()].filter(([,m])=>!read.has(m.id)).map(([id])=>id);
+ incoming.forEach(m=>{if(!read.has(m.id))state.unreadCounts[m.conversation_id]=(state.unreadCounts[m.conversation_id]||0)+1});
+ state.unreadChatIds=Object.keys(state.unreadCounts);
+}
+function chatPreviewText(m){
+ if(!m)return 'Anza mazungumzo';
+ if(m.deleted_at)return 'Ujumbe umefutwa';
+ const kind=m.message_type||'text';
+ const body=String(m.body||'').trim();
+ const attachment=kind==='image'?'📷 Picha':kind==='video'?'🎬 Video':kind==='audio'?'🎤 Ujumbe wa sauti':kind==='file'?'📎 '+(m.media_name||'Faili'):'';
+ const content=body||attachment||'Ujumbe mpya';
+ return m.sender_id===state.session.user.id?'Wewe: '+content:content;
 }
 function chatTitle(c){return c.title||'Mazungumzo binafsi'}
 function renderHome(){
@@ -89,7 +115,7 @@ root.innerHTML=`<div class="main-layout ${state.active?'thread-open':''}">
 </header>
 <label class="search-wrap search-shell" for="chat-search"><span class="search-icon">${icon('search')}</span><input id="chat-search" class="search-input" placeholder="Tafuta watu na mazungumzo..." value="${esc(state.search)}"></label>
 <div class="section-heading-row"><div class="section-label">${sectionTitle}</div>${tab==='messages'?`<div class="inbox-filters"><button class="filter-chip ${state.inboxFilter==='all'?'selected':''}" data-inbox-filter="all">Yote</button><button class="filter-chip ${state.inboxFilter==='unread'?'selected':''}" data-inbox-filter="unread">Haijasomwa ${state.unreadChatIds.length?`<b>${state.unreadChatIds.length}</b>`:''}</button><button class="filter-chip ${state.inboxFilter==='groups'?'selected':''}" data-inbox-filter="groups">Makundi</button></div>`:''}</div>
-<div class="chat-list">${chats.length?chats.map(c=>`<button class="chat-row" data-chat="${esc(c.id)}"><div class="avatar">${esc(initials(chatTitle(c)))}</div><div class="chat-info"><div class="row-name">${esc(chatTitle(c))}</div><div class="last-message">${c.type==='group'?'Kundi la Smart Chat':'Gusa kuendelea na mazungumzo'}</div></div><div class="chat-time">${clock(c.last_message_at)}</div></button>`).join(''):empty}</div>
+<div class="chat-list">${chats.length?chats.map(c=>{const preview=state.chatPreviews[c.id],unread=state.unreadCounts[c.id]||0;return `<button class="chat-row ${unread?'has-unread':''}" data-chat="${esc(c.id)}"><div class="avatar">${esc(initials(chatTitle(c)))}</div><div class="chat-info"><div class="row-name">${esc(chatTitle(c))}</div><div class="last-message">${esc(chatPreviewText(preview))}</div></div><div class="chat-meta"><div class="chat-time">${clock(preview?.created_at||c.last_message_at)}</div>${unread?`<span class="unread-badge">${unread>99?'99+':unread}</span>`:''}</div></button>`}).join(''):empty}</div>
 </aside>
 <section class="content-panel">${state.active?renderThreadMarkup():'<div class="welcome-panel"><div class="welcome-inner"><div class="welcome-art">'+icon('messages')+'</div><h2>Karibu Smart Chat</h2><p>Chagua mazungumzo au anzisha chat mpya ili kuanza kuwasiliana.</p><button class="empty-action" id="welcome-new-chat">Anzisha mazungumzo</button></div></div>'}</section>
 </div>${navMarkup}`;
@@ -108,7 +134,24 @@ if(state.active)bindThread();
 }
 function renderThreadMarkup(){const c=state.active;return `<header class="thread-header"><button class="back-btn" id="back">‹</button><div class="avatar">${esc(initials(chatTitle(c)))}</div><div><div class="thread-title">${esc(chatTitle(c))}</div><div class="thread-sub" id="typing-indicator">Mazungumzo yako</div></div>${c?.type==='direct'?'<div class="call-actions"><button class="icon-btn" id="voice-call" aria-label="Piga simu ya sauti">☎</button><button class="icon-btn" id="video-call" aria-label="Piga simu ya video">▣</button></div>':''}</header><div class="messages" id="messages">${state.messages.length?state.messages.map(m=>{const mine=m.sender_id===state.session.user.id;return `<div class="bubble ${mine?'mine':'theirs'}">${renderReplyPreview(m)}${m.deleted_at?'<em class="deleted-message">Ujumbe umefutwa</em>':renderMessageContent(m)}${m.edited_at?'<span class="edited-label">imehaririwa</span>':''}<div class="bubble-tools"><button class="reaction-trigger" data-react="${esc(m.id)}" aria-label="React">☺</button><button class="message-menu" data-msg-menu="${esc(m.id)}" aria-label="Vitendo vya ujumbe">⋯</button><span class="bubble-time">${clock(m.created_at)}</span>${mine?renderReceipt(m.id):''}</div>${renderReactions(m.id)}</div>`}).join(''):'<div class="empty-state"><strong>Anza mazungumzo 👋</strong>Ujumbe wako utaonekana hapa.</div>'}</div><div id="reply-preview" class="reply-preview" ${state.replyTo?'':'hidden'}>${state.replyTo?'<span>Unajibu: '+esc((state.replyTo.body||'Kiambatisho').slice(0,90))+'</span>':''}<button type="button" id="cancel-reply" aria-label="Ondoa reply">×</button></div><form class="composer" id="send-form"><input class="composer-input" id="draft" maxlength="10000" placeholder="Andika ujumbe…" autocomplete="off"><button class="voice-btn" type="button" id="voice-record" aria-label="Rekodi ujumbe wa sauti">🎙</button><label class="attach-btn" for="media-file" aria-label="Ambatisha faili">＋</label><input id="media-file" type="file" accept="image/*,video/mp4,video/webm,.pdf,.txt,.doc,.docx,.xlsx,.zip" hidden><button class="send-btn" type="submit" aria-label="Tuma">➤</button></form>`}
 function bindThread(){const voiceCall=document.getElementById('voice-call'),videoCall=document.getElementById('video-call');if(voiceCall)voiceCall.onclick=()=>startCall('audio');if(videoCall)videoCall.onclick=()=>startCall('video');root.querySelectorAll('[data-react]').forEach(b=>b.onclick=()=>toggleReaction(b.dataset.react));root.querySelectorAll('[data-msg-menu]').forEach(b=>b.onclick=()=>showMessageActions(b.dataset.msgMenu));const cancelReply=document.getElementById('cancel-reply');if(cancelReply)cancelReply.onclick=()=>{state.replyTo=null;renderHome()};document.getElementById('back').onclick=()=>{closeChannel();state.active=null;state.messages=[];renderHome()};document.getElementById('send-form').onsubmit=sendMessage;document.getElementById('media-file').onchange=uploadAttachment;document.getElementById('voice-record').onclick=toggleVoiceRecording;document.getElementById('draft').addEventListener('input',handleTyping);const box=document.getElementById('messages');box.scrollTop=box.scrollHeight}
-async function openChat(chat){state.active=chat;state.messages=[];const memberCount=await supabase.from('conversation_members').select('user_id',{count:'exact',head:true}).eq('conversation_id',chat.id);chat.member_count=memberCount.count||2;renderHome();const {data,error}=await supabase.from('messages').select('id,sender_id,body,message_type,media_path,media_name,media_mime_type,media_size_bytes,reply_to_id,forwarded_from_id,edited_at,created_at,deleted_at').eq('conversation_id',chat.id).order('created_at',{ascending:true}).limit(100);if(error){notify(error.message);return}state.messages=data||[];await hydrateMedia();await loadReactions();await loadReceipts();await markMessagesRead();renderHome();subscribeMessages(chat.id);if(chat.type==='direct')await subscribeCallChannel(chat.id);else if(state.callChannel){supabase.removeChannel(state.callChannel);state.callChannel=null}}
+async function openChat(chat){
+ const token=++state.chatLoadToken;
+ closeChannel();state.active=chat;state.messages=[];renderHome();
+ const memberCount=await supabase.from('conversation_members').select('user_id',{count:'exact',head:true}).eq('conversation_id',chat.id);
+ if(token!==state.chatLoadToken)return;
+ chat.member_count=memberCount.count||2;
+ const {data,error}=await supabase.from('messages').select('id,sender_id,body,message_type,media_path,media_name,media_mime_type,media_size_bytes,reply_to_id,forwarded_from_id,edited_at,created_at,deleted_at').eq('conversation_id',chat.id).order('created_at',{ascending:true}).limit(100);
+ if(token!==state.chatLoadToken)return;
+ if(error){notify('Imeshindikana kupakia ujumbe: '+error.message);return}
+ state.messages=data||[];
+ await hydrateMedia();if(token!==state.chatLoadToken)return;
+ await loadReactions();await loadReceipts();await markMessagesRead();
+ if(token!==state.chatLoadToken)return;
+ if(state.unreadCounts[chat.id]){delete state.unreadCounts[chat.id];state.unreadChatIds=Object.keys(state.unreadCounts)}
+ renderHome();subscribeMessages(chat.id);
+ if(chat.type==='direct')await subscribeCallChannel(chat.id);
+ else if(state.callChannel){supabase.removeChannel(state.callChannel);state.callChannel=null}
+}
 function closeChannel(){state.channelReady=false;if(state.call){finishCall(false)}if(state.callChannel){supabase.removeChannel(state.callChannel);state.callChannel=null}if(state.typingTimer)clearTimeout(state.typingTimer);if(state.typingHideTimer)clearTimeout(state.typingHideTimer);state.typingTimer=null;state.typingHideTimer=null;if(state.channel){supabase.removeChannel(state.channel);state.channel=null}}
 function setTypingLabel(value){const el=document.getElementById('typing-indicator');if(el)el.textContent=value?'Anaandika…':'Mazungumzo yako'}
 function handleTyping(){if(!state.channel||!state.channelReady)return;const now=Date.now();if(now-state.typingSentAt>1200){state.typingSentAt=now;state.channel.send({type:'broadcast',event:'typing',payload:{user_id:state.session.user.id,is_typing:true}})}if(state.typingTimer)clearTimeout(state.typingTimer);state.typingTimer=setTimeout(()=>{if(state.channel&&state.channelReady)state.channel.send({type:'broadcast',event:'typing',payload:{user_id:state.session.user.id,is_typing:false}})},1600)}
@@ -243,7 +286,16 @@ async function showStatusArchive(){
 async function registerPwa(){if(!('serviceWorker'in navigator))return;try{state.swRegistration=await navigator.serviceWorker.register('./sw.js');}catch(e){console.warn('PWA service worker:',e)}window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.installPrompt=e;const b=document.getElementById('install-app');if(b)b.hidden=false})}
 async function installPwa(){if(!state.installPrompt)return;state.installPrompt.prompt();await state.installPrompt.userChoice;state.installPrompt=null;const b=document.getElementById('install-app');if(b)b.hidden=true}
 async function enableNotifications(){if(!('Notification'in window)){notify('Kivinjari hiki hakitumii arifa.');return}const permission=await Notification.requestPermission();if(permission==='granted'){notify('Arifa zimewashwa kwenye kifaa hiki.');if(!state.swRegistration)await registerPwa()}else notify('Ruhusa ya arifa haijatolewa.')}
-function startInboxNotifications(){if(state.inboxChannel)supabase.removeChannel(state.inboxChannel);state.inboxChannel=supabase.channel('inbox:'+state.session.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>notifyIncomingMessage(payload.new)).subscribe()}
+function startInboxNotifications(){
+ if(state.inboxChannel)supabase.removeChannel(state.inboxChannel);
+ state.inboxChannel=supabase.channel('inbox:'+state.session.user.id)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{
+   notifyIncomingMessage(payload.new);
+   loadChats();
+  })
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},()=>loadChats())
+  .subscribe();
+}
 async function notifyIncomingMessage(m){if(!m||m.sender_id===state.session?.user?.id||document.visibilityState==='visible'&&state.active?.id===m.conversation_id)return;if(!('Notification'in window)||Notification.permission!=='granted')return;const title='Ujumbe mpya wa Smart Chat';const body=(m.body||'Umetumiwa kiambatisho').slice(0,120);try{if(state.swRegistration?.showNotification)await state.swRegistration.showNotification(title,{body,icon:'./icons/icon.svg',badge:'./icons/icon.svg',tag:'message-'+m.id,data:{url:'./'}});else new Notification(title,{body})}catch(e){console.warn('Notification:',e)}}
 async function subscribeCallChannel(id){if(state.callChannel)supabase.removeChannel(state.callChannel);return new Promise((resolve,reject)=>{const channel=supabase.channel('call:'+id,{config:{private:true}}).on('broadcast',{event:'call-offer'},e=>receiveCallOffer(e.payload)).on('broadcast',{event:'call-answer'},e=>receiveCallAnswer(e.payload)).on('broadcast',{event:'call-ice'},e=>receiveCallIce(e.payload)).on('broadcast',{event:'call-end'},e=>{if(e.payload?.user_id!==state.session?.user?.id)finishCall(false)});state.callChannel=channel;channel.subscribe(status=>{if(status==='SUBSCRIBED')resolve(channel);else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status))reject(new Error('Call channel: '+status))})})}
 async function sendCallSignal(event,payload){if(!state.callChannel)return;const result=await state.callChannel.send({type:'broadcast',event,payload:{...payload,user_id:state.session.user.id}});if(result!=='ok')console.warn('Call signal:',result)}
