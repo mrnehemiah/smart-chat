@@ -57,7 +57,7 @@ const empty=tab==='community'?'<div class="empty-state"><div class="empty-icon">
 root.innerHTML=`<div class="main-layout ${state.active?'thread-open':''}">
 <aside class="sidebar">
 <header class="topbar">
-<div class="brand-heading"><div class="eyebrow">SMART CHAT</div><h1 class="heading">${pageTitle}</h1></div>
+<div class="brand-heading"><div class="eyebrow">SMART CHAT</div>${tab!=='messages'?'<h1 class="heading">'+pageTitle+'</h1>':''}</div>
 <div class="header-actions">
 <button class="icon-btn" id="statuses" aria-label="Status" title="Status">${icon('status')}</button>
 <button class="icon-btn" id="new-group" aria-label="Unda kundi" title="Unda kundi">${icon('group')}</button>
