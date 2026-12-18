@@ -333,21 +333,55 @@ function startPresence(){if(presenceTimer)clearInterval(presenceTimer);updatePre
 async function stopPresence(){if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null}await updatePresence(false)}
 window.addEventListener('pagehide',()=>{if(state.session?.user?.id){const url=SUPABASE_URL+'/rest/v1/profiles?id=eq.'+encodeURIComponent(state.session.user.id);fetch(url,{method:'PATCH',keepalive:true,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+(state.session.access_token||''),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({is_online:false,last_seen_at:new Date().toISOString()})}).catch(()=>{})}});
 async function boot(){
- loading();
- try{
-  const {data,error}=await withTimeout(supabase.from('profiles').select('id,username,display_name,avatar_url,about').eq('id',state.session.user.id).maybeSingle(),10000,'Kupakia wasifu');
-  if(error)throw error;
-  state.profile=data||{display_name:state.session.user.user_metadata?.display_name||'Smart Chat'};
- }catch(error){
-  console.warn('Profile load:',error);
-  state.profile={display_name:state.session.user.user_metadata?.display_name||'Smart Chat'};
-  notify('Wasifu haujapakiwa kikamilifu. Unaweza kuendelea.');
- }
+ // Never hold the user on the splash while profile or inbox data is loading.
+ state.profile=state.profile||{display_name:state.session.user.user_metadata?.display_name||'Smart Chat'};
  renderHome();
+ const profileTask=withTimeout(supabase.from('profiles').select('id,username,display_name,avatar_url,about').eq('id',state.session.user.id).maybeSingle(),10000,'Kupakia wasifu')
+  .then(({data,error})=>{if(error)throw error;if(data){state.profile=data;renderHome()}})
+  .catch(error=>{console.warn('Profile load:',error);notify('Wasifu haujapakiwa kikamilifu. Unaweza kuendelea.')});
  startPresence();
  startDeliveryTracking();
  startInboxNotifications();
  loadChats(true).catch(error=>{console.error('Inbox startup:',error);renderHome()});
+ await profileTask;
 }
-async function init(){loading();registerPwa();let authResult;try{authResult=await withTimeout(supabase.auth.getSession(),12000,'Kuthibitisha akaunti')}catch(error){console.error('Smart Chat session:',error);renderAuth();notify('Imeshindikana kuunganisha akaunti. Hakikisha intaneti ipo kisha ingia tena.');return}const {data,error}=authResult;if(error){console.error(error);renderAuth();notify(error.message);return}state.session=data.session;if(state.session)await boot();else renderAuth();supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!state.session){state.session=session;boot().catch(e=>{console.error(e);renderAuth()})}else if(!session&&state.session){state.session=null;state.active=null;closeChannel();if(state.deliveryChannel){supabase.removeChannel(state.deliveryChannel);state.deliveryChannel=null}if(state.inboxChannel){supabase.removeChannel(state.inboxChannel);state.inboxChannel=null}if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null}renderAuth()}})}
+async function init(){
+ loading();
+ registerPwa();
+ let sessionResolved=false;
+ const startupFallback=setTimeout(()=>{
+  if(!sessionResolved&&!window.__SMART_CHAT_READY__){
+   console.warn('Startup fallback: session restore has not completed.');
+   renderAuth();
+   notify('Kuingia kumechelewa. Ingia tena au jaribu kufungua programu upya.');
+  }
+ },6000);
+ // Listen for auth changes before restoring the stored session.
+ supabase.auth.onAuthStateChange((_event,session)=>{
+  if(session?.user&&!state.session){
+   state.session=session;
+   boot().catch(error=>{console.error('Smart Chat boot:',error);renderAuth();notify('Imeshindikana kufungua akaunti: '+(error?.message||'Jaribu tena.'))});
+  }else if(!session&&state.session){
+   state.session=null;state.active=null;closeChannel();
+   if(state.deliveryChannel){supabase.removeChannel(state.deliveryChannel);state.deliveryChannel=null}
+   if(state.inboxChannel){supabase.removeChannel(state.inboxChannel);state.inboxChannel=null}
+   if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null}
+   renderAuth();
+  }
+ });
+ try{
+  const {data,error}=await withTimeout(supabase.auth.getSession(),12000,'Kuthibitisha akaunti');
+  sessionResolved=true;clearTimeout(startupFallback);
+  if(error)throw error;
+  if(data.session){
+   if(!state.session){state.session=data.session;await boot()}
+  }else if(!state.session){renderAuth()}
+ }catch(error){
+  sessionResolved=true;clearTimeout(startupFallback);
+  console.error('Smart Chat session restore:',error);
+  if(!state.session)renderAuth();
+  notify('Imeshindikana kurejesha akaunti. Ingia tena. '+(error?.message||''));
+ }
+}
+
 init().catch(e=>{console.error(e);root.innerHTML='<section class="loading-screen"><h1>Smart Chat</h1><p>Imeshindikana kuanzisha. Refresh ukurasa ujaribu tena.</p></section>'});
