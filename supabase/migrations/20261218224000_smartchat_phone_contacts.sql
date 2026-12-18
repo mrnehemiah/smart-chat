@@ -67,10 +67,61 @@ begin
   end if;
 
   return query
-    select u.phone::text, p.id, p.display_name, p.username, p.avatar_url,
-           p.avatar_path, p.is_online
+    select
+      u.phone::text,
+      p.id,
+      p.display_name,
+      p.username,
+      case
+        when coalesce(p.profile_privacy->>'profile_photo', 'everyone') = 'everyone'
+          or (
+            coalesce(p.profile_privacy->>'profile_photo', 'everyone') = 'contacts'
+            and exists (
+              select 1
+              from public.conversation_members mine
+              join public.conversation_members theirs
+                on theirs.conversation_id = mine.conversation_id
+              where mine.user_id = p_user_id and theirs.user_id = p.id
+            )
+          )
+        then case
+          when p.avatar_url ~* '[?&](token|signature)=' then null
+          else p.avatar_url
+        end
+        else null
+      end,
+      case
+        when coalesce(p.profile_privacy->>'profile_photo', 'everyone') = 'everyone'
+          or (
+            coalesce(p.profile_privacy->>'profile_photo', 'everyone') = 'contacts'
+            and exists (
+              select 1
+              from public.conversation_members mine
+              join public.conversation_members theirs
+                on theirs.conversation_id = mine.conversation_id
+              where mine.user_id = p_user_id and theirs.user_id = p.id
+            )
+          )
+        then p.avatar_path
+        else null
+      end,
+      case
+        when coalesce(p.profile_privacy->>'online_status', 'everyone') = 'everyone'
+          or (
+            coalesce(p.profile_privacy->>'online_status', 'everyone') = 'contacts'
+            and exists (
+              select 1
+              from public.conversation_members mine
+              join public.conversation_members theirs
+                on theirs.conversation_id = mine.conversation_id
+              where mine.user_id = p_user_id and theirs.user_id = p.id
+            )
+          )
+        then p.is_online
+        else false
+      end
     from auth.users as u
-    join public.public_profiles as p on p.id = u.id
+    join public.profiles as p on p.id = u.id
     where u.id <> p_user_id
       and u.phone = any (p_phone_numbers)
     limit 100;
