@@ -142,7 +142,11 @@ if(action==="archive"){menu.classList.add("hidden");if(!confirm("Ficha mazungumz
 });
 document.addEventListener("click",e=>{if(!e.target.closest("#chat-options")&&!e.target.closest("#chat-more")&&!e.target.closest("#chat-tool-panel")){menu.classList.add("hidden");}});
 
-document.querySelectorAll(".chat-call-icon").forEach(button=>button.addEventListener("click",()=>alert(button.classList.contains("video-call")?"Video call bado haijaunganishwa na huduma ya WebRTC.":"Voice call bado haijaunganishwa na huduma ya WebRTC.")));
+let calling=null;
+document.querySelectorAll(".chat-call-icon").forEach(button=>button.addEventListener("click",()=>{
+ if(!calling){alert("Huduma ya simu bado inajiandaa. Tafadhali jaribu tena.");return;}
+ if(button.classList.contains("video-call"))calling.startVideo();else calling.startVoice();
+}));
 
 
-try{const session=await sessionPromise;if(!session)throw new Error("Kikao chako hakipo. Tafadhali ingia tena.");me=session.user.id;if(!id)throw new Error("Mazungumzo hayajachaguliwa.");await init();}catch(e){$("#messages").innerHTML='<div class="chat-empty-note">'+esc(e?.message||"Imeshindikana kufungua mazungumzo.")+'</div>';}
+try{const session=await sessionPromise;if(!session)throw new Error("Kikao chako hakipo. Tafadhali ingia tena.");me=session.user.id;if(!id)throw new Error("Mazungumzo hayajachaguliwa.");await init();const callingModule=await import("./calling.js?v=1");calling=callingModule.initCalling({supabase:sb,conversationId:id,userId:me});}catch(e){$("#messages").innerHTML='<div class="chat-empty-note">'+esc(e?.message||"Imeshindikana kufungua mazungumzo.")+'</div>';}
