@@ -40,15 +40,15 @@ Deno.serve(async (req: Request) => {
     return json(503, { error: "Calling service is not configured yet" });
   }
 
-  let payload: { conversationId?: unknown };
+  let payload: { sessionId?: unknown };
   try {
     payload = await req.json();
   } catch {
     return json(400, { error: "Invalid JSON body" });
   }
-  const conversationId = typeof payload.conversationId === "string" ? payload.conversationId : "";
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId)) {
-    return json(400, { error: "A valid conversationId is required" });
+  const sessionId = typeof payload.sessionId === "string" ? payload.sessionId : "";
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId)) {
+    return json(400, { error: "A valid sessionId is required" });
   }
 
   const supabase = createClient(supabaseUrl, supabaseAnonKey, {
@@ -59,20 +59,37 @@ Deno.serve(async (req: Request) => {
   const { data: userData, error: authError } = await supabase.auth.getUser(bearer);
   if (authError || !userData.user) return json(401, { error: "Session is invalid or expired" });
 
-  const { data: membership, error: membershipError } = await supabase
-    .from("conversation_members")
-    .select("conversation_id")
-    .eq("conversation_id", conversationId)
+  const { data: callSession, error: sessionError } = await supabase
+    .from("call_sessions")
+    .select("id, room_name, status")
+    .eq("id", sessionId)
+    .maybeSingle();
+
+  if (sessionError) {
+    console.error("Calling session lookup failed", sessionError.message);
+    return json(403, { error: "Unable to verify call access" });
+  }
+  if (!callSession || !["ringing", "active"].includes(callSession.status)) {
+    return json(404, { error: "Call session is unavailable" });
+  }
+
+  const { data: participant, error: participantError } = await supabase
+    .from("call_participants")
+    .select("status")
+    .eq("session_id", sessionId)
     .eq("user_id", userData.user.id)
     .maybeSingle();
 
-  if (membershipError) {
-    console.error("Calling membership check failed", membershipError.message);
-    return json(403, { error: "Unable to verify conversation access" });
+  if (participantError) {
+    console.error("Calling participant lookup failed", participantError.message);
+    return json(403, { error: "Unable to verify call invitation" });
   }
-  if (!membership) return json(403, { error: "You are not a member of this conversation" });
+  if (!participant || participant.status !== "accepted") {
+    return json(403, { error: "Accept the call invitation before joining" });
+  }
 
-  const roomName = `smartchat-${conversationId}`;
+  const roomName = callSession.room_name;
+
   const token = new AccessToken(livekitApiKey, livekitApiSecret, {
     identity: userData.user.id,
     ttl: "10m",
