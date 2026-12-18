@@ -25,7 +25,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const authorization = req.headers.get("Authorization");
-  const bearer = authorization?.match(/^Bearer\\s+(.+)$/i)?.[1];
+  const bearer = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!bearer) return json(401, { error: "Sign in is required" });
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -53,7 +53,7 @@ Deno.serve(async (req: Request) => {
 
   const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { Authorization: `Bearer ${bearer}` } },
+    global: { headers: { Authorization: "Bearer " + bearer } },
   });
 
   const { data: userData, error: authError } = await supabase.auth.getUser(bearer);
