@@ -493,3 +493,26 @@ button,input{font:inherit}.page{width:min(100%,460px);margin:auto}.brand{text-al
 .nav-item span svg{width:22px;height:22px;stroke-width:1.75}
 .premium-profile button,.premium-settings button{-webkit-tap-highlight-color:transparent}
 .premium-profile-actions button:active,.settings-row:active{transform:scale(.98)}
+
+/* Premium Status action sheet */
+.status-action-backdrop{position:fixed;inset:0;z-index:10020;background:rgba(8,20,16,.48);backdrop-filter:blur(7px);display:flex;align-items:flex-end;justify-content:center;padding:14px}
+.status-action-sheet{width:min(100%,520px);max-height:82vh;overflow:auto;background:#fff;color:#17251f;border:1px solid rgba(255,255,255,.72);border-radius:27px;padding:12px 18px max(22px,env(safe-area-inset-bottom));box-shadow:0 22px 70px rgba(0,0,0,.24);animation:statusSheetIn .22s ease-out}
+@keyframes statusSheetIn{from{transform:translateY(28px);opacity:.5}to{transform:translateY(0);opacity:1}}
+.status-sheet-handle{width:42px;height:4px;border-radius:8px;background:#d9e3de;margin:0 auto 15px}
+.status-action-sheet>header{display:flex;align-items:center;justify-content:space-between;margin:0 2px 14px;font-size:18px}
+.status-action-sheet>header button{width:34px;height:34px;border:0;border-radius:50%;background:#f0f5f2;color:#53645b;font-size:24px}
+.status-action-list{display:grid;gap:7px}
+.status-action-item{display:flex;align-items:center;gap:14px;width:100%;padding:13px 10px;border:0;border-radius:16px;background:#f7faf8;color:#24352d;text-align:left;font:600 14px inherit;cursor:pointer}
+.status-action-item:active{background:#e9f5ee}
+.status-action-icon{width:40px;height:40px;display:grid;place-items:center;flex:0 0 40px;border-radius:14px;background:#e6f5ec;color:#087b50}
+.status-action-icon svg,.status-action-chevron{width:21px;height:21px}
+.status-action-chevron{margin-left:auto;stroke:#9aa9a1;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.status-action-item.danger{color:#c13c45}.status-action-item.danger .status-action-icon{background:#fff0f0;color:#c13c45}
+.status-viewer-list{display:grid;gap:5px;max-height:55vh;overflow:auto}
+.status-viewer-person{display:flex;align-items:center;gap:12px;padding:10px 4px}
+.status-viewer-avatar{width:43px;height:43px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#e7f4ed;color:#087b50;font-weight:700}
+.status-viewer-avatar img{width:100%;height:100%;object-fit:cover}
+.status-viewer-person>span:last-child{display:grid;gap:3px}.status-viewer-person small,.status-no-viewers{color:#78877f;font-size:12px}
+.status-analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.status-analytics-grid>div{padding:17px;border-radius:17px;background:#f2f8f4;display:grid;gap:4px}
+.status-analytics-grid strong{font-size:25px;color:#087b50}.status-analytics-grid small{color:#718078}
