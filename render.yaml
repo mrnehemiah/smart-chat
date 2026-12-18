@@ -1,13 +1,12 @@
 services:
   - type: web
-    name: smartchat-ai-service
+    name: smartchat-ai-api
     runtime: python
-    plan: free
+    plan: starter
     rootDir: ai-agent
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /healthz
-    maxShutdownDelaySeconds: 120
     envVars:
       - key: LIVEKIT_URL
         sync: false
@@ -21,3 +20,18 @@ services:
         sync: false
       - key: ALLOWED_ORIGINS
         value: https://mrnehemiah.github.io
+
+  - type: worker
+    name: smartchat-ai-worker
+    runtime: python
+    plan: starter
+    rootDir: ai-agent
+    buildCommand: pip install -r requirements.txt
+    startCommand: python agent.py start
+    envVars:
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false
