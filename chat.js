@@ -22,8 +22,57 @@ $("#attach-file").addEventListener("click",()=>$("#file-input").click());
 $("#composer").addEventListener("submit",async e=>{e.preventDefault();const body=$("#message-input").value.trim();if(!body||sending)return;sending=true;$("#send-message").disabled=true;try{const{error}=await sb.from("messages").insert({conversation_id:id,sender_id:me,message_type:"text",body,reply_to_id:replyTarget?.id||null});if(error)throw error;replyTarget=null;$("#reply-preview").classList.add("hidden");$("#reply-preview").textContent="";$("#message-input").value="";$("#message-input").style.height="auto";syncComposer();await loadMessages();}catch(e){alert("Ujumbe haukutumwa: "+e.message);}finally{sending=false;$("#send-message").disabled=false;syncComposer();$("#message-input").focus();}});
 function syncComposer(){const hasText=$("#message-input").value.trim().length>0;$("#send-message").hidden=!hasText;$("#record-audio").hidden=hasText;}syncComposer();$("#message-input").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,120)+"px";syncComposer();});$("#message-input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#composer").requestSubmit();}});
 $("#emoji").addEventListener("click",()=>{$("#message-input").value+="😊";$("#message-input").focus();});
-$("#record-audio").addEventListener("click",async()=>{const b=$("#record-audio");if(recorder?.state==="recording"){recorder.stop();b.classList.remove("recording");b.textContent="🎙";b.setAttribute("aria-label","Rekodi sauti");return;}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){alert("Kifaa au kivinjari hiki hakiungi mkono kurekodi sauti.");return;}try{recordStream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=["audio/webm;codecs=opus","audio/webm","audio/ogg"].find(t=>MediaRecorder.isTypeSupported(t));recorder=new MediaRecorder(recordStream,mime?{mimeType:mime}:undefined);recordChunks=[];recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data);};recorder.onstop=async()=>{clearInterval(recordTimer);recordStream?.getTracks().forEach(t=>t.stop());const blob=new Blob(recordChunks,{type:recorder.mimeType||"audio/webm"});if(blob.size){const ext=blob.type.includes("ogg")?"ogg":"webm";await uploadAndSend(new File([blob],"Sauti-"+Date.now()+"."+ext,{type:blob.type}),"audio");}};recorder.start();recordStarted=Date.now();b.classList.add("recording");b.textContent="■";b.setAttribute("aria-label","Simamisha kurekodi");recordTimer=setInterval(()=>{const sec=Math.floor((Date.now()-recordStarted)/1000);$("#record-status").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");},500);}catch(e){alert("Ruhusu SmartChat kutumia kipaza sauti: "+e.message);}});
 
+const recorderButton=$("#record-audio");
+const preview=document.createElement("section");
+preview.id="voice-preview";preview.className="voice-preview hidden";
+preview.innerHTML='<div class="voice-preview-top"><strong>Ujumbe wa sauti</strong><span id="voice-preview-time">00:00</span></div><audio id="voice-preview-player" controls></audio><div class="voice-preview-actions"><button type="button" id="voice-discard">Futa</button><button type="button" id="voice-send">Tuma sauti <span>➤</span></button></div>';
+$(".composer-wrap").prepend(preview);
+let voiceBlob=null,voiceUrl=null,pointerRecording=false,ignoreNextClick=false;
+function formatDuration(ms){const sec=Math.floor(ms/1000);return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");}
+function stopTracks(){recordStream?.getTracks().forEach(t=>t.stop());recordStream=null;}
+function clearVoicePreview(){if(voiceUrl)URL.revokeObjectURL(voiceUrl);voiceUrl=null;voiceBlob=null;preview.classList.add("hidden");$("#voice-preview-player").removeAttribute("src");$("#voice-preview-player").load();$("#record-status").textContent="";syncComposer();}
+async function startRecording(){
+ if(recorder?.state==="recording")return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){alert("Kifaa au kivinjari hiki hakiungi mkono kurekodi sauti.");return;}
+ try{
+  recordStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const mime=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/ogg","audio/mp4"].find(t=>MediaRecorder.isTypeSupported(t));
+  recorder=new MediaRecorder(recordStream,mime?{mimeType:mime}:undefined);recordChunks=[];
+  recorder.ondataavailable=e=>{if(e.data?.size)recordChunks.push(e.data);};
+  recorder.onstop=()=>{
+   clearInterval(recordTimer);stopTracks();
+   voiceBlob=new Blob(recordChunks,{type:recorder.mimeType||"audio/webm"});
+   if(!voiceBlob.size){alert("Sauti haikurekodiwa. Jaribu tena.");return;}
+   if(voiceUrl)URL.revokeObjectURL(voiceUrl);
+   voiceUrl=URL.createObjectURL(voiceBlob);
+   $("#voice-preview-player").src=voiceUrl;
+   $("#voice-preview-time").textContent=formatDuration(Date.now()-recordStarted);
+   preview.classList.remove("hidden");$("#record-status").textContent="";
+   recorderButton.classList.remove("recording");recorderButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/></svg>';
+   recorderButton.setAttribute("aria-label","Rekodi tena");syncComposer();
+  };
+  recorder.start(250);recordStarted=Date.now();
+  recorderButton.classList.add("recording");recorderButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+  recorderButton.setAttribute("aria-label","Simamisha kurekodi");
+  recordTimer=setInterval(()=>{$("#record-status").textContent="Inarekodi · "+formatDuration(Date.now()-recordStarted);},250);
+ }catch(e){stopTracks();alert("Ruhusu SmartChat kutumia kipaza sauti: "+e.message);}
+}
+function stopRecording(){if(recorder?.state==="recording")recorder.stop();}
+recorderButton.addEventListener("click",()=>{if(ignoreNextClick){ignoreNextClick=false;return;}if(recorder?.state==="recording")stopRecording();else startRecording();});
+recorderButton.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;pointerRecording=true;ignoreNextClick=true;startRecording();});
+recorderButton.addEventListener("pointerup",()=>{if(pointerRecording){pointerRecording=false;stopRecording();}});
+recorderButton.addEventListener("pointercancel",()=>{if(pointerRecording){pointerRecording=false;stopRecording();}});
+$("#voice-discard").addEventListener("click",clearVoicePreview);
+$("#voice-send").addEventListener("click",async()=>{
+ if(!voiceBlob||sending)return;
+ const mime=voiceBlob.type||"audio/webm",ext=mime.includes("ogg")?"ogg":mime.includes("mp4")?"m4a":"webm";
+ const file=new File([voiceBlob],"Voice-"+Date.now()+"."+ext,{type:mime});
+ $("#voice-send").disabled=true;
+ await uploadAndSend(file,"audio");
+ if(!sending){clearVoicePreview();}
+ $("#voice-send").disabled=false;
+});
 $("#messages").addEventListener("click",async e=>{const b=e.target.closest("[data-action]");if(!b)return;const action=b.dataset.action,msgId=b.dataset.id;try{
  if(action==="reply"){const{data:m,error}=await sb.from("messages").select("id,body,message_type").eq("id",msgId).single();if(error)throw error;replyTarget=m;$("#reply-preview").textContent="Unajibu: "+(m.body||"Ujumbe wa media");$("#reply-preview").classList.remove("hidden");$("#message-input").focus();}
  if(action==="react"){const emoji=b.dataset.emoji||"❤️";const{data:existing}=await sb.from("message_reactions").select("message_id,user_id,emoji").eq("message_id",msgId).eq("user_id",me).eq("emoji",emoji).maybeSingle();if(existing){const{error}=await sb.from("message_reactions").delete().eq("message_id",msgId).eq("user_id",me).eq("emoji",emoji);if(error)throw error;}else{const{error}=await sb.from("message_reactions").insert({message_id:msgId,user_id:me,emoji});if(error)throw error;}await loadMessages();}

@@ -124,3 +124,17 @@ button,input{font:inherit}.page{width:min(100%,460px);margin:auto}.brand{text-al
 .message-tools{display:flex!important;visibility:visible!important;opacity:1!important}
 .message-tools button{min-width:28px;min-height:27px}
 @media(max-width:390px){.chat-header{gap:7px!important;padding:0 8px!important}.chat-header .chat-call-icon,.chat-header .chat-more-icon{width:32px!important;min-width:32px!important}.chat-head-avatar{width:42px!important;height:42px!important;min-width:42px!important}}
+
+/* Voice recording review and send */
+.voice-preview{margin:0 12px 9px;padding:12px 14px;border:1px solid #dcece2;border-radius:18px;background:linear-gradient(145deg,#f8fcf9,#edf8f1);box-shadow:0 5px 18px rgba(20,85,55,.07)}
+.voice-preview.hidden{display:none}
+.voice-preview-top{display:flex;align-items:center;justify-content:space-between;color:#244b3a;font-size:13px;margin-bottom:8px}
+.voice-preview-top span{font-variant-numeric:tabular-nums;color:#078b63;font-weight:700}
+.voice-preview audio{display:block;width:100%;height:38px}
+.voice-preview-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:9px}
+.voice-preview-actions button{border:0;border-radius:12px;padding:10px 15px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+#voice-discard{background:#fff0ee;color:#c94d43}
+#voice-send{background:linear-gradient(135deg,#12b982,#07845f);color:#fff;box-shadow:0 4px 12px rgba(7,143,104,.18)}
+.voice-preview-actions button:disabled{opacity:.55}
+.record-status:not(:empty){height:auto;min-height:22px;padding:4px 12px;text-align:center;color:#d84d43;font-size:11px;font-weight:650;background:#fff8f7}
+.composer .record-action.recording{background:#fff0ee;color:#d84d43;box-shadow:0 0 0 4px rgba(216,77,67,.09)}
