@@ -28,13 +28,20 @@ for SmartChat's existing `conversations` and `conversation_members` model.
   stored unique room name, not a conversation-wide shared room name.
 
 ## Review and production status
-- These migration files are committed to the GitHub feature branch only.
-  They have NOT been applied to Supabase.
-- The token Edge Function source is in the feature branch only. It has NOT
-  been deployed. LiveKit secrets are not configured.
-- RLS/RPC behavior still requires separate caller, invitee, and non-member
-  tests before production application.
-- Realtime publication/subscriptions and the browser LiveKit call UI are not
-  included in this phase yet. They must be completed after schema approval
-  and a read-only check of the project's Realtime publication.
-- No production schema, secrets, Edge Functions, or settings were changed.
+- The Supabase project currently contains `call_sessions`, `call_participants`,
+  and the `start_call`, `respond_to_call`, and `end_call` RPCs under a separately
+  recorded migration version `20261218142008`. This was verified read-only.
+- The migration files in this PR are NOT recorded as applied. Do not apply them
+  blindly: first reconcile the feature-branch SQL against the live schema/RPCs
+  to avoid replacing or duplicating the already deployed implementation.
+- The LiveKit token Edge Function source is in the feature branch only and is
+  NOT deployed. The Supabase project currently reports no deployed Edge Functions.
+  LiveKit secrets are not configured/verified.
+- Read-only inspection found that neither call table is currently in the
+  `supabase_realtime` publication. Realtime invitations therefore still need a
+  reviewed production migration before they can work.
+- RLS policies currently allow authenticated members to read call sessions and
+  participants; writes are mediated by SECURITY DEFINER RPCs. Separate caller,
+  invitee, and non-member tests are still required.
+- No production schema, secrets, Edge Functions, or settings were changed by
+  this PR work.
