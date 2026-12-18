@@ -589,3 +589,28 @@ button,input{font:inherit}.page{width:min(100%,460px);margin:auto}.brand{text-al
 
 /* SmartChat AI Voice Assistant entry point */
 .home-actions #ai-voice-link{width:42px;height:42px;display:grid;place-items:center;border:1px solid #dcefe3;border-radius:14px;background:#eaf7ef;color:#078b63;text-decoration:none;font-size:21px;font-weight:800;box-shadow:0 5px 14px #087f5b12}
+
+
+/* WhatsApp-inspired New Chat picker — SmartChat identity preserved */
+#people-modal{z-index:10030;display:flex;align-items:stretch;justify-content:center;padding:0;background:#f7faf8}
+#people-modal.hidden{display:none!important}
+#people-modal .people-modal{width:min(100%,620px);height:100%;max-height:100%;overflow:auto;border:0;border-radius:0;background:#fff;box-shadow:none;padding:0 0 max(22px,env(safe-area-inset-bottom))}
+#people-modal .people-modal>header{position:sticky;top:0;z-index:2;min-height:78px;display:flex;align-items:center;gap:15px;padding:14px 18px;background:#087e5c;color:#fff}
+#people-modal .people-modal>header button{width:38px;height:38px;flex:none;border:0;border-radius:50%;background:#ffffff20;color:#fff;font-size:25px}
+#people-modal .people-modal>header h2{margin:0;font-size:19px;letter-spacing:-.025em;color:#fff}
+#people-modal .people-modal>header p{margin:4px 0 0;font-size:11px;color:#d9f2e6}
+.new-chat-group-link{display:flex;align-items:center;gap:13px;padding:17px 20px;text-decoration:none;color:#17382e;border-bottom:1px solid #edf2ee}
+.new-chat-group-icon{width:47px;height:47px;display:grid;place-items:center;border-radius:50%;background:#087e5c;color:#fff;font-size:22px}
+.new-chat-group-link>span:nth-child(2){display:grid;gap:4px;flex:1}
+.new-chat-group-link strong{font-size:14px}.new-chat-group-link small{font-size:11px;color:#899990}
+.new-chat-group-link>b{font-size:23px;font-weight:400;color:#8a9a91}
+#people-modal .people-search{margin:14px 16px 8px;min-height:47px;border-radius:13px;background:#f1f5f2;border:1px solid #e8efea}
+#people-modal .people-results{padding:4px 16px}
+#people-modal .person-result{width:100%;min-height:69px;display:flex;align-items:center;gap:12px;padding:9px 2px;border:0;border-bottom:1px solid #f0f3f1;border-radius:0;background:#fff;text-align:left}
+#people-modal .person-result .chat-avatar{width:48px;height:48px;border-radius:50%;flex:none;overflow:hidden}
+#people-modal .person-result .chat-avatar img{width:100%;height:100%;object-fit:cover}
+#people-modal .person-result .chat-info{display:grid;gap:5px;flex:1;min-width:0}
+#people-modal .person-result .chat-info strong{font-size:13px;color:#203a2e}
+#people-modal .person-result .chat-info small{font-size:11px;color:#8b9991}
+#people-modal .search-prompt{padding:14px 4px;color:#829188;font-size:12px}
+@media(min-width:621px){#people-modal{background:#17251fbb;backdrop-filter:blur(5px);padding:24px}#people-modal .people-modal{height:min(850px,calc(100vh - 48px));border-radius:22px;overflow:hidden;box-shadow:0 24px 70px #0003}#people-modal .people-modal{overflow-y:auto}}
