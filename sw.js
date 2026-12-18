@@ -1,5 +1,19 @@
-const CACHE="smart-chat-clean-v23";
+const CACHE="smart-chat-static-v24";
 const FILES=["./","./index.html","./signup.html","./home.html","./chat.html","./style.css?v=28","./chat.js?v=12","./app.js?v=5","./signup.js?v=2","./home.js?v=4","./manifest.webmanifest","./profile.html?v=6","./profile.js?v=6","./profile-features.js?v=4","./settings.html?v=1","./settings.js?v=2","./status.html?v=3","./status.js?v=7"];
+const STATIC_ASSET=/\\.(?:html|css|js|webmanifest|svg|png|jpe?g|webp|ico|woff2?)$/i;
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("smart-chat-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r}).catch(()=>caches.match(e.request)))});
+self.addEventListener("fetch",e=>{
+ const request=e.request;
+ if(request.method!=="GET")return;
+ const url=new URL(request.url);
+ // Only cache this app's static assets. Never intercept Supabase/API/media requests.
+ if(url.origin!==self.location.origin||!STATIC_ASSET.test(url.pathname)||request.headers.has("authorization"))return;
+ e.respondWith(fetch(request).then(response=>{
+  if(response.ok&&response.type==="basic"&&!response.headers.has("Set-Cookie")){
+   const copy=response.clone();
+   caches.open(CACHE).then(cache=>cache.put(request,copy));
+  }
+  return response;
+ }).catch(()=>caches.match(request).then(cached=>cached||Response.error())));
+});
