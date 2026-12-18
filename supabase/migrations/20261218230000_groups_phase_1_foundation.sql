@@ -45,6 +45,23 @@ using (
   )
 );
 
+create or replace function private.is_conversation_admin(p_conversation_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.conversation_members cm
+    where cm.conversation_id = p_conversation_id
+      and cm.user_id = (select auth.uid())
+      and cm.role in ('owner','admin')
+  );
+$;
+revoke all on function private.is_conversation_admin(uuid) from public, anon;
+grant execute on function private.is_conversation_admin(uuid) to authenticated;
+
 drop policy if exists "Group admins update settings" on public.group_settings;
 create policy "Group admins update settings"
 on public.group_settings for update to authenticated
