@@ -28,11 +28,10 @@ $("#text-next").onclick=()=>{const body=$("#text-status-input").value.trim();if(
 
 async function compressStatusImage(file,quality){
  if(!file||!file.type.startsWith("image/")||quality==="original")return file;
- const max=quality==="standard"?1280:1920,ratio=Math.min(1,max/Math.max(1,Math.max((await createImageBitmap(file)).width,(await createImageBitmap(file)).height)));
- const bitmap=await createImageBitmap(file),canvas=document.createElement("canvas");canvas.width=Math.round(bitmap.width*ratio);canvas.height=Math.round(bitmap.height*ratio);canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+ const bitmap=await createImageBitmap(file),max=quality==="standard"?1280:1920,ratio=Math.min(1,max/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement("canvas");
+ canvas.width=Math.round(bitmap.width*ratio);canvas.height=Math.round(bitmap.height*ratio);canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality==="standard"?.68:.88));if(!blob)throw Error("Picha haikuweza kuandaliwa.");return new File([blob],"status-"+Date.now()+".jpg",{type:"image/jpeg"});
 }
-
 function prepareFile(f){if(!f.type.startsWith("image/")&&!f.type.startsWith("video/"))return alert("Chagua picha au video.");if(f.size>50*1024*1024)return alert("Faili imezidi 50 MB.");selectedFile=f;selectedType=f.type.startsWith("video/")?"video":"image";preview(URL.createObjectURL(f),"");}
 function preview(url,body){$("#text-status-screen").classList.add("hidden");$("#status-preview-screen").classList.remove("hidden");const box=$("#status-preview-media");if(selectedType==="text"){box.className="status-preview-media "+themeNames[textTheme];box.innerHTML='<div class="status-preview-text">'+esc(body)+'</div>';}else{box.className="status-preview-media";box.innerHTML=selectedType==="video"?'<video src="'+esc(url)+'" controls autoplay playsinline></video>':'<img src="'+esc(url)+'" alt="Status preview">';}$("#status-caption").value=body||"";}
 $("#preview-back").onclick=()=>{const text=selectedType==="text";$("#status-preview-screen").classList.add("hidden");if(text)openText();else openCamera();};
