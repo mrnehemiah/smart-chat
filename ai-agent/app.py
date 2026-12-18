@@ -1,8 +1,6 @@
-import asyncio
 import json
 import os
 import secrets
-from contextlib import asynccontextmanager, suppress
 from datetime import timedelta
 from typing import Optional
 
@@ -11,15 +9,6 @@ from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from livekit import api
-
-from agent import AGENT_NAME, server as agent_server
-
-
-def required_env(name: str) -> str:
-    value = os.getenv(name, "").strip()
-    if not value:
-        raise RuntimeError(f"Missing required environment variable: {name}")
-    return value
 
 
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
@@ -30,42 +19,15 @@ LIVEKIT_API_SECRET = os.getenv("LIVEKIT_API_SECRET", "")
 
 origins = [
     item.strip()
-    for item in os.getenv(
-        "ALLOWED_ORIGINS",
-        "https://mrnehemiah.github.io,http://localhost:8000,http://127.0.0.1:8000",
-    ).split(",")
+    for item in os.getenv("ALLOWED_ORIGINS", "https://mrnehemiah.github.io").split(",")
     if item.strip()
 ]
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    required_env("LIVEKIT_URL")
-    required_env("LIVEKIT_API_KEY")
-    required_env("LIVEKIT_API_SECRET")
-    required_env("SUPABASE_URL")
-    required_env("SUPABASE_ANON_KEY")
-
-    worker_task = asyncio.create_task(agent_server.run(), name="livekit-agent-worker")
-    app.state.worker_task = worker_task
-    await asyncio.sleep(0.5)
-    if worker_task.done():
-        error = worker_task.exception()
-        raise RuntimeError(f"LiveKit agent worker failed to start: {error!r}")
-
-    yield
-
-    worker_task.cancel()
-    with suppress(asyncio.CancelledError):
-        await asyncio.wait_for(worker_task, timeout=10)
-
-
 app = FastAPI(
-    title="SmartChatAI service",
+    title="SmartChatAI token service",
     version="1.0.0",
     docs_url=None,
     redoc_url=None,
-    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -83,10 +45,7 @@ class TokenRequest(BaseModel):
 
 @app.get("/healthz")
 async def healthz():
-    worker_task = getattr(app.state, "worker_task", None)
-    if worker_task is None or worker_task.done():
-        raise HTTPException(status_code=503, detail="Agent worker is not running")
-    return {"status": "ok", "agent": AGENT_NAME, "worker": "running"}
+    return {"status": "ok", "service": "smartchat-ai-api"}
 
 
 async def get_authenticated_user(authorization: str) -> dict:
@@ -96,6 +55,9 @@ async def get_authenticated_user(authorization: str) -> dict:
     access_token = authorization.removeprefix("Bearer ").strip()
     if not access_token:
         raise HTTPException(status_code=401, detail="Authentication required")
+
+    if not SUPABASE_URL or not SUPABASE_ANON_KEY:
+        raise HTTPException(status_code=503, detail="Authentication service is not configured")
 
     headers = {
         "apikey": SUPABASE_ANON_KEY,
@@ -122,9 +84,10 @@ async def create_token(
     authorization: str = Header(default=""),
 ):
     user = await get_authenticated_user(authorization)
-    user_id = str(user["id"])
+    if not all([LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET]):
+        raise HTTPException(status_code=503, detail="LiveKit is not configured")
 
-    # Unique room and identity per session prevent collisions across devices/tabs.
+    user_id = str(user["id"])
     suffix = secrets.token_hex(6)
     room_name = f"smartchat-ai-{user_id[:12]}-{suffix}"
     identity = f"user-{user_id[:8]}-{suffix}"
@@ -153,7 +116,7 @@ async def create_token(
             api.RoomConfiguration(
                 agents=[
                     api.RoomAgentDispatch(
-                        agent_name=AGENT_NAME,
+                        agent_name="smartchat-ai",
                         metadata=metadata,
                     )
                 ]
