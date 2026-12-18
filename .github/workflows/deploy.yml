@@ -29,6 +29,7 @@ jobs:
           node --check home.js
           node --check signup.js
           node --check profile.js
+          node --input-type=module --check < status.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
