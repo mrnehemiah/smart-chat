@@ -1,5 +1,5 @@
 const CACHE="smart-chat-clean-v17";
-const FILES=["./","./index.html","./signup.html","./home.html","./chat.html","./style.css?v=23","./chat.js?v=10","./app.js?v=5","./signup.js?v=2","./home.js?v=4","./manifest.webmanifest","./profile.html?v=4","./profile.js?v=4","./profile-features.js?v=3","./settings.html","./settings.js?v=2","./status.html?v=1","./status.js?v=5"];
+const FILES=["./","./index.html","./signup.html","./home.html","./chat.html","./style.css?v=23","./chat.js?v=10","./app.js?v=5","./signup.js?v=2","./home.js?v=4","./manifest.webmanifest","./profile.html?v=4","./profile.js?v=4","./profile-features.js?v=3","./settings.html","./settings.js?v=2","./status.html?v=2","./status.js?v=6"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("smart-chat-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r}).catch(()=>caches.match(e.request)))});
