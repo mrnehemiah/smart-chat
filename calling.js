@@ -1,0 +1,256 @@
+import { Room, RoomEvent, Track } from "https://esm.sh/livekit-client@2.15.6";
+
+const TOKEN_URL = "https://sbgppsuvajxvphuuzgbh.supabase.co/functions/v1/livekit-token";
+
+export function initCalling({ supabase, conversationId, userId }) {
+  const $ = (selector) => document.querySelector(selector);
+  const modal = $("#call-overlay");
+  const title = $("#call-title");
+  const status = $("#call-status");
+  const remoteMedia = $("#call-remote-media");
+  const localMedia = $("#call-local-media");
+  const acceptButton = $("#call-accept");
+  const declineButton = $("#call-decline");
+  const hangupButton = $("#call-hangup");
+  const micButton = $("#call-mic");
+  const cameraButton = $("#call-camera");
+  const incomingActions = $("#call-incoming-actions");
+  const activeActions = $("#call-active-actions");
+
+  let room = null;
+  let activeSession = null;
+  let activeType = null;
+  let incomingSession = null;
+  let micEnabled = true;
+  let cameraEnabled = false;
+  let busy = false;
+  let subscription = null;
+
+  function show() { modal?.classList.remove("hidden"); }
+  function hide() { modal?.classList.add("hidden"); }
+  function setStatus(message) { if (status) status.textContent = message; }
+  function setMode(mode) {
+    incomingActions?.classList.toggle("hidden", mode !== "incoming");
+    activeActions?.classList.toggle("hidden", mode !== "active");
+    hangupButton?.classList.toggle("hidden", mode === "incoming");
+  }
+  function clearMedia() {
+    remoteMedia?.replaceChildren();
+    localMedia?.replaceChildren();
+  }
+  function attachTrack(track, participant, isLocal = false) {
+    const element = track.attach();
+    if (track.kind === Track.Kind.Video) {
+      element.classList.add(isLocal ? "call-local-video" : "call-remote-video");
+      element.playsInline = true;
+      if (isLocal) localMedia?.replaceChildren(element);
+      else remoteMedia?.append(element);
+    } else {
+      element.autoplay = true;
+      element.setAttribute("playsinline", "");
+      element.className = "call-audio-track";
+      remoteMedia?.append(element);
+    }
+  }
+  async function getToken(sessionId) {
+    const { data: { session }, error } = await supabase.auth.getSession();
+    if (error || !session?.access_token) throw new Error("Tafadhali ingia tena kwenye SmartChat.");
+    const response = await fetch(TOKEN_URL, {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + session.access_token,
+        apikey: (await supabase.auth.getSession()).data.session?.access_token ? undefined : undefined,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ sessionId })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Imeshindikana kupata ruhusa ya kuingia kwenye simu.");
+    return result;
+  }
+  async function connectToSession(session, type) {
+    const tokenData = await getToken(session.id);
+    room = new Room({ adaptiveStream: true, dynacast: true });
+    room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => attachTrack(track, participant));
+    room.on(RoomEvent.TrackUnsubscribed, (track) => track.detach().forEach((element) => element.remove()));
+    room.on(RoomEvent.Disconnected, () => {
+      if (activeSession) setStatus("Muunganisho wa simu umekatika.");
+    });
+    await room.connect(tokenData.serverUrl, tokenData.token);
+    await room.localParticipant.setMicrophoneEnabled(true);
+    micEnabled = true;
+    if (type === "video") {
+      await room.localParticipant.setCameraEnabled(true);
+      cameraEnabled = true;
+      for (const publication of room.localParticipant.videoTrackPublications.values()) {
+        if (publication.track) attachTrack(publication.track, room.localParticipant, true);
+      }
+    }
+    for (const participant of room.remoteParticipants.values()) {
+      for (const publication of participant.trackPublications.values()) {
+        if (publication.track && publication.isSubscribed) attachTrack(publication.track, participant);
+      }
+    }
+    activeSession = session;
+    activeType = type;
+    title.textContent = type === "video" ? "Simu ya video" : "Simu ya sauti";
+    setStatus("Umeunganishwa. Subiri mshiriki mwingine…");
+    setMode("active");
+    show();
+    cameraButton?.classList.toggle("hidden", type !== "video");
+  }
+  async function start(type) {
+    if (busy || activeSession) return;
+    busy = true;
+    try {
+      setMode("active");
+      title.textContent = type === "video" ? "Simu ya video" : "Simu ya sauti";
+      setStatus("Inapiga simu…");
+      show();
+      const { data, error } = await supabase.rpc("start_call", {
+        p_conversation_id: conversationId,
+        p_call_type: type
+      });
+      if (error) throw error;
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row?.session_id) throw new Error("Seva haikurudisha taarifa za simu.");
+      const { data: session, error: sessionError } = await supabase
+        .from("call_sessions").select("id,call_type,status,room_name,created_by")
+        .eq("id", row.session_id).single();
+      if (sessionError) throw sessionError;
+      await connectToSession(session, type);
+    } catch (error) {
+      await cleanup(false);
+      alert(error?.message || "Imeshindikana kuanzisha simu.");
+    } finally {
+      busy = false;
+    }
+  }
+  async function acceptIncoming() {
+    if (!incomingSession || busy) return;
+    busy = true;
+    try {
+      const session = incomingSession;
+      const { error } = await supabase.rpc("respond_to_call", {
+        p_session_id: session.id, p_response: "accepted"
+      });
+      if (error) throw error;
+      incomingSession = null;
+      await connectToSession(session, session.call_type);
+    } catch (error) {
+      alert(error?.message || "Imeshindikana kupokea simu.");
+      await cleanup(false);
+    } finally {
+      busy = false;
+    }
+  }
+  async function declineIncoming() {
+    if (!incomingSession) return;
+    const session = incomingSession;
+    incomingSession = null;
+    const { error } = await supabase.rpc("respond_to_call", {
+      p_session_id: session.id, p_response: "declined"
+    });
+    if (error) alert("Imeshindikana kukataa simu: " + error.message);
+    hide();
+  }
+  async function cleanup(updateServer = true) {
+    const session = activeSession || incomingSession;
+    const wasCaller = session?.created_by === userId;
+    if (room) {
+      try { await room.disconnect(); } catch {}
+      room = null;
+    }
+    if (updateServer && activeSession) {
+      const result = wasCaller
+        ? await supabase.rpc("end_call", { p_session_id: activeSession.id })
+        : await supabase.rpc("respond_to_call", { p_session_id: activeSession.id, p_response: "left" });
+      if (result.error) console.warn("Could not update call status:", result.error.message);
+    }
+    activeSession = null;
+    incomingSession = null;
+    activeType = null;
+    micEnabled = true;
+    cameraEnabled = false;
+    clearMedia();
+    hide();
+  }
+  async function showIncoming(session) {
+    if (!session || activeSession || incomingSession || session.created_by === userId) return;
+    incomingSession = session;
+    title.textContent = session.call_type === "video" ? "Video call inayoingia" : "Voice call inayoingia";
+    setStatus("Unapigiwa simu…");
+    setMode("incoming");
+    cameraButton?.classList.toggle("hidden", session.call_type !== "video");
+    show();
+  }
+  async function checkIncoming() {
+    const { data, error } = await supabase
+      .from("call_participants").select("session_id,status,call_sessions(id,conversation_id,call_type,status,room_name,created_by)")
+      .eq("user_id", userId).in("status", ["invited", "ringing"]);
+    if (error) { console.warn("Incoming call lookup failed:", error.message); return; }
+    const match = (data || []).find((row) =>
+      row.call_sessions?.conversation_id === conversationId &&
+      row.call_sessions?.status === "ringing"
+    );
+    if (match) await showIncoming(match.call_sessions);
+  }
+
+  acceptButton?.addEventListener("click", acceptIncoming);
+  declineButton?.addEventListener("click", declineIncoming);
+  hangupButton?.addEventListener("click", () => cleanup(true));
+  micButton?.addEventListener("click", async () => {
+    if (!room) return;
+    try {
+      micEnabled = !micEnabled;
+      await room.localParticipant.setMicrophoneEnabled(micEnabled);
+      micButton.setAttribute("aria-pressed", String(!micEnabled));
+      micButton.textContent = micEnabled ? "🎙" : "🔇";
+    } catch (error) { micEnabled = !micEnabled; alert(error.message); }
+  });
+  cameraButton?.addEventListener("click", async () => {
+    if (!room || activeType !== "video") return;
+    try {
+      cameraEnabled = !cameraEnabled;
+      await room.localParticipant.setCameraEnabled(cameraEnabled);
+      cameraButton.setAttribute("aria-pressed", String(!cameraEnabled));
+      cameraButton.textContent = cameraEnabled ? "📷" : "🚫";
+      if (!cameraEnabled) localMedia?.replaceChildren();
+      else for (const publication of room.localParticipant.videoTrackPublications.values()) {
+        if (publication.track) attachTrack(publication.track, room.localParticipant, true);
+      }
+    } catch (error) { cameraEnabled = !cameraEnabled; alert(error.message); }
+  });
+
+  subscription = supabase.channel("smartchat-calls-" + conversationId)
+    .on("postgres_changes", { event: "*", schema: "public", table: "call_participants", filter: "user_id=eq." + userId }, async (payload) => {
+      const sessionId = payload.new?.session_id || payload.old?.session_id;
+      if (!sessionId) return;
+      const { data: session } = await supabase.from("call_sessions")
+        .select("id,conversation_id,call_type,status,room_name,created_by")
+        .eq("id", sessionId).maybeSingle();
+      if (!session || session.conversation_id !== conversationId) return;
+      if (session.created_by !== userId && session.status === "ringing") await showIncoming(session);
+      if (activeSession?.id === sessionId && ["ended", "declined", "missed"].includes(session.status)) {
+        setStatus("Simu imeisha.");
+        await cleanup(false);
+      }
+    })
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "call_sessions", filter: "conversation_id=eq." + conversationId }, async (payload) => {
+      if (activeSession?.id === payload.new?.id && ["ended", "declined", "missed"].includes(payload.new.status)) {
+        setStatus("Simu imeisha.");
+        await cleanup(false);
+      }
+    })
+    .subscribe();
+
+  checkIncoming();
+  return {
+    startVoice: () => start("voice"),
+    startVideo: () => start("video"),
+    destroy: async () => {
+      if (subscription) await supabase.removeChannel(subscription);
+      await cleanup(false);
+    }
+  };
+}
