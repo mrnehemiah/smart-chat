@@ -48,22 +48,8 @@ using (
 drop policy if exists "Group admins update settings" on public.group_settings;
 create policy "Group admins update settings"
 on public.group_settings for update to authenticated
-using (
-  exists (
-    select 1 from public.conversation_members cm
-    where cm.conversation_id = group_settings.conversation_id
-      and cm.user_id = (select auth.uid())
-      and cm.role in ('owner','admin')
-  )
-)
-with check (
-  exists (
-    select 1 from public.conversation_members cm
-    where cm.conversation_id = group_settings.conversation_id
-      and cm.user_id = (select auth.uid())
-      and cm.role in ('owner','admin')
-  )
-);
+using (private.is_conversation_admin(conversation_id))
+with check (private.is_conversation_admin(conversation_id));
 
 create or replace function public.create_smartchat_group(
   p_title text,
@@ -92,6 +78,9 @@ begin
 
   if p_title is null or char_length(btrim(p_title)) < 2 or char_length(btrim(p_title)) > 70 then
     raise exception 'Group name must contain 2 to 70 characters' using errcode = '22023';
+  end if;
+  if p_encryption_mode = 'e2ee' then
+    raise exception 'E2EE is not enabled yet; it will be activated after Phase 4 key management is implemented' using errcode = '0A000';
   end if;
   if p_visibility not in ('private','public')
      or p_join_policy not in ('instant','approval')
@@ -132,3 +121,85 @@ revoke all on function public.create_smartchat_group(
 grant execute on function public.create_smartchat_group(
   text,text,text,text,text,text,text,text,text,text
 ) to authenticated;
+
+
+-- Permission enforcement for the selected group settings. Direct chats without
+-- a group_settings row retain their existing member-based behavior.
+create or replace function private.is_conversation_admin(p_conversation_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.conversation_members cm
+    where cm.conversation_id = p_conversation_id
+      and cm.user_id = (select auth.uid())
+      and cm.role in ('owner','admin')
+  );
+$$;
+revoke all on function private.is_conversation_admin(uuid) from public, anon;
+grant execute on function private.is_conversation_admin(uuid) to authenticated;
+
+drop policy if exists "members read conversations" on public.conversations;
+create policy "members read conversations"
+on public.conversations for select to authenticated
+using (
+  private.is_conversation_member(id)
+  or exists (
+    select 1 from public.group_settings gs
+    where gs.conversation_id = conversations.id
+      and gs.visibility = 'public'
+  )
+);
+
+drop policy if exists "members see conversation roster" on public.conversation_members;
+create policy "members see conversation roster"
+on public.conversation_members for select to authenticated
+using (
+  private.is_conversation_member(conversation_id)
+  or exists (
+    select 1 from public.group_settings gs
+    where gs.conversation_id = conversation_members.conversation_id
+      and gs.visibility = 'public'
+      and gs.roster_visibility = 'public'
+  )
+);
+
+drop policy if exists "conversation members read messages" on public.messages;
+create policy "conversation members read messages"
+on public.messages for select to authenticated
+using (
+  private.is_conversation_member(conversation_id)
+  and (
+    not exists (
+      select 1 from public.group_settings gs
+      where gs.conversation_id = messages.conversation_id
+        and gs.history_visibility = 'new_only'
+    )
+    or exists (
+      select 1 from public.conversation_members cm
+      where cm.conversation_id = messages.conversation_id
+        and cm.user_id = (select auth.uid())
+        and messages.created_at >= cm.joined_at
+    )
+  )
+);
+
+drop policy if exists "members send as themselves" on public.messages;
+create policy "members send as themselves"
+on public.messages for insert to authenticated
+with check (
+  sender_id = (select auth.uid())
+  and private.is_conversation_member(conversation_id)
+  and (
+    not exists (
+      select 1 from public.group_settings gs
+      where gs.conversation_id = messages.conversation_id
+        and gs.message_policy = 'admins_only'
+    )
+    or private.is_conversation_admin(conversation_id)
+  )
+);
