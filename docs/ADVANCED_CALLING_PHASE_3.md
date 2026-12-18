@@ -4,10 +4,10 @@ This change proposes durable voice/video call sessions and per-user invitations
 for SmartChat's existing `conversations` and `conversation_members` model.
 
 ## Files
-- `supabase/migrations/20261218000100_advanced_calling.sql`: creates
+- `supabase/migrations/20261218150000_advanced_calling.sql`: creates
   `call_sessions` and `call_participants`, indexes, grants, RLS policies,
   and atomic RPCs for call creation, invitation response, and ending a call.
-- `supabase/migrations/20261218000101_call_identity_guards.sql`: prevents
+- `supabase/migrations/20261218150001_call_identity_guards.sql`: prevents
   identity/scope edits, enforces allowed state transitions, and assigns call
   timestamps on the database side.
 - `supabase/functions/livekit-token/index.ts`: issues a short-lived token
@@ -34,14 +34,22 @@ for SmartChat's existing `conversations` and `conversation_members` model.
 - The migration files in this PR are NOT recorded as applied. Do not apply them
   blindly: first reconcile the feature-branch SQL against the live schema/RPCs
   to avoid replacing or duplicating the already deployed implementation.
-- The LiveKit token Edge Function source is in the feature branch only and is
+- The LiveKit token Edge Function source is now merged into `main`, but it is
   NOT deployed. The Supabase project currently reports no deployed Edge Functions.
   LiveKit secrets are not configured/verified.
 - Read-only inspection found that neither call table is currently in the
   `supabase_realtime` publication. Realtime invitations therefore still need a
-  reviewed production migration before they can work.
+  reviewed production migration before they can work. The migration files in
+  this PR do not currently add those tables to the publication.
 - RLS policies currently allow authenticated members to read call sessions and
   participants; writes are mediated by SECURITY DEFINER RPCs. Separate caller,
   invitee, and non-member tests are still required.
 - No production schema, secrets, Edge Functions, or settings were changed by
   this PR work.
+
+
+## Merge status
+- Phase 3 backend hardening PR #8 is merged into `main` at commit
+  `785d7f53cacb6e01a5dc954a8b8491709e1ee778`.
+- This merge adds source/migration files to GitHub only; it does not deploy the
+  Edge Function or alter the live Supabase project.
