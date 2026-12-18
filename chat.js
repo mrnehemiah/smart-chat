@@ -1,4 +1,5 @@
 import{createClient}from"https://esm.sh/@supabase/supabase-js@2.49.1";
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
 const sb=createClient("https://sbgppsuvajxvphuuzgbh.supabase.co","sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy",{auth:{persistSession:true,autoRefreshToken:true,storage:{
 getItem(key){return localStorage.getItem(key)??sessionStorage.getItem(key);},
 setItem(key,value){const target=sessionStorage.getItem(key)&&!localStorage.getItem(key)?sessionStorage:localStorage;target.setItem(key,value);},
