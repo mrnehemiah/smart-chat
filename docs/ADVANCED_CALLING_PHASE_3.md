@@ -37,10 +37,10 @@ for SmartChat's existing `conversations` and `conversation_members` model.
 - The LiveKit token Edge Function source is now merged into `main`, but it is
   NOT deployed. The Supabase project currently reports no deployed Edge Functions.
   LiveKit secrets are not configured/verified.
-- Read-only inspection found that neither call table is currently in the
-  `supabase_realtime` publication. Realtime invitations therefore still need a
-  reviewed production migration before they can work. The migration files in
-  this PR do not currently add those tables to the publication.
+- Latest read-only verification confirms both `public.call_sessions` and
+  `public.call_participants` are already members of the `supabase_realtime`
+  publication. Realtime publication setup is therefore present in the live
+  project; this PR did not apply that production change.
 - RLS policies currently allow authenticated members to read call sessions and
   participants; writes are mediated by SECURITY DEFINER RPCs. Separate caller,
   invitee, and non-member tests are still required.
@@ -53,3 +53,16 @@ for SmartChat's existing `conversations` and `conversation_members` model.
   `785d7f53cacb6e01a5dc954a8b8491709e1ee778`.
 - This merge adds source/migration files to GitHub only; it does not deploy the
   Edge Function or alter the live Supabase project.
+
+
+## Latest production verification
+- Realtime publication membership was rechecked on 2026-12-18 and both call
+  tables were present.
+- Supabase project advisor checks report four authenticated-callable
+  SECURITY DEFINER RPCs (including the three call lifecycle RPCs). These are
+  intentional API entry points but remain security-sensitive and should be
+  tested with caller, invited participant, and non-member JWTs.
+- The advisor also reports an unindexed foreign key on
+  `call_sessions.created_by`; add a covering index only after query-plan review.
+- The LiveKit token Edge Function has not been deployed. Do not deploy until
+  server-side LiveKit secrets have been configured and verified.
