@@ -31,7 +31,8 @@ create index if not exists group_settings_public_created_idx
 alter table public.group_settings enable row level security;
 
 revoke all on table public.group_settings from anon, authenticated;
-grant select, update on table public.group_settings to authenticated;
+grant select on table public.group_settings to authenticated;
+grant update (visibility, join_policy, history_visibility, message_policy, roster_visibility, call_initiation, call_mode, recording_policy) on table public.group_settings to authenticated;
 
 drop policy if exists "Group settings visible to members or public" on public.group_settings;
 create policy "Group settings visible to members or public"
