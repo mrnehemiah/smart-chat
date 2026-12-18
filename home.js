@@ -39,7 +39,7 @@ function normalizeContactPhone(value){
   return /^\+[1-9]\d{7,14}$/.test(normalized)?normalized:null;
 }
 function inviteContact(name){
-  const url="https://mrnehemiah.github.io/";
+  const url=new URL("./index.html",location.href).href;
   const text="Jiunge nami kwenye Smart Chat ili tuwasiliane kwa urahisi.";
   if(navigator.share){navigator.share({title:"Smart Chat",text,url}).catch(()=>{});}
   else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(url).then(()=>alert("Kiungo cha Smart Chat kimenakiliwa. Unaweza kumtumia rafiki yako."),()=>alert(url));}
