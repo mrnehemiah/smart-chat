@@ -22,7 +22,7 @@ Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (origin && origin !== allowedOrigin) return json(403, { error: "Origin not allowed" });
 
-  const bearer = req.headers.get("Authorization")?.match(/^Bearer\\s+(.+)$/i)?.[1];
+  const bearer = req.headers.get("Authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!bearer) return json(401, { error: "Sign in is required" });
 
   let payload: { phoneNumbers?: unknown };
@@ -36,7 +36,7 @@ Deno.serve(async (req: Request) => {
     return json(400, { error: "Choose between 1 and 100 contacts" });
   }
   const phoneNumbers = [...new Set(payload.phoneNumbers)];
-  if (phoneNumbers.some((phone) => typeof phone !== "string" || !/^\\+[1-9]\\d{7,14}$/.test(phone))) {
+  if (phoneNumbers.some((phone) => typeof phone !== "string" || !/^\+[1-9]\d{7,14}$/.test(phone))) {
     return json(400, { error: "Phone numbers must use international format" });
   }
 
