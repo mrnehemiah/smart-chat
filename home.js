@@ -1,4 +1,5 @@
 import{createClient}from"https://esm.sh/@supabase/supabase-js@2.49.1";
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
 const AUTH_STORAGE_KEY="sb-sbgppsuvajxvphuuzgbh-auth-token";
 const authStorage={
   getItem(key){return localStorage.getItem(key)??sessionStorage.getItem(key);},
