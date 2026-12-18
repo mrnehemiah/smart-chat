@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: smartchat-ai-service
+    runtime: python
+    plan: free
+    rootDir: ai-agent
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    maxShutdownDelaySeconds: 120
+    envVars:
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false
+      - key: SUPABASE_URL
+        value: https://sbgppsuvajxvphuuzgbh.supabase.co
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://mrnehemiah.github.io
