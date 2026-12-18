@@ -32,8 +32,10 @@ create index if not exists call_participants_user_invited_idx
 alter table public.call_sessions enable row level security;
 alter table public.call_participants enable row level security;
 
-grant select, insert, update on public.call_sessions to authenticated;
-grant select, insert, update on public.call_participants to authenticated;
+grant select on public.call_sessions to authenticated;
+grant select on public.call_participants to authenticated;
+revoke insert, update, delete on public.call_sessions from authenticated;
+revoke insert, update, delete on public.call_participants from authenticated;
 
 drop policy if exists "Members can read conversation calls" on public.call_sessions;
 create policy "Members can read conversation calls"
@@ -45,24 +47,6 @@ using (
       and cm.user_id = (select auth.uid())
   )
 );
-
-drop policy if exists "Conversation members can start calls" on public.call_sessions;
-create policy "Conversation members can start calls"
-on public.call_sessions for insert to authenticated
-with check (
-  created_by = (select auth.uid())
-  and exists (
-    select 1 from public.conversation_members cm
-    where cm.conversation_id = call_sessions.conversation_id
-      and cm.user_id = (select auth.uid())
-  )
-);
-
-drop policy if exists "Call creator can update call session" on public.call_sessions;
-create policy "Call creator can update call session"
-on public.call_sessions for update to authenticated
-using (created_by = (select auth.uid()))
-with check (created_by = (select auth.uid()));
 
 drop policy if exists "Conversation members can read call participants" on public.call_participants;
 create policy "Conversation members can read call participants"
@@ -76,27 +60,6 @@ using (
       and cm.user_id = (select auth.uid())
   )
 );
-
-drop policy if exists "Call creator can invite conversation members" on public.call_participants;
-create policy "Call creator can invite conversation members"
-on public.call_participants for insert to authenticated
-with check (
-  exists (
-    select 1
-    from public.call_sessions cs
-    join public.conversation_members cm on cm.conversation_id = cs.conversation_id
-    where cs.id = call_participants.session_id
-      and cs.created_by = (select auth.uid())
-      and cm.user_id = call_participants.user_id
-  )
-);
-
-drop policy if exists "Participants can update their own call status" on public.call_participants;
-create policy "Participants can update their own call status"
-on public.call_participants for update to authenticated
-using (user_id = (select auth.uid()))
-with check (user_id = (select auth.uid()));
-
 
 -- Atomic call creation: creator is a participant and every current conversation
 -- member receives an invitation in the same transaction.
