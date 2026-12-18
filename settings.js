@@ -27,7 +27,7 @@ async function statusAndCloseFriends(){
  const [{data:prefs,error:pe},{data:friends,error:fe},{data:people,error:ue}]=await Promise.all([
  sb.from("status_preferences").select("*").eq("user_id",user.id).maybeSingle(),
  sb.from("status_close_friends").select("friend_id").eq("user_id",user.id),
- sb.from("profiles").select("id,display_name,username,avatar_url").neq("id",user.id).order("display_name").limit(300)
+ sb.from("public_profiles").select("id,display_name,username,avatar_url").neq("id",user.id).order("display_name").limit(300)
  ]);
  if(pe)throw pe;if(fe)throw fe;if(ue)throw ue;
  const pref=prefs||{},ids=new Set((friends||[]).map(x=>x.friend_id)),all=people||[];
