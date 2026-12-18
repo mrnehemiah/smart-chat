@@ -3,6 +3,8 @@ const URL="https://sbgppsuvajxvphuuzgbh.supabase.co", KEY="sb_publishable_sO82Sz
 const AUTH_STORAGE_KEY="sb-sbgppsuvajxvphuuzgbh-auth-token";
 const supabase=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:localStorage}});
 const $=s=>document.querySelector(s);let phone="",avatarFile=null,busy=false;
+const nextPath=new URLSearchParams(location.search).get("next")||"";
+function afterSignup(){if(nextPath){const target=new URL(nextPath,location.href);if(target.origin===location.origin&&/\\/profile\\.html$/.test(target.pathname)){location.replace(target.href);return;}}afterSignup();}
 const lang=(navigator.language||"sw").toLowerCase().startsWith("en");
 document.documentElement.lang=lang?"en":"sw";
 function showNotice(msg,error=false){const n=$("#notice");n.textContent=msg;n.classList.remove("hidden","error");if(error)n.classList.add("error");}
