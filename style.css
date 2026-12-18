@@ -138,3 +138,42 @@ button,input{font:inherit}.page{width:min(100%,460px);margin:auto}.brand{text-al
 .voice-preview-actions button:disabled{opacity:.55}
 .record-status:not(:empty){height:auto;min-height:22px;padding:4px 12px;text-align:center;color:#d84d43;font-size:11px;font-weight:650;background:#fff8f7}
 .composer .record-action.recording{background:#fff0ee;color:#d84d43;box-shadow:0 0 0 4px rgba(216,77,67,.09)}
+
+/* Premium conversation overflow menu and tools */
+.chat-header{position:relative;z-index:8}
+.chat-header .chat-more-icon{font-size:27px!important;border-radius:12px!important}
+.chat-options{position:absolute;right:10px;top:66px;width:min(294px,calc(100vw - 28px));padding:8px;background:rgba(255,255,255,.98);border:1px solid #e8f0eb;border-radius:19px;box-shadow:0 18px 48px rgba(18,55,38,.18);backdrop-filter:blur(20px);z-index:12;animation:chatMenuIn .16s ease-out;display:flex;flex-direction:column;gap:3px}
+.chat-options.hidden{display:none!important}
+.chat-options button{width:100%;min-height:51px;display:flex;align-items:center;gap:12px;padding:7px 10px;border:0;border-radius:12px;background:transparent;text-align:left;color:#254438;font-size:19px}
+.chat-options button:active{background:#eff8f2}
+.chat-options button>span:first-child{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:11px;background:#edf8f1;color:#078b63;font-size:20px}
+.chat-options button>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.chat-options button b{font-size:12px;font-weight:750}
+.chat-options button small{font-size:10px;color:#8b9b92}
+.chat-options button.danger{color:#bd514b}
+.chat-options button.danger>span:first-child{background:#fff0ef;color:#c65a52}
+.chat-menu-divider{height:1px;background:#edf2ee;margin:4px 7px}
+.chat-options .chat-menu-start{justify-content:center;min-height:38px;color:#078b63;font-size:11px;font-weight:750}
+.chat-tool-panel{position:absolute;z-index:11;top:84px;left:12px;right:12px;max-height:min(65svh,520px);overflow:auto;padding:15px;background:rgba(255,255,255,.99);border:1px solid #e6efe9;border-radius:20px;box-shadow:0 16px 45px rgba(18,55,38,.17)}
+.chat-tool-panel.hidden{display:none!important}
+.chat-tool-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;color:#19382d}
+.chat-tool-head strong{font-size:15px}
+.chat-tool-head button{width:32px;height:32px;border:0;border-radius:10px;background:#f0f7f2;color:#527064;font-size:22px}
+.chat-tool-search{width:100%;height:45px;border:1px solid #dfece4;border-radius:13px;padding:0 13px;outline:0;font:inherit;font-size:13px;background:#f8fbf9}
+#chat-search-count{display:block;margin:9px 2px;color:#82938a;font-size:11px}
+.chat-search-results,.chat-media-results{font-size:12px;color:#82938a}
+.chat-media-tabs{display:flex;gap:6px;overflow:auto;padding-bottom:11px}
+.chat-media-tabs button{flex:none;border:1px solid #e5eee8;border-radius:18px;padding:7px 11px;background:#fff;color:#708379;font-size:11px}
+.chat-media-tabs button.active{background:#e9f7ef;color:#07875f;border-color:#cfe9d9;font-weight:750}
+.chat-media-row{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid #eff3f0;color:#078b63}
+.chat-media-row>span{width:36px;height:36px;border-radius:11px;background:#edf8f1;display:grid;place-items:center}
+.chat-media-row div{display:flex;flex-direction:column;gap:4px;min-width:0;color:#284438}
+.chat-media-row b{font-size:12px;overflow-wrap:anywhere}
+.chat-media-row small{font-size:10px;color:#91a097}
+.chat-tool-empty{text-align:center;padding:20px 8px}
+.chat-profile-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 8px 24px;color:#254438}
+.chat-profile-avatar{width:68px;height:68px;border-radius:22px;background:#e5f6ec;color:#078b63;display:grid;place-items:center;font-size:26px;font-weight:800}
+.chat-profile-card b{font-size:15px}.chat-profile-card small{font-size:11px;color:#84958b}
+.chat-privacy-copy{font-size:12px;line-height:1.6;color:#456356}.chat-privacy-copy p{margin:8px 0}.chat-privacy-copy small{color:#8a9991}
+.message-line.search-hit .message-bubble{outline:2px solid #0a9a6b;outline-offset:3px}
+@keyframes chatMenuIn{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
