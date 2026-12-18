@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4faf7"><link rel="stylesheet" href="./style.css?v=29"><link rel="stylesheet" href="./ai-voice.css?v=1">
+<title>AI Voice Assistant — SmartChat</title>
+</head>
+<body class="home-body ai-voice-body" data-tab="ai">
+<main class="ai-voice-shell">
+  <header class="ai-voice-header"><a href="./home.html" aria-label="Rudi kwenye ujumbe">←</a><div><p>SMARTCHAT INTELLIGENCE</p><h1>AI Voice Assistant</h1></div><span class="ai-orb-small" aria-hidden="true">✦</span></header>
+  <section class="ai-voice-card">
+    <div class="ai-orb" aria-hidden="true"><span>✦</span></div>
+    <p class="ai-kicker">SMARTCHAT AI</p>
+    <h2 id="assistant-title">Msaidizi wako wa sauti</h2>
+    <p class="ai-description">Zungumza kwa kawaida. AI itakusikiliza na kukujibu kwa sauti.</p>
+    <div class="ai-status" id="ai-status" role="status" aria-live="polite">Tayari kuanza</div>
+    <div class="ai-controls">
+      <button id="ai-start" class="ai-start-button" type="button"><span>🎙</span> Anza kuzungumza</button>
+      <button id="ai-stop" class="ai-stop-button" type="button" disabled>Maliza mazungumzo</button>
+    </div>
+    <p class="ai-privacy-note">Unahitaji kuruhusu matumizi ya microphone. Mazungumzo yataendeshwa na huduma ya ElevenLabs.</p>
+  </section>
+  <section class="ai-transcript-card"><h2>Mazungumzo</h2><div id="ai-transcript" aria-live="polite"><p class="ai-empty">Ujumbe wako na majibu ya AI yataonekana hapa.</p></div></section>
+</main>
+<script type="module" src="./ai-voice.js?v=1"></script>
+</body></html>
