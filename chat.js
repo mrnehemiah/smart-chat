@@ -1,5 +1,9 @@
 import{createClient}from"https://esm.sh/@supabase/supabase-js@2.49.1";
-const sb=createClient("https://sbgppsuvajxvphuuzgbh.supabase.co","sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy",{auth:{persistSession:true,autoRefreshToken:true,storage:localStorage}});
+const sb=createClient("https://sbgppsuvajxvphuuzgbh.supabase.co","sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy",{auth:{persistSession:true,autoRefreshToken:true,storage:{
+getItem(key){return localStorage.getItem(key)??sessionStorage.getItem(key);},
+setItem(key,value){const target=sessionStorage.getItem(key)&&!localStorage.getItem(key)?sessionStorage:localStorage;target.setItem(key,value);},
+removeItem(key){localStorage.removeItem(key);sessionStorage.removeItem(key);}
+}}});
 const $=s=>document.querySelector(s),id=new URLSearchParams(location.search).get("id");
 const{data:{session}}=await sb.auth.getSession();if(!session){location.replace("./index.html");throw new Error("No session");}if(!id){location.replace("./home.html");throw new Error("Missing conversation");}
 const me=session.user.id;let sending=false,recorder=null,recordChunks=[],recordStream=null,recordStarted=0,recordTimer=null;
