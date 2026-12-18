@@ -59,7 +59,7 @@ export function initCalling({ supabase, conversationId, userId }) {
       method: "POST",
       headers: {
         Authorization: "Bearer " + session.access_token,
-        apikey: (await supabase.auth.getSession()).data.session?.access_token ? undefined : undefined,
+        apikey: "sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy",
         "Content-Type": "application/json"
       },
       body: JSON.stringify({ sessionId })
@@ -114,13 +114,14 @@ export function initCalling({ supabase, conversationId, userId }) {
       if (error) throw error;
       const row = Array.isArray(data) ? data[0] : data;
       if (!row?.session_id) throw new Error("Seva haikurudisha taarifa za simu.");
+      activeSession = { id: row.session_id, created_by: userId };
       const { data: session, error: sessionError } = await supabase
         .from("call_sessions").select("id,call_type,status,room_name,created_by")
         .eq("id", row.session_id).single();
       if (sessionError) throw sessionError;
       await connectToSession(session, type);
     } catch (error) {
-      await cleanup(false);
+      await cleanup(true);
       alert(error?.message || "Imeshindikana kuanzisha simu.");
     } finally {
       busy = false;
@@ -131,6 +132,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     busy = true;
     try {
       const session = incomingSession;
+      activeSession = session;
       const { error } = await supabase.rpc("respond_to_call", {
         p_session_id: session.id, p_response: "accepted"
       });
@@ -139,7 +141,7 @@ export function initCalling({ supabase, conversationId, userId }) {
       await connectToSession(session, session.call_type);
     } catch (error) {
       alert(error?.message || "Imeshindikana kupokea simu.");
-      await cleanup(false);
+      await cleanup(true);
     } finally {
       busy = false;
     }
