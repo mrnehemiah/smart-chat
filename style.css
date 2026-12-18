@@ -387,3 +387,10 @@ button,input{font:inherit}.page{width:min(100%,460px);margin:auto}.brand{text-al
 .chat-scroll-latest{position:absolute;z-index:16;right:17px;bottom:calc(84px + env(safe-area-inset-bottom));min-width:43px;height:43px;padding:0 13px;border:1px solid #dcece2;border-radius:24px;background:rgba(255,255,255,.96);color:#087e5c;box-shadow:0 7px 22px #123b2520;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;backdrop-filter:blur(16px)}
 .chat-scroll-latest span{font-size:10px;font-weight:700;white-space:nowrap}
 .chat-scroll-latest.hidden{display:none!important}
+
+/* Theme variables drive the entire conversation surface */
+.chat-shell{color:var(--chat-text,#19392d)!important}
+.theirs .message-bubble{background:var(--chat-incoming,#fff)!important;color:var(--chat-text,#19392d)!important}
+.mine .message-bubble{background:var(--chat-outgoing,linear-gradient(145deg,#19b981,#087f5c))!important}
+.composer-wrap{background:var(--chat-composer,#fff)!important}
+.composer .composer-input-wrap{background:var(--chat-input,#f1f7f3)!important}
