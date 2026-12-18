@@ -39,11 +39,7 @@ create policy "Group settings visible to members or public"
 on public.group_settings for select to authenticated
 using (
   visibility = 'public'
-  or exists (
-    select 1 from public.conversation_members cm
-    where cm.conversation_id = group_settings.conversation_id
-      and cm.user_id = (select auth.uid())
-  )
+  or private.is_conversation_member(conversation_id)
 );
 
 create or replace function private.is_conversation_admin(p_conversation_id uuid)
@@ -52,14 +48,14 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $is_admin$
   select exists (
     select 1 from public.conversation_members cm
     where cm.conversation_id = p_conversation_id
       and cm.user_id = (select auth.uid())
       and cm.role in ('owner','admin')
   );
-$;
+$is_admin$;
 revoke all on function private.is_conversation_admin(uuid) from public, anon;
 grant execute on function private.is_conversation_admin(uuid) to authenticated;
 
