@@ -31,13 +31,13 @@ create index if not exists group_settings_public_created_idx
 alter table public.group_settings enable row level security;
 
 -- This migration depends on the existing, reviewed membership helper.
-do $
+do $guard$
 begin
   if to_regprocedure('private.is_conversation_member(uuid)') is null then
     raise exception 'Required helper private.is_conversation_member(uuid) is missing';
   end if;
 end;
-$;
+$guard$;
 
 revoke all on table public.group_settings from anon, authenticated;
 grant select on table public.group_settings to authenticated;
