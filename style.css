@@ -549,10 +549,3 @@
 @media(max-width:380px){.message-search-btn{padding:0 10px}.message-search-btn span{font-size:10px}.search-tools{gap:7px}}
 @media(prefers-color-scheme:dark){.message-search-btn,.message-search-result{background:rgba(25,43,33,.9);border-color:#304b39;color:#b6f0ca}.message-search-copy strong{color:#e5f2e9}.message-search-copy span,.message-search-result time{color:#9aafa2}.message-search-avatar{background:#1c4933;color:#b6f0ca}}
 
-
-/* Minimal SmartChat branded startup screen */
-.loading-screen{min-height:100svh;min-height:100dvh;background:#0b2035;display:flex;align-items:center;justify-content:center;padding:24px}.loading-screen .splash-wordmark{display:flex;align-items:center;justify-content:center;gap:0;margin:0;font-family:Manrope,'DM Sans',sans-serif;font-size:clamp(42px,10vw,72px);font-weight:800;letter-spacing:-2.8px;line-height:1;color:#fff}.loading-screen .splash-wordmark span:last-child{color:#08c99a}@media(max-width:380px){.loading-screen .splash-wordmark{font-size:42px;letter-spacing:-2px}}
-
-
-/* Inbox header SmartChat wordmark */
-.top-wordmark{display:flex;align-items:center;gap:0;font-family:Manrope,'DM Sans',sans-serif;font-size:clamp(25px,6vw,31px);font-weight:800;letter-spacing:-1.15px;line-height:1;color:#10283a}.top-wordmark span:last-child{color:#08bf91}
