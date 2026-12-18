@@ -4,6 +4,28 @@ const SUPABASE_KEY = 'sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy';
 const AUTH_REDIRECT_URL = 'https://mrnehemiah.github.io/smart-chat/';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const root=document.getElementById('app');
+/* Device-language selection: Kiswahili for Swahili devices, English otherwise. */
+const DEVICE_LANG=(navigator.languages?.[0]||navigator.language||'sw').toLowerCase();
+const APP_LANG=DEVICE_LANG.startsWith('sw')?'sw':'en';
+const UI_EN={
+'Inaandaa mazungumzo yako…':'Preparing your conversations…','Karibu kwenye mazungumzo yenye maana.':'Welcome to meaningful conversations.','Rahisi kuwasiliana':'Easy to connect','Faragha yako ni muhimu':'Your privacy matters','ANZA SASA':'GET STARTED','FURAHI KUKUONA TENA':'WELCOME BACK','Tengeneza akaunti':'Create an account','Karibu tena':'Welcome back','Jisajili bure na uanze kuwasiliana na watu wako.':'Sign up for free and start connecting with your people.','Ingia kwenye akaunti yako ili kuendelea na mazungumzo.':'Log in to continue your conversations.','Jina lako':'Your name','Andika jina lako':'Enter your name','Anuani ya email':'Email address','Password':'Password','Angalau herufi 6':'At least 6 characters','Onyesha password':'Show password','Ficha password':'Hide password','Fungua akaunti':'Create account','Ingia hapa':'Log in here','Bado huna akaunti?':'Don’t have an account?','Tayari una akaunti?':'Already have an account?','Jisajili bure':'Sign up for free','Ingia':'Log in','Bure kutumia':'Free to use','Hakuna ada ya usajili':'No registration fee','Kwa kuendelea, unakubali kutumia Smart Chat kwa uwajibikaji.':'By continuing, you agree to use Smart Chat responsibly.','Ujumbe':'Messages','Status':'Status','Jamii':'Communities','Simu':'Calls','Tafuta watu na mazungumzo...':'Search people and conversations...','Mazungumzo yako':'Your chats','Makundi yako':'Your groups','Anza simu':'Start a call','Status za watu':'People’s status','Bado huna mazungumzo':'No conversations yet','Anzisha chat mpya ili kuanza kuwasiliana.':'Start a new chat to begin connecting.','Anzisha chat':'Start a chat','Bado hujajiunga na jamii':'You haven’t joined a community yet','Unda kundi jipya au subiri mwaliko wa kujiunga.':'Create a group or wait for an invitation.','Unda kundi':'Create group','Hakuna simu bado':'No calls yet','Fungua mazungumzo binafsi ili kuanzisha simu ya sauti au video.':'Open a direct chat to start a voice or video call.','Anzisha mazungumzo':'Start a conversation','Mipangilio':'Settings','Wasifu na mipangilio':'Profile and settings','Umeingia kama':'Signed in as','Washa arifa za ujumbe':'Enable message notifications','Sakinisha Smart Chat':'Install Smart Chat','Arifa za kivinjari hufanya kazi ruhusa ikiruhusiwa. Arifa za push wakati app imefungwa bado zinahitaji usanidi wa Web Push.':'Browser notifications work when permission is granted. Push notifications while the app is closed still require Web Push setup.','Akaunti yako ya Smart Chat':'Your Smart Chat account','Hariri wasifu':'Edit profile','Toka kwenye akaunti':'Log out','Hifadhi mabadiliko':'Save changes','Jina la kuonekana':'Display name','Kuhusu mimi':'About me','Imeshindikana kupakia chats:':'Could not load chats:','Imeshindikana kuanzisha. Refresh ukurasa ujaribu tena.':'Could not start. Refresh the page and try again.'
+};
+function translateUiText(node){
+ if(APP_LANG!=='en'||!node||node.nodeType!==Node.TEXT_NODE)return;
+ const original=node.nodeValue;if(!original||!original.trim())return;
+ const lead=original.match(/^\s*/)?.[0]||'',tail=original.match(/\s*$/)?.[0]||'',key=original.trim();
+ if(UI_EN[key])node.nodeValue=lead+UI_EN[key]+tail;
+}
+function applyDeviceLanguage(){
+ if(APP_LANG==='en'){
+  document.documentElement.lang='en';
+  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=walk.nextNode())translateUiText(n);
+  root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>['placeholder','aria-label','title'].forEach(attr=>{const v=el.getAttribute(attr);if(UI_EN[v])el.setAttribute(attr,UI_EN[v])}));
+ }else document.documentElement.lang='sw';
+}
+const languageObserver=new MutationObserver(()=>applyDeviceLanguage());
+languageObserver.observe(root,{childList:true,subtree:true,characterData:true});
+
 const state={session:null,profile:null,navTab:'messages',chats:[],active:null,messages:[],channel:null,deliveryChannel:null,search:'',people:[],peopleQuery:'',busy:false,mode:'login',statusItems:[],reactions:{},mediaUrls:{},recorder:null,recordChunks:[],channelReady:false,typingTimer:null,typingHideTimer:null,typingSentAt:0,receipts:{},replyTo:null,callChannel:null,call:null,swRegistration:null,installPrompt:null,inboxChannel:null,inboxFilter:'all',unreadChatIds:[]};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const initials=s=>String(s||'S').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
