@@ -19,8 +19,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Validate JavaScript syntax
-        run: node --check app.js
+      - name: Install and bundle local Supabase SDK
+        run: |
+          npm install --prefix /tmp/smart-chat-build --no-save @supabase/supabase-js@2 esbuild
+          ln -s /tmp/smart-chat-build/node_modules node_modules
+          ./node_modules/.bin/esbuild app.js --bundle --format=esm --target=es2022 --outfile=app.bundle.js
+          rm node_modules
+      - name: Validate JavaScript and generated bundle
+        run: |
+          node --check app.js
+          node --check app.bundle.js
+          test -s app.bundle.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload static website
