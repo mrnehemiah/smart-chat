@@ -26,5 +26,18 @@ document.querySelector('[data-action="qr"]')?.addEventListener("click",e=>{e.sto
 document.querySelector('[data-action="share"]')?.addEventListener("click",e=>{e.stopImmediatePropagation();const link=new URL("./profile.html",location.href);link.searchParams.set("user",ownerId);if(navigator.share)navigator.share({title:"SmartChat Profile",url:link.href,text:(p.display_name||"SmartChat")+" @"+(p.username||"")}).catch(()=>{});else navigator.clipboard.writeText(link.href).then(()=>msg("Kiungo kimenakiliwa."));});
 if(!isOwner){$("#avatar-edit")?.remove();$("#cover-edit")?.remove();$("#edit-profile").hidden=true;$("#profile-menu").hidden=true;$("#logout").hidden=true;document.querySelectorAll("[data-action]").forEach(b=>{if(b.dataset.action!=="qr"&&b.dataset.action!=="share"&&b.dataset.action!=="copy")b.hidden=true;});$("#music-action").hidden=true;$("#appearance-action").hidden=true;$("#privacy-action").hidden=true;}
 $("#music-action")?.addEventListener("click",e=>{if(!isOwner)e.stopImmediatePropagation();});
+
+async function loadFeaturedStatuses(){
+ const host=$("#profile-featured-status-list");if(!host)return;
+ const{data:rows,error}=await sb.from("statuses").select("id,media_type,body,media_path,background_color,created_at,featured_category").eq("user_id",ownerId).eq("featured",true).eq("archived",false).order("created_at",{ascending:false}).limit(30);
+ if(error){host.innerHTML='<p class="profile-help">Featured Status haikuweza kupakiwa: '+esc(error.message)+'</p>';return;}
+ if(!rows?.length){host.innerHTML='<p class="profile-help">'+(isOwner?'Bado hujabandika Status yoyote. Fungua Status zako kisha chagua Pin kwenye Profile.':'Hakuna Featured Status kwa sasa.')+'</p>';return;}
+ const groups={};for(const row of rows){const key=row.featured_category||"Moments";(groups[key]??=[]).push(row);}
+ host.innerHTML=Object.entries(groups).map(([category,items])=>'<section class="featured-category"><h3>'+esc(category)+'</h3><div class="featured-status-grid">'+items.map(x=>'<button class="featured-status-card" data-featured="'+x.id+'"><span class="featured-status-thumb" id="featured-'+x.id+'">'+(x.media_type==="text"?esc((x.body||"Status").slice(0,70)):(x.media_type==="video"?"▶ Video":"▧ Picha"))+'</span><small>'+new Date(x.created_at).toLocaleDateString("sw-TZ",{day:"numeric",month:"short"})+'</small></button>').join("")+'</div></section>').join("");
+ for(const row of rows){if(row.media_path&&row.media_type!=="text"){try{const url=await signed(row.media_path),el=$("#featured-"+row.id);if(el)el.innerHTML=row.media_type==="video"?"▶ Video":'<img src="'+url+'" alt="Featured Status">';}catch(e){}}}
+ host.querySelectorAll("[data-featured]").forEach(btn=>btn.onclick=()=>{const row=rows.find(x=>x.id===btn.dataset.featured);if(!row)return;const body=row.media_type==="text"?'<div class="featured-open-text" style="background:'+(row.background_color||"#075e54")+'">'+esc(row.body||"")+'</div>':row.media_type==="video"?"<p>Video Status iliyobandikwa kwenye wasifu.</p>":'<p>'+esc(row.body||"")+'</p>';sheet("Featured · "+(row.featured_category||"Moments"),body);});
+}
+
 await loadMedia();
+await loadFeaturedStatuses();
 const privacy=p.profile_privacy||{};if(privacy.about==="nobody")$("#profile-about").hidden=true;if(privacy.phone==="nobody"||!isOwner)$("#profile-phone").parentElement.hidden=true;if(privacy.joined_date==="nobody"||p.joined_date_visible===false)$("#joined-date").parentElement.hidden=true;if(privacy.activity_status==="nobody")$("#activity-value").parentElement.hidden=true;if(privacy.profile_music==="nobody")$("#music-action").parentElement.hidden=true;
