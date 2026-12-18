@@ -123,6 +123,7 @@ begin
     from auth.users as u
     join public.profiles as p on p.id = u.id
     where u.id <> p_user_id
+      and u.phone_confirmed_at is not null
       and u.phone = any (p_phone_numbers)
     limit 100;
 end;
