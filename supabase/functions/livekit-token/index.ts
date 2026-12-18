@@ -25,7 +25,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const authorization = req.headers.get("Authorization");
-  const bearer = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+  const bearer = authorization?.match(/^Bearer\\s+(.+)$/i)?.[1];
   if (!bearer) return json(401, { error: "Sign in is required" });
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -61,7 +61,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: callSession, error: sessionError } = await supabase
     .from("call_sessions")
-    .select("id, room_name, status")
+    .select("id, conversation_id, room_name, status")
     .eq("id", sessionId)
     .maybeSingle();
 
@@ -71,6 +71,23 @@ Deno.serve(async (req: Request) => {
   }
   if (!callSession || !["ringing", "active"].includes(callSession.status)) {
     return json(404, { error: "Call session is unavailable" });
+  }
+
+  // Re-check current conversation membership on every token request.
+  // A previously accepted invitation must not outlive removal from the chat.
+  const { data: membership, error: membershipError } = await supabase
+    .from("conversation_members")
+    .select("user_id")
+    .eq("conversation_id", callSession.conversation_id)
+    .eq("user_id", userData.user.id)
+    .maybeSingle();
+
+  if (membershipError) {
+    console.error("Calling membership lookup failed", membershipError.message);
+    return json(403, { error: "Unable to verify current conversation membership" });
+  }
+  if (!membership) {
+    return json(403, { error: "You are no longer a member of this conversation" });
   }
 
   const { data: participant, error: participantError } = await supabase
@@ -88,15 +105,13 @@ Deno.serve(async (req: Request) => {
     return json(403, { error: "Accept the call invitation before joining" });
   }
 
-  const roomName = callSession.room_name;
-
   const token = new AccessToken(livekitApiKey, livekitApiSecret, {
     identity: userData.user.id,
     ttl: "10m",
   });
   token.addGrant({
     roomJoin: true,
-    room: roomName,
+    room: callSession.room_name,
     canPublish: true,
     canSubscribe: true,
     canPublishData: true,
@@ -107,7 +122,7 @@ Deno.serve(async (req: Request) => {
     return json(200, {
       serverUrl: livekitUrl,
       token: jwt,
-      roomName,
+      roomName: callSession.room_name,
       expiresIn: 600,
     });
   } catch (error) {
