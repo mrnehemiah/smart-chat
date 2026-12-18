@@ -4,7 +4,7 @@ import { Room, RoomEvent, Track } from "https://esm.sh/livekit-client@2";
 const SUPABASE_URL = "https://sbgppsuvajxvphuuzgbh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy";
 const AI_API_URL = document.querySelector('meta[name="smartchat-ai-api"]')?.content
-  || "https://smartchat-ai-service.onrender.com";
+  || "https://smartchat-ai-api.onrender.com";
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true }
 });
