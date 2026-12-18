@@ -52,7 +52,6 @@ const navMarkup=`<nav class="bottom-nav" aria-label="Urambazaji mkuu">
 <button class="nav-item ${tab==='status'?'active':''}" data-nav="status">${icon('status')}<span>Status</span></button>
 <button class="nav-item ${tab==='community'?'active':''}" data-nav="community">${icon('community')}<span>Jamii</span></button>
 <button class="nav-item ${tab==='calls'?'active':''}" data-nav="calls">${icon('calls')}<span>Simu</span></button>
-<button class="nav-item ${tab==='settings'?'active':''}" data-nav="settings">${icon('settings')}<span>Mipangilio</span></button>
 </nav>`;
 const empty=tab==='community'?'<div class="empty-state"><div class="empty-icon">'+icon('community')+'</div><strong>Bado hujajiunga na jamii</strong><span>Unda kundi jipya au subiri mwaliko wa kujiunga.</span><button class="empty-action" id="empty-create-group">Unda kundi</button></div>':tab==='calls'?'<div class="empty-state"><div class="empty-icon">'+icon('calls')+'</div><strong>Hakuna simu bado</strong><span>Fungua mazungumzo binafsi ili kuanzisha simu ya sauti au video.</span><button class="empty-action" id="empty-open-chat">Anzisha mazungumzo</button></div>':'<div class="empty-state"><div class="empty-icon">'+icon('messages')+'</div><strong>Bado huna mazungumzo</strong><span>Anzisha chat mpya ili kuanza kuwasiliana.</span><button class="empty-action" id="empty-new-chat">Anzisha chat</button></div>';
 root.innerHTML=`<div class="main-layout ${state.active?'thread-open':''}">
