@@ -1,4 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
 const SUPABASE_URL = 'https://sbgppsuvajxvphuuzgbh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy';
 const AUTH_REDIRECT_URL = 'https://mrnehemiah.github.io/smart-chat/';
