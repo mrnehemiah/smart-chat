@@ -646,3 +646,8 @@ button,input{font:inherit}.page{width:min(100%,460px);margin:auto}.brand{text-al
 #people-modal .search-prompt{padding:24px 12px;line-height:1.6}
 @media(min-width:621px){#people-modal{align-items:center;padding:24px}#people-modal .people-modal{height:min(780px,calc(100svh - 48px));border-radius:26px}}
 @media(prefers-reduced-motion:no-preference){#people-modal:not(.hidden) .people-modal{animation:newChatSheetIn .22s ease-out}@keyframes newChatSheetIn{from{transform:translateY(18px);opacity:.85}to{transform:translateY(0);opacity:1}}}
+
+/* Selected back control: circular left arrow icon, no text */
+#people-modal .people-modal>header .modal-back-icon{width:40px;height:40px;min-width:40px;padding:0;display:grid;place-items:center;flex:none;border:1px solid #ffffff55;border-radius:50%;background:#ffffff18;color:#fff;cursor:pointer;transition:background .18s,transform .18s}
+#people-modal .people-modal>header .modal-back-icon:active{background:#ffffff32;transform:scale(.94)}
+#people-modal .people-modal>header .modal-back-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
