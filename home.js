@@ -13,7 +13,12 @@ document.querySelectorAll(".nav-item").forEach(a=>a.classList.toggle("active",a.
 
 const {data:myProfile}=await sb.from("profiles").select("display_name,avatar_url").eq("id",me).maybeSingle();
 $("#welcome-user").textContent=myProfile?.display_name?("Habari, "+myProfile.display_name):"Karibu SmartChat";
-$("#profile-button").textContent=(myProfile?.display_name||"S").slice(0,1).toUpperCase();
+const profileButton=$("#profile-button");
+const profileInitial=esc((myProfile?.display_name||"S").trim().slice(0,1).toUpperCase());
+profileButton.innerHTML=myProfile?.avatar_url
+  ? '<img src="'+esc(myProfile.avatar_url)+'" alt="Picha ya wasifu">'
+  : '<span class="profile-button-initial">'+profileInitial+'</span>';
+profileButton.setAttribute("aria-label",myProfile?.display_name?("Wasifu wa "+myProfile.display_name):"Wasifu");
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function initials(s){return esc((s||"?").trim().slice(0,1).toUpperCase());}
 function time(v){if(!v)return "";const d=new Date(v),now=new Date();return d.toDateString()===now.toDateString()?d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString([],{day:"numeric",month:"short"});}
