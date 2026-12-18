@@ -8,3 +8,5 @@ This repository has been reset to a clean static foundation.
 
 ## Local preview
 Serve this directory with any static HTTP server. GitHub Pages deploys from the main branch.
+
+Clean reset committed to main. Existing Supabase project remains separate and unchanged.
