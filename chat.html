@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4faf7">
-<link rel="stylesheet" href="./style.css?v=14">
+<link rel="stylesheet" href="./style.css?v=15">
 <title>Chat — SmartChat</title>
 </head>
 <body class="home-body" data-tab="messages">
@@ -39,7 +39,7 @@
 <button type="button" class="danger" data-chat-menu="archive"><span class="menu-symbol">⌫</span><span><b>Ficha mazungumzo</b><small>Ondoa kwenye orodha yako</small></span></button>
 </div>
 <div id="chat-tool-panel" class="chat-tool-panel hidden" aria-live="polite"></div>
-<section class="chat-messages" id="messages"><div class="loading-state">Inafungua mazungumzo…</div></section>
+<section class="chat-messages" id="messages"><div class="loading-state">Inafungua mazungumzo…</div></section><button type="button" id="chat-scroll-latest" class="chat-scroll-latest hidden" aria-label="Nenda kwenye ujumbe wa mwisho">↓ <span id="chat-new-count"></span></button>
 <div class="record-status" id="record-status"></div>
 <div id="reply-preview" class="reply-preview hidden"></div>
 <div class="composer-wrap">
@@ -69,5 +69,5 @@
 <button type="submit" id="send-message" class="composer-send" aria-label="Tuma ujumbe" hidden><svg viewBox="0 0 24 24"><path d="m4 4 16 8-16 8 3-8zM7 12h13"/></svg></button>
 </form></div>
 </main>
-<script type="module" src="./chat.js?v=8"></script>
+<script type="module" src="./chat.js?v=9"></script>
 </body></html>
