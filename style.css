@@ -623,3 +623,26 @@ button,input{font:inherit}.page{width:min(100%,460px);margin:auto}.brand{text-al
 .phone-contacts-action{width:100%;display:flex;align-items:center;gap:13px;padding:14px 20px;border:0;border-bottom:1px solid #edf2ee;background:#fff;text-align:left;color:#17382e;font:inherit;cursor:pointer}
 .phone-contacts-action>span:nth-child(2){display:grid;gap:4px;flex:1}.phone-contacts-action strong{font-size:14px}.phone-contacts-action small{font-size:11px;color:#899990}.phone-contacts-action>b{font-size:23px;font-weight:400;color:#8a9a91}.phone-contacts-action:disabled{opacity:.6}
 .phone-contact-row{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid #f0f3f1}.phone-contact-row .chat-avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#e7f5ed;color:#087e5c;font-weight:700;flex:none}.phone-contact-row .chat-info{display:grid;gap:5px;flex:1;min-width:0}.phone-contact-row .chat-info strong{font-size:13px;color:#203a2e}.phone-contact-row .chat-info small{font-size:11px;color:#8b9991}.contact-invite{border:0;border-radius:18px;background:#e7f5ed;color:#087e5c;padding:8px 13px;font:inherit;font-size:12px;font-weight:600}
+
+/* Modern New Chat / Contacts sheet — preserve original Smart Chat identity */
+#people-modal{background:rgba(12,30,22,.56);backdrop-filter:blur(9px);align-items:flex-end}
+#people-modal .people-modal{height:min(88svh,780px);border-radius:30px 30px 0 0;padding:0 0 calc(18px + env(safe-area-inset-bottom));overflow:hidden;background:linear-gradient(180deg,#fff 0%,#fbfdfb 100%);box-shadow:0 -18px 60px rgba(10,42,27,.22)}
+#people-modal .people-modal>header{position:relative;display:flex;align-items:center;gap:14px;margin:0;padding:20px 18px 18px;background:linear-gradient(125deg,#075f49,#0b9168);color:#fff}
+#people-modal .people-modal>header:after{content:"";position:absolute;left:50%;top:7px;transform:translateX(-50%);width:38px;height:4px;border-radius:8px;background:#ffffff75}
+#people-modal .people-modal>header .modal-back-text{width:auto;height:36px;min-width:62px;padding:0 13px;flex:none;border:1px solid #ffffff50;border-radius:12px;background:#ffffff18;color:#fff;font-size:12px;font-weight:750;letter-spacing:.01em}
+#people-modal .people-modal>header h2{font-size:20px;letter-spacing:-.035em}
+#people-modal .people-modal>header p{font-size:12px;color:#dcf5e9}
+#people-modal .new-chat-group-link,#people-modal .phone-contacts-action{margin:0 14px;padding:14px 8px;border-bottom:1px solid #edf2ee}
+#people-modal .new-chat-group-icon{width:46px;height:46px;border-radius:16px;background:#e8f6ee;color:#087e5c;font-size:21px}
+#people-modal .new-chat-group-link strong,#people-modal .phone-contacts-action strong{font-size:14px;letter-spacing:-.01em}
+#people-modal .new-chat-group-link small,#people-modal .phone-contacts-action small{font-size:11px}
+#people-modal .people-search{margin:14px 16px 8px;height:49px;border-radius:16px;background:#f3f8f5;border:1px solid #e6eee8;box-shadow:inset 0 1px 2px #17382e08}
+#people-modal .people-search:focus-within{border-color:#80c9a7;box-shadow:0 0 0 4px #078f6810}
+#people-modal .people-results{padding:4px 16px 12px;overscroll-behavior:contain}
+#people-modal .person-result{min-height:72px;border-radius:14px;padding:9px 8px;transition:background .18s}
+#people-modal .person-result:active{background:#f0f8f3}
+#people-modal .person-result .chat-avatar,#people-modal .phone-contact-row .chat-avatar{width:48px;height:48px;border:2px solid #e9f5ed}
+#people-modal .contact-invite{border:1px solid #d7eee1;background:#eff9f3;color:#087e5c;padding:9px 15px}
+#people-modal .search-prompt{padding:24px 12px;line-height:1.6}
+@media(min-width:621px){#people-modal{align-items:center;padding:24px}#people-modal .people-modal{height:min(780px,calc(100svh - 48px));border-radius:26px}}
+@media(prefers-reduced-motion:no-preference){#people-modal:not(.hidden) .people-modal{animation:newChatSheetIn .22s ease-out}@keyframes newChatSheetIn{from{transform:translateY(18px);opacity:.85}to{transform:translateY(0);opacity:1}}}
