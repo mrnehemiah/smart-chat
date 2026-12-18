@@ -37,10 +37,7 @@ function syncComposer(){const hasText=$("#message-input").value.trim().length>0;
 $("#emoji").addEventListener("click",()=>{$("#message-input").value+="😊";$("#message-input").focus();});
 
 const recorderButton=$("#record-audio");
-const preview=document.createElement("section");
-preview.id="voice-preview";preview.className="voice-preview hidden";
-preview.innerHTML='<div class="voice-preview-top"><strong>Ujumbe wa sauti</strong><span id="voice-preview-time">00:00</span></div><audio id="voice-preview-player" controls></audio><div class="voice-preview-actions"><button type="button" id="voice-discard">Futa</button><button type="button" id="voice-send">Tuma sauti <span>➤</span></button></div>';
-$(".composer-wrap").prepend(preview);
+const preview=$("#voice-preview");
 let voiceBlob=null,voiceUrl=null,pointerRecording=false,ignoreNextClick=false,stopRequested=false;
 function formatDuration(ms){const sec=Math.floor(ms/1000);return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");}
 function stopTracks(){recordStream?.getTracks().forEach(t=>t.stop());recordStream=null;}
