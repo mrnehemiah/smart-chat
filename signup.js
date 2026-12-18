@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 const URL="https://sbgppsuvajxvphuuzgbh.supabase.co", KEY="sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy";
-const supabase=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:localStorage}});
+const AUTH_STORAGE_KEY="sb-sbgppsuvajxvphuuzgbh-auth-token";sessionStorage.removeItem(AUTH_STORAGE_KEY);\nconst supabase=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:localStorage}});
 const $=s=>document.querySelector(s);let phone="",avatarFile=null,busy=false;
 const lang=(navigator.language||"sw").toLowerCase().startsWith("en");
 document.documentElement.lang=lang?"en":"sw";
