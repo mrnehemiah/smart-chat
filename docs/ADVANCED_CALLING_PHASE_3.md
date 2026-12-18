@@ -1,30 +1,40 @@
 # Advanced Calling — Phase 3: Call records and invitations
 
-This change proposes durable call sessions and per-user invitations for SmartChat's
-existing `conversations` and `conversation_members` model.
+This change proposes durable voice/video call sessions and per-user invitations
+for SmartChat's existing `conversations` and `conversation_members` model.
 
 ## Files
 - `supabase/migrations/20261218000100_advanced_calling.sql`: creates
-  `call_sessions` and `call_participants`, indexes, grants, and RLS policies.
+  `call_sessions` and `call_participants`, indexes, grants, RLS policies,
+  and atomic RPCs for call creation, invitation response, and ending a call.
+- `supabase/migrations/20261218000101_call_identity_guards.sql`: prevents
+  identity/scope edits, enforces allowed state transitions, and assigns call
+  timestamps on the database side.
+- `supabase/functions/livekit-token/index.ts`: issues a short-lived token
+  only for an authenticated participant whose invitation is accepted and
+  whose call is still ringing or active.
 
 ## Security model
 - A caller must be an authenticated member of the conversation to create a call.
-- Only conversation members can read the call and participant list.
-- Only the call creator can add invitees, and each invitee must be a member of
-  that same conversation.
-- A participant can update their own participant row to record accept/decline/leave.
-- LiveKit credentials are not stored in these tables. The existing token Edge
-  Function continues to issue short-lived tokens only after membership checks.
+- `start_call` creates the session and participant invitations atomically;
+  the caller is recorded as accepted and other conversation members are invited.
+- Only conversation members can read call sessions and participant lists.
+- Participants can respond only to their own invitation through
+  `respond_to_call`; valid transitions are enforced by a database trigger.
+- Only the original caller can end a session through `end_call`.
+- Session identity, participant identity, and timestamps cannot be rewritten
+  by a client. The database assigns joined/left/start/end timestamps.
+- LiveKit credentials remain server-side. Token issuance uses the session's
+  stored unique room name, not a conversation-wide shared room name.
 
-## Review notes before production
-- This migration is a proposal only. It has NOT been applied to Supabase.
-- Review the RLS policies and test them with separate caller, invitee, and
-  non-member accounts before applying.
-- No Realtime publication changes are included yet. Realtime subscriptions
-  will be wired after confirming the project's publication and client event flow.
-- No secrets, Edge Functions, or production settings are changed by this PR.
-
-## Planned client integration
-After schema approval and application, the client can create a call session,
-insert member invitations, subscribe to authorized participant/session changes,
-and request the short-lived LiveKit token when a participant accepts.
+## Review and production status
+- These migration files are committed to the GitHub feature branch only.
+  They have NOT been applied to Supabase.
+- The token Edge Function source is in the feature branch only. It has NOT
+  been deployed. LiveKit secrets are not configured.
+- RLS/RPC behavior still requires separate caller, invitee, and non-member
+  tests before production application.
+- Realtime publication/subscriptions and the browser LiveKit call UI are not
+  included in this phase yet. They must be completed after schema approval
+  and a read-only check of the project's Realtime publication.
+- No production schema, secrets, Edge Functions, or settings were changed.
