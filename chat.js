@@ -32,7 +32,20 @@ $("#emoji").addEventListener("click",()=>{const opening=emojiPanel.classList.con
 $("#emoji-categories").addEventListener("click",e=>{const b=e.target.closest("[data-emoji-category]");if(!b)return;emojiCategory=b.dataset.emojiCategory;$("#emoji-categories").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));$("#emoji-search").value="";renderEmojiGrid();});
 $("#emoji-search").addEventListener("input",renderEmojiGrid);
 $("#emoji-grid").addEventListener("click",e=>{const b=e.target.closest("[data-insert-emoji]");if(!b)return;const input=$("#message-input"),start=input.selectionStart,end=input.selectionEnd,value=b.dataset.insertEmoji;input.setRangeText(value,start,end,"end");input.focus();input.dispatchEvent(new Event("input",{bubbles:true}));});
-$("#composer").addEventListener("submit",async e=>{e.preventDefault();const body=$("#message-input").value.trim();if(!body||sending)return;sending=true;$("#send-message").disabled=true;try{const{error}=await sb.from("messages").insert({conversation_id:id,sender_id:me,message_type:"text",body,reply_to_id:replyTarget?.id||null});if(error)throw error;replyTarget=null;$("#reply-preview").classList.add("hidden");$("#reply-preview").textContent="";$("#message-input").value="";$("#message-input").style.height="auto";syncComposer();await loadMessages();}catch(e){alert("Ujumbe haukutumwa: "+e.message);}finally{sending=false;$("#send-message").disabled=false;syncComposer();$("#message-input").focus();}});
+async function sendTextMessage(){
+ const input=$("#message-input"),button=$("#send-message"),body=input.value.trim();
+ if(!body||sending)return;
+ sending=true;button.disabled=true;button.classList.add("is-sending");
+ try{
+  const{error}=await sb.from("messages").insert({conversation_id:id,sender_id:me,message_type:"text",body,reply_to_id:replyTarget?.id||null});
+  if(error)throw error;
+  replyTarget=null;$("#reply-preview").classList.add("hidden");$("#reply-preview").textContent="";
+  input.value="";input.style.height="auto";syncComposer();await loadMessages();
+ }catch(err){alert("Ujumbe haukutumwa: "+(err?.message||"Hitilafu isiyojulikana"));}
+ finally{sending=false;button.disabled=false;button.classList.remove("is-sending");syncComposer();input.focus();}
+}
+$("#composer").addEventListener("submit",e=>{e.preventDefault();sendTextMessage();});
+$("#send-message").addEventListener("click",e=>{e.preventDefault();sendTextMessage();});
 function syncComposer(){const hasText=$("#message-input").value.trim().length>0;$("#send-message").hidden=!hasText;$("#record-audio").hidden=hasText;}syncComposer();$("#message-input").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,120)+"px";syncComposer();closeComposerPanels();});$("#message-input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#composer").requestSubmit();}});
 // Emoji button is handled by the panel toggle above; do not insert text here.
 
