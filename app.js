@@ -1,22 +1,4 @@
-const { createClient } = await (async () => {
- const sources = [
-  'https://esm.sh/@supabase/supabase-js@2',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
- ];
- let lastError;
- for (const source of sources) {
-  try {
-   return await Promise.race([
-    import(source),
-    new Promise((_, reject) => setTimeout(() => reject(new Error('Muda wa kupakia huduma ya akaunti umeisha: '+source)), 7000))
-   ]);
-  } catch (error) {
-   lastError = error;
-   console.warn('Supabase SDK source failed:', source, error);
-  }
- }
- throw new Error('Huduma ya akaunti haikupatikana. Hakikisha intaneti inaruhusu kufungua CDN. '+(lastError?.message||''));
-})();
+import { createClient } from '@supabase/supabase-js';
 const SUPABASE_URL = 'https://sbgppsuvajxvphuuzgbh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy';
 const AUTH_REDIRECT_URL = 'https://mrnehemiah.github.io/smart-chat/';
