@@ -8,6 +8,8 @@ const authStorage={
 const sb=createClient("https://sbgppsuvajxvphuuzgbh.supabase.co","sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy",{auth:{persistSession:true,autoRefreshToken:true,storage:authStorage}});
 const $=s=>document.querySelector(s);let conversations=[],filter="all",searchTerm="",searchTimer=null;
 const {data:{session}}=await sb.auth.getSession();if(!session){location.replace("./index.html");throw new Error("No session");}const me=session.user.id;
+document.querySelectorAll(".nav-item").forEach(a=>a.classList.toggle("active",a.dataset.tab===document.body.dataset.tab));
+
 const {data:myProfile}=await sb.from("profiles").select("display_name,avatar_url").eq("id",me).maybeSingle();
 $("#welcome-user").textContent=myProfile?.display_name?("Habari, "+myProfile.display_name):"Karibu SmartChat";
 $("#profile-button").textContent=(myProfile?.display_name||"S").slice(0,1).toUpperCase();
@@ -29,7 +31,6 @@ if(ce)throw new Error("Imeshindikana kuunda mazungumzo: "+ce.message);
 if(!c?.id||c.created_by!==authUser.id)throw new Error("Uthibitisho wa mazungumzo haujakamilika.");const {error:mineErr}=await sb.from("conversation_members").insert({conversation_id:c.id,user_id:me,role:"owner"});if(mineErr)throw mineErr;const {error:otherErr}=await sb.from("conversation_members").insert({conversation_id:c.id,user_id:other,role:"member",added_by:me});if(otherErr)throw otherErr;location.href="./chat.html?id="+c.id;}catch(e){$("#people-results").insertAdjacentHTML("afterbegin",'<p class="inline-error">'+esc(e.message)+'</p>');results.forEach(b=>b.disabled=false);}}
 $("#search").addEventListener("input",e=>{searchTerm=e.target.value.toLowerCase().trim();render();});
 document.querySelectorAll(".filter-chip").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filter-chip").forEach(x=>x.classList.toggle("active",x===b));filter=b.dataset.filter;render();}));
-document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x===b));const tab=b.dataset.tab;if(tab==="messages"){loadChats();return;}$("#home-content").innerHTML='<div class="empty-chat"><div class="empty-chat-icon">'+({status:"◉",communities:"♧",calls:"⌕"}[tab])+'</div><h2>'+({status:"Status",communities:"Jamii",calls:"Simu"}[tab])+'</h2><p>Sehemu hii itajengwa katika awamu zinazofuata.</p></div>';}));
 $("#profile-button").addEventListener("click",()=>location.href="./profile.html");
 const channel=sb.channel("smartchat-home-"+me).on("postgres_changes",{event:"*",schema:"public",table:"messages"},()=>loadChats()).on("postgres_changes",{event:"*",schema:"public",table:"conversations"},()=>loadChats()).subscribe();
 try{await loadChats();}catch(e){$("#home-content").innerHTML='<div class="empty-chat"><h2>Imeshindikana kupakia ujumbe</h2><p>'+esc(e.message)+'</p><button class="primary-button" onclick="location.reload()">Jaribu tena</button></div>';}
