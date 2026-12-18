@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>
 const {data:{session},error:sessionError}=await sb.auth.getSession();if(sessionError)throw sessionError;if(!session){location.replace("./index.html");throw Error("No session");}
 const me=session.user.id,ownerId=new URLSearchParams(location.search).get("user")||me,isOwner=ownerId===me;
 let p={},busy=false;
-const {data:profile,error}=await sb.from("profiles").select("*").eq("id",ownerId).maybeSingle();if(error)throw error;if(!profile)throw Error("Wasifu haupatikani.");p=profile;
+const {data:profile,error}=await sb.from(isOwner ? "profiles" : "public_profiles").select("*").eq("id",ownerId).maybeSingle();if(error)throw error;if(!profile)throw Error("Wasifu haupatikani.");p=profile;
 async function signed(path){if(!path)return null;const{data,error}=await sb.storage.from("chat-media").createSignedUrl(path,3600);if(error)throw error;return data.signedUrl;}
 function sheet(title,body){$("#sheet-title").textContent=title;$("#sheet-content").innerHTML=body;$("#profile-sheet").classList.remove("hidden");}
 function close(){ $("#profile-sheet").classList.add("hidden");}
