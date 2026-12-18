@@ -68,7 +68,7 @@ async function startRecording(){
   $("#record-status").innerHTML='<span class="record-live"><span class="record-dot"></span><span class="record-wave">'+Array.from({length:24},(_,i)=>'<i style="--bar:'+(8+(i*7%19))+'px"></i>').join("")+'</span><b id="record-clock">00:00</b></span>';
   recordTimer=setInterval(()=>{$("#record-clock").textContent=formatDuration(Date.now()-recordStarted);},250);
   if(stopRequested){stopRequested=false;setTimeout(stopRecording,0);}
- }catch(e){stopTracks();alert("Ruhusu SmartChat kutumia kipaza sauti: "+e.message);}
+ }catch(e){stopRequested=false;stopTracks();recorderButton.classList.remove("recording");$("#record-status").textContent="";alert("Ruhusu SmartChat kutumia kipaza sauti: "+e.message);}
 }
 function stopRecording(){if(recorder?.state==="recording")recorder.stop();}
 recorderButton.addEventListener("click",()=>{if(ignoreNextClick){ignoreNextClick=false;return;}if(recorder?.state==="recording")stopRecording();else if(!pointerRecording)startRecording();});
