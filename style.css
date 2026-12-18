@@ -45,3 +45,22 @@ button,input{font:inherit}.page{width:min(100%,460px);margin:auto}.brand{text-al
 .page-shell{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 @media(max-width:380px){.bottom-nav{padding-left:10px;padding-right:10px;gap:3px}.bottom-nav .nav-item{border-radius:19px}.bottom-nav .nav-item small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.bottom-nav .nav-item{transition:none}}
+
+/* Ultra-premium message composer */
+.composer-wrap{position:relative;z-index:2;padding:11px 12px calc(11px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e7f0ea;box-shadow:0 -8px 24px rgba(24,72,49,.045)}
+.composer{display:flex;align-items:flex-end;gap:8px;max-width:100%}
+.composer .composer-action,.composer .composer-send{width:44px;height:44px;min-width:44px;display:grid;place-items:center;border:0;border-radius:16px;cursor:pointer;transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
+.composer .composer-action svg,.composer .composer-send svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.composer .attach-action{background:#edf7f1;color:#078b63}
+.composer .record-action{background:#edf7f1;color:#078b63}
+.composer .record-action.recording{background:#fff0ee;color:#d84d43;animation:recordPulse 1s infinite}
+.composer .composer-send{background:linear-gradient(145deg,#12b982,#07845f);color:#fff;box-shadow:0 5px 13px rgba(7,143,104,.25)}
+.composer .composer-send[hidden],.composer .record-action[hidden]{display:none}
+.composer .composer-input-wrap{position:relative;flex:1;min-width:0;display:flex;align-items:flex-end;border:1px solid #e1ece5;border-radius:23px;background:linear-gradient(145deg,#f8fbf9,#f1f7f3);padding:4px 43px 4px 14px;min-height:46px;transition:border-color .2s,box-shadow .2s,background .2s}
+.composer .composer-input-wrap:focus-within{border-color:#8bd4b2;background:#fff;box-shadow:0 0 0 3px rgba(10,155,109,.08)}
+.composer .composer-input-wrap textarea{width:100%;min-height:36px;max-height:120px;padding:9px 0 8px;border:0;border-radius:0;background:transparent;outline:0;resize:none;font:inherit;font-size:14px;line-height:1.4;color:#18382d}
+.composer .composer-input-wrap textarea::placeholder{color:#9aa9a0}
+.composer .emoji-action{position:absolute;right:7px;bottom:5px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#8a9b91;font-size:22px;cursor:pointer}
+.composer .composer-action:active,.composer .composer-send:active{transform:scale(.94)}
+.composer button:disabled{opacity:.5;cursor:wait}
+@media(max-width:380px){.composer-wrap{padding-left:8px;padding-right:8px}.composer{gap:6px}.composer .composer-action,.composer .composer-send{width:40px;height:40px;min-width:40px;border-radius:14px}.composer .composer-input-wrap{min-height:43px;padding-left:12px}.composer .composer-input-wrap textarea{font-size:13px}}
