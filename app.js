@@ -1,4 +1,5 @@
 // SmartChat authentication UI. The screen renders before the Supabase SDK is loaded.
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
 const SUPABASE_URL="https://sbgppsuvajxvphuuzgbh.supabase.co";
 const SUPABASE_KEY="sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy";
 const $=s=>document.querySelector(s);
