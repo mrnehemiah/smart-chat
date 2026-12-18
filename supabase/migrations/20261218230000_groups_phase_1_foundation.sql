@@ -30,6 +30,15 @@ create index if not exists group_settings_public_created_idx
 
 alter table public.group_settings enable row level security;
 
+-- This migration depends on the existing, reviewed membership helper.
+do $guard$
+begin
+  if to_regprocedure('private.is_conversation_member(uuid)') is null then
+    raise exception 'Required helper private.is_conversation_member(uuid) is missing';
+  end if;
+end;
+$guard$;
+
 revoke all on table public.group_settings from anon, authenticated;
 grant select on table public.group_settings to authenticated;
 grant update (visibility, join_policy, history_visibility, message_policy, roster_visibility, call_initiation, call_mode, recording_policy) on table public.group_settings to authenticated;
@@ -139,23 +148,7 @@ grant execute on function public.create_smartchat_group(
 
 -- Permission enforcement for the selected group settings. Direct chats without
 -- a group_settings row retain their existing member-based behavior.
-create or replace function private.is_conversation_admin(p_conversation_id uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select exists (
-    select 1
-    from public.conversation_members cm
-    where cm.conversation_id = p_conversation_id
-      and cm.user_id = (select auth.uid())
-      and cm.role in ('owner','admin')
-  );
-$$;
-revoke all on function private.is_conversation_admin(uuid) from public, anon;
-grant execute on function private.is_conversation_admin(uuid) to authenticated;
+-- Reuse the is_conversation_admin(uuid) helper defined above.
 
 drop policy if exists "members read conversations" on public.conversations;
 create policy "members read conversations"
@@ -170,17 +163,12 @@ using (
 );
 
 drop policy if exists "members see conversation roster" on public.conversation_members;
+-- Never expose conversation_members.user_id to the public. A public roster
+-- requires a separate, reviewed view exposing only approved profile fields.
+-- Until that view exists, only current members may read the base roster table.
 create policy "members see conversation roster"
 on public.conversation_members for select to authenticated
-using (
-  private.is_conversation_member(conversation_id)
-  or exists (
-    select 1 from public.group_settings gs
-    where gs.conversation_id = conversation_members.conversation_id
-      and gs.visibility = 'public'
-      and gs.roster_visibility = 'public'
-  )
-);
+using (private.is_conversation_member(conversation_id));
 
 drop policy if exists "conversation members read messages" on public.messages;
 create policy "conversation members read messages"
