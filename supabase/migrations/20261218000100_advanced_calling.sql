@@ -96,3 +96,109 @@ create policy "Participants can update their own call status"
 on public.call_participants for update to authenticated
 using (user_id = (select auth.uid()))
 with check (user_id = (select auth.uid()));
+
+
+-- Atomic call creation: creator is a participant and every current conversation
+-- member receives an invitation in the same transaction.
+create or replace function public.start_call(p_conversation_id uuid, p_call_type text)
+returns table (session_id uuid, room_name text)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_session_id uuid := gen_random_uuid();
+  v_room_name text := 'sc-' || replace(gen_random_uuid()::text, '-', '');
+begin
+  if v_user_id is null then
+    raise exception 'Authentication required';
+  end if;
+  if p_call_type not in ('voice','video') then
+    raise exception 'Invalid call type';
+  end if;
+  if not exists (
+    select 1 from public.conversation_members cm
+    where cm.conversation_id = p_conversation_id
+      and cm.user_id = v_user_id
+  ) then
+    raise exception 'Conversation membership required';
+  end if;
+
+  insert into public.call_sessions (id, conversation_id, created_by, call_type, status, room_name)
+  values (v_session_id, p_conversation_id, v_user_id, p_call_type, 'ringing', v_room_name);
+
+  insert into public.call_participants (session_id, user_id, status, joined_at)
+  select v_session_id, cm.user_id,
+         case when cm.user_id = v_user_id then 'accepted' else 'ringing' end,
+         case when cm.user_id = v_user_id then now() else null end
+  from public.conversation_members cm
+  where cm.conversation_id = p_conversation_id;
+
+  return query select v_session_id, v_room_name;
+end;
+$$;
+
+revoke all on function public.start_call(uuid, text) from public;
+grant execute on function public.start_call(uuid, text) to authenticated;
+
+-- Participants may accept/decline/miss/leave only their own invitation.
+create or replace function public.respond_to_call(p_session_id uuid, p_response text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user_id uuid := auth.uid();
+begin
+  if v_user_id is null then
+    raise exception 'Authentication required';
+  end if;
+  if p_response not in ('accepted','declined','missed','left') then
+    raise exception 'Invalid response';
+  end if;
+
+  update public.call_participants cp
+  set status = p_response
+  where cp.session_id = p_session_id
+    and cp.user_id = v_user_id;
+
+  if not found then
+    raise exception 'Call invitation not found';
+  end if;
+
+  if p_response = 'accepted' then
+    update public.call_sessions cs
+    set status = 'active'
+    where cs.id = p_session_id and cs.status = 'ringing';
+  end if;
+end;
+$$;
+
+revoke all on function public.respond_to_call(uuid, text) from public;
+grant execute on function public.respond_to_call(uuid, text) to authenticated;
+
+create or replace function public.end_call(p_session_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication required';
+  end if;
+  update public.call_sessions cs
+  set status = 'ended'
+  where cs.id = p_session_id
+    and cs.created_by = auth.uid()
+    and cs.status in ('ringing','active');
+  if not found then
+    raise exception 'Call not found or caller permission denied';
+  end if;
+end;
+$$;
+
+revoke all on function public.end_call(uuid) from public;
+grant execute on function public.end_call(uuid) to authenticated;
