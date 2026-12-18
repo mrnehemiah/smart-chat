@@ -53,6 +53,9 @@ async def smartchat_ai(ctx: JobContext) -> None:
         agent=SmartChatAssistant(),
         room=ctx.room,
     )
+    await session.generate_reply(
+        instructions="Greet the user briefly in the language they used to start and offer your help."
+    )
 
 
 if __name__ == "__main__":
