@@ -121,6 +121,12 @@ begin
   if p_response not in ('accepted','declined','missed','left') then
     raise exception 'Invalid response';
   end if;
+  if p_response <> 'left' and not exists (
+    select 1 from public.call_sessions cs
+    where cs.id = p_session_id and cs.status in ('ringing','active')
+  ) then
+    raise exception 'Call is no longer accepting responses';
+  end if;
 
   update public.call_participants cp
   set status = p_response
