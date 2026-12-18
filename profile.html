@@ -1,6 +1,32 @@
-<!doctype html><html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4faf7"><link rel="stylesheet" href="./style.css?v=7"><title>Wasifu — SmartChat</title></head><body class="home-body"><main class="home-shell profile-shell"><header class="profile-top"><a href="./home.html">←</a><h1>Wasifu</h1><span></span></header><section class="profile-panel"><div class="profile-avatar" id="avatar">S</div><h2 id="name">SmartChat</h2><p id="phone"></p><p id="about"></p><div class="profile-actions"><button class="primary-button" id="logout">Toka kwenye akaunti</button></div><p class="profile-note" id="notice"></p></section></main><nav class="bottom-nav" aria-label="SmartChat navigation">
-<a class="nav-item" href="./home.html" data-tab="messages" aria-label="Ujumbe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4z"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg><small>Ujumbe</small></a>
-<a class="nav-item" href="./status.html" data-tab="status" aria-label="Status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg><small>Status</small></a>
-<a class="nav-item" href="./communities.html" data-tab="communities" aria-label="Jamii"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16.5 11a3 3 0 1 0-1.1-5.8"/><path d="M2.8 19c.5-3.1 2.7-4.7 6.2-4.7s5.7 1.6 6.2 4.7M15.2 14.7c3.2-.3 5.4 1.1 6 4.3"/></svg><small>Jamii</small></a>
-<a class="nav-item" href="./calls.html" data-tab="calls" aria-label="Simu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.8 10 7.5 8.2 9.4a14 14 0 0 0 6.4 6.4l1.9-1.8 3.7 2.8-.8 3.4c-.2.8-1 1.3-1.8 1.2C10 20.4 3.6 14 2.6 6.4c-.1-.8.4-1.6 1.2-1.8z"/></svg><small>Simu</small></a>
-</nav><script type="module" src="./profile.js?v=1"></script></body></html>
+<!doctype html>
+<html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4faf7"><link rel="stylesheet" href="./style.css?v=19"><title>Wasifu — SmartChat</title></head>
+<body class="home-body"><main class="home-shell profile-shell">
+<header class="profile-top"><a href="./home.html" aria-label="Rudi">‹</a><h1>Wasifu wangu</h1><button class="profile-more" id="profile-menu" aria-label="Mipangilio">•••</button></header>
+<section class="profile-hero">
+  <button class="cover-photo" id="cover-open" aria-label="Fungua cover photo"><span class="cover-hint">Picha ya jalada</span><span class="cover-edit" id="cover-edit">✎</span></button>
+  <div class="profile-identity">
+    <button class="profile-avatar interactive-avatar" id="avatar-open" aria-label="Fungua picha ya wasifu"><span id="avatar-fallback">S</span><img id="avatar-image" alt="Picha ya wasifu" hidden><i class="online-indicator" id="online-dot"></i></button>
+    <h2 id="profile-name">SmartChat</h2><p class="profile-username" id="profile-username">@username</p>
+    <div class="profile-status"><span class="status-dot"></span><span id="activity-label">Available</span><span class="verified-badge hidden" id="verified-badge">✓</span></div>
+    <button class="edit-profile-button" id="edit-profile">✎　Hariri Wasifu</button>
+  </div>
+</section>
+<section class="profile-quick-actions">
+<button data-action="share">↗<small>Shiriki</small></button><button data-action="qr">▦<small>QR Code</small></button><button data-action="copy">＠<small>Copy Username</small></button><button data-action="settings">⚙<small>Settings</small></button>
+</section>
+<section class="profile-sections">
+<details class="profile-section" open><summary><span>✦　Kuhusu</span><b>⌄</b></summary><div class="section-content"><p id="profile-about">Ongeza maelezo yako mafupi.</p><div class="profile-info-row"><span>Hali ya shughuli</span><strong id="activity-value">Available</strong></div><div class="profile-info-row"><span>Namba ya simu</span><strong id="profile-phone">—</strong></div><div class="profile-info-row"><span>Umejiunga SmartChat</span><strong id="joined-date">—</strong></div></div></details>
+<details class="profile-section"><summary><span>▣　Status yangu</span><b>⌄</b></summary><div class="section-content"><p>Shiriki maandishi, picha au video zinazopotea baada ya saa 24.</p><button class="profile-inline-button" id="add-status">＋ Ongeza Status</button></div></details>
+<details class="profile-section"><summary><span>♫　Profile Music</span><b>⌄</b></summary><div class="section-content"><p id="music-label">Hakuna muziki uliochaguliwa.</p><button class="profile-inline-button" id="music-action">Chagua au pakia muziki</button></div></details>
+<details class="profile-section"><summary><span>🎨　Muonekano wa Profile</span><b>⌄</b></summary><div class="section-content"><p>Badilisha mandhari na background ya wasifu wako.</p><button class="profile-inline-button" id="appearance-action">Badilisha muonekano</button></div></details>
+<details class="profile-section"><summary><span>♧　Mawasiliano</span><b>⌄</b></summary><div class="section-content"><p>Hakuna Followers au Following. SmartChat hutumia mfumo wa Contacts.</p><button class="profile-inline-button" id="contacts-action">Simamia Contacts</button></div></details>
+<details class="profile-section"><summary><span>◉　Faragha</span><b>⌄</b></summary><div class="section-content"><p>Simamia nani anaweza kuona taarifa zako, Last Seen, Online Status na Activity Status.</p><button class="profile-inline-button" id="privacy-action">Privacy Settings</button></div></details>
+</section>
+<div class="profile-actions"><button class="primary-button" id="logout">Toka kwenye akaunti</button></div><p class="profile-note" id="notice" aria-live="polite"></p>
+</main>
+<nav class="bottom-nav" aria-label="SmartChat navigation">
+<a class="nav-item" href="./home.html" data-tab="messages"><span>▤</span><small>Ujumbe</small></a><a class="nav-item" href="./status.html" data-tab="status"><span>◉</span><small>Status</small></a><a class="nav-item" href="./communities.html" data-tab="communities"><span>♧</span><small>Jamii</small></a><a class="nav-item" href="./calls.html" data-tab="calls"><span>⌕</span><small>Simu</small></a>
+</nav>
+<div class="profile-viewer hidden" id="photo-viewer" role="dialog" aria-modal="true"><button class="viewer-close" id="viewer-close" aria-label="Funga">×</button><img id="viewer-image" alt="Picha iliyokuzwa"><div class="viewer-tools"><button id="viewer-zoom-out">−</button><button id="viewer-zoom-reset">Rudisha</button><button id="viewer-zoom-in">＋</button></div></div>
+<div class="profile-sheet-backdrop hidden" id="profile-sheet"><section class="profile-sheet" role="dialog" aria-modal="true"><header><h2 id="sheet-title">Hariri Wasifu</h2><button id="sheet-close">×</button></header><div id="sheet-content"></div></section></div>
+<script type="module" src="./profile.js?v=2"></script></body></html>
