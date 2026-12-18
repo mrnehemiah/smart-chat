@@ -145,6 +145,43 @@ grant execute on function public.create_smartchat_group(
   text,text,text,text,text,text,text,text,text,text
 ) to authenticated;
 
+-- Prevent clients from bypassing the atomic group-creation RPC by inserting
+-- a group conversation directly. Direct conversations retain their old path.
+drop policy if exists "users create conversations" on public.conversations;
+create policy "users create conversations"
+on public.conversations for insert to authenticated
+with check (
+  created_by = (select auth.uid())
+  and type = 'direct'
+);
+
+-- The first-member self-insert path is for direct conversations only.
+-- Group creation inserts its owner atomically inside the SECURITY DEFINER RPC.
+drop policy if exists "creator adds first member and members add others" on public.conversation_members;
+create policy "creator adds first member and members add others"
+on public.conversation_members for insert to authenticated
+with check (
+  (
+    user_id = (select auth.uid())
+    and exists (
+      select 1 from public.conversations c
+      where c.id = conversation_members.conversation_id
+        and c.created_by = (select auth.uid())
+        and c.type = 'direct'
+    )
+  )
+  or (
+    added_by = (select auth.uid())
+    and private.is_conversation_member(conversation_id)
+    and exists (
+      select 1 from public.conversation_members mine
+      where mine.conversation_id = conversation_members.conversation_id
+        and mine.user_id = (select auth.uid())
+        and mine.role in ('owner','admin')
+    )
+  )
+);
+
 
 -- Permission enforcement for the selected group settings. Direct chats without
 -- a group_settings row retain their existing member-based behavior.
