@@ -36,8 +36,10 @@ function render(){
  if(!items.length){
   const title=searchTerm?"Hakuna matokeo":filter==="unread"?"Hakuna ujumbe ambao haujasomwa":filter==="groups"?"Bado hakuna vikundi":"Karibu kwenye SmartChat";
   const description=searchTerm?"Jaribu jina jingine au ujumbe tofauti.":filter==="unread"?"Ujumbe mpya usiofunguliwa utaonekana hapa.":filter==="groups"?"Vikundi vyako vitaonekana hapa.":"Hujaanza mazungumzo bado. Tafuta mtu na utume ujumbe wako wa kwanza.";
-  $("#home-content").innerHTML='<div class="empty-chat"><div class="empty-chat-icon">✉</div><h2>'+title+'</h2><p>'+description+'</p><button class="primary-button" id="empty-new">Anza chat <b>→</b></button></div>';
-  $("#empty-new").addEventListener("click",openPeople);return;
+  const action=filter==="groups"?'<button class="primary-button" id="empty-groups">Tengeneza kikundi <b>→</b></button>':(filter==="all"&&!searchTerm?'<button class="primary-button" id="empty-new">Anza chat <b>→</b></button>':"");
+  $("#home-content").innerHTML='<div class="empty-chat"><div class="empty-chat-icon">✉</div><h2>'+title+'</h2><p>'+description+'</p>'+action+'</div>';
+  $("#empty-new")?.addEventListener("click",openPeople);
+  $("#empty-groups")?.addEventListener("click",()=>location.href="./communities.html");return;
  }
  $("#home-content").innerHTML=items.map(c=>{
   const p=c.person,name=c.type==="group"?(c.title||"Kikundi"):(p?.display_name||p?.username||"Mtumiaji wa SmartChat");
