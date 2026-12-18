@@ -394,3 +394,5 @@ button,input{font:inherit}.page{width:min(100%,460px);margin:auto}.brand{text-al
 .mine .message-bubble{background:var(--chat-outgoing,linear-gradient(145deg,#19b981,#087f5c))!important}
 .composer-wrap{background:var(--chat-composer,#fff)!important}
 .composer .composer-input-wrap{background:var(--chat-input,#f1f7f3)!important}
+
+.chat-shell{position:relative!important;}
