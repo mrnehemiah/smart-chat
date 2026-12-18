@@ -1,74 +1,13 @@
-<!doctype html>
-<html lang="sw">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f7fc">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./style.css?v=7">
-<link rel="stylesheet" href="./home-theme.css?v=2">
-<title>ZUNE Smart Chat</title>
-</head>
-<body class="home-body" data-tab="messages">
-<main class="home-shell">
-  <header class="home-header">
-    <div class="home-brand">
-      <span class="brand-orb" aria-hidden="true">
-        <svg viewBox="0 0 48 48"><defs><linearGradient id="brandGradient" x1="5" y1="4" x2="42" y2="45"><stop stop-color="#8b7bff"/><stop offset="1" stop-color="#39b8dc"/></linearGradient></defs><path d="M24 5.5c-10.2 0-18.5 7.3-18.5 16.3 0 4.2 1.8 8 4.8 10.9l-1.7 8.1 9-3.2c2 .6 4.1.9 6.4.9 10.2 0 18.5-7.3 18.5-16.3S34.2 5.5 24 5.5Z" fill="url(#brandGradient)"/><path d="M15 19h18M15 25h13M15 31h8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>
-      </span>
-      <div class="brand-copy">
-        <div class="wordmark home-wordmark"><span>ZUNE</span><span>Smart Chat</span></div>
-        <p id="welcome-user">Karibu Smart Chat</p>
-      </div>
-    </div>
-    <div class="home-actions">
-      <a id="ai-voice-link" href="./ai-voice.html" aria-label="SmartChat AI Voice" title="SmartChat AI Voice" class="icon-action">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 14 9l6.2 2-6.2 2-2 6.2-2-6.2-6.2-2L10 9l2-6.2Z" fill="currentColor"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" fill="currentColor"/></svg>
-      </a>
-      <button id="new-chat" aria-label="Anza mazungumzo mapya" title="Anza chat" class="icon-action">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-      </button>
-      <button id="profile-button" aria-label="Wasifu" title="Wasifu" class="profile-action"><span class="profile-button-initial">S</span></button>
-    </div>
-  </header>
-
-  <section class="home-intro">
-    <div><span class="eyebrow">ZUNE COMMUNICATION</span><h1>Ujumbe wako,<br><span>sehemu moja.</span></h1></div>
-    <span class="intro-orbit" aria-hidden="true"><i></i><i></i><i></i></span>
-  </section>
-
-  <label class="home-search" for="search">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-    <input id="search" type="search" placeholder="Tafuta mazungumzo..." autocomplete="off">
-    <span class="search-shortcut" aria-hidden="true">⌕</span>
-  </label>
-
-  <section class="home-filter" aria-label="Vichujio vya mazungumzo">
-    <button class="filter-chip active" data-filter="all">Zote</button>
-    <button class="filter-chip" data-filter="unread">Haijasomwa</button>
-    <button class="filter-chip" data-filter="groups">Vikundi</button>
-  </section>
-
-  <section class="home-content" id="home-content" aria-live="polite">
-    <div class="loading-state"><div class="loading-mark">ZUNE<span> Smart Chat</span></div><p>Inafungua ujumbe…</p></div>
-  </section>
-
-  <nav class="bottom-nav" aria-label="Smart Chat navigation">
-<a class="nav-item active" href="./home.html" data-tab="messages" aria-label="Chats" aria-current="page"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="navChat" x1="3" y1="2" x2="21" y2="22"><stop stop-color="#9b8cff"/><stop offset="1" stop-color="#5a75dc"/></linearGradient></defs><path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5.5 3v-3H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z" fill="url(#navChat)" stroke="#fff" stroke-width=".7"/><path d="M8 9h8M8 12.5h5" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg></span><small>Chats</small></a>
-<a class="nav-item" href="./calls.html" data-tab="calls" aria-label="Calls"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="navCall" x1="3" y1="2" x2="21" y2="22"><stop stop-color="#70d8a5"/><stop offset="1" stop-color="#269d78"/></linearGradient></defs><path d="M6.1 3.5 9.5 7l-2 2.1a13 13 0 0 0 7.4 7.4l2.1-2 3.5 3.4-.8 3.1c-.2.8-.9 1.3-1.7 1.2C9.8 21.2 2.8 14.2 1.8 6c-.1-.8.4-1.5 1.2-1.7l3.1-.8Z" fill="url(#navCall)" stroke="#fff" stroke-width=".7"/></svg></span><small>Calls</small></a>
-<a class="nav-item" href="./communities.html" data-tab="communities" aria-label="Groups"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="navGroup" x1="2" y1="2" x2="22" y2="22"><stop stop-color="#59d5c0"/><stop offset="1" stop-color="#3199b8"/></linearGradient></defs><circle cx="9" cy="8" r="3.3" fill="url(#navGroup)" stroke="#fff" stroke-width=".7"/><circle cx="17" cy="9" r="2.7" fill="#68b9ed" stroke="#fff" stroke-width=".7"/><path d="M2.8 19c.4-3.5 2.5-5.2 6.2-5.2s5.8 1.7 6.2 5.2" fill="url(#navGroup)" stroke="#fff" stroke-width="1"/><path d="M15 14c3.6-.2 5.5 1.5 5.9 4.5" fill="none" stroke="#3199b8" stroke-width="2.5" stroke-linecap="round"/></svg></span><small>Groups</small></a>
-<a class="nav-item" href="./status.html" data-tab="status" aria-label="Status"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="navStatus" x1="3" y1="3" x2="21" y2="21"><stop stop-color="#ffb86a"/><stop offset="1" stop-color="#ef7c9c"/></linearGradient></defs><circle cx="12" cy="12" r="9" fill="url(#navStatus)" stroke="#fff" stroke-width=".7"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="1.7" fill="#fff"/></svg></span><small>Status</small></a>
-<a class="nav-item" href="./settings.html" data-tab="settings" aria-label="More"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="navMore" x1="2" y1="2" x2="22" y2="22"><stop stop-color="#b0a2ff"/><stop offset="1" stop-color="#7778bc"/></linearGradient></defs><circle cx="5" cy="12" r="2.2" fill="url(#navMore)"/><circle cx="12" cy="12" r="2.2" fill="url(#navMore)"/><circle cx="19" cy="12" r="2.2" fill="url(#navMore)"/></svg></span><small>More</small></a>
-</nav>
-</main>
-
-<div class="modal-backdrop hidden" id="people-modal">
-  <section class="people-modal" role="dialog" aria-modal="true" aria-labelledby="people-title">
-    <header><button id="close-people" aria-label="Funga">←</button><div><h2 id="people-title">Anza mazungumzo</h2><p>Tafuta mtu kwa jina au username</p></div></header>
-    <div class="people-search"><span>⌕</span><input id="people-search" type="search" placeholder="Tafuta jina au @username" autocomplete="off"></div>
-    <div id="people-results" class="people-results"><p class="search-prompt">Andika jina au username kutafuta watu.</p></div>
-  </section>
-</div>
-<script type="module" src="./home.js?v=4"></script>
-</body>
-</html>
+<!doctype html><html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4faf7"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css?v=7"><title>Ujumbe — SmartChat</title></head><body class="home-body" data-tab="messages">
+<main class="home-shell"><header class="home-header"><div><div class="wordmark home-wordmark"><span>Smart</span><span>Chat</span></div><p id="welcome-user">Karibu SmartChat</p></div><div class="home-actions"><a id="ai-voice-link" href="./ai-voice.html" aria-label="AI Voice Assistant" title="AI Voice Assistant">✦</a><button id="new-chat" aria-label="Anza chat">＋</button><button id="profile-button" aria-label="Wasifu">●</button></div></header>
+<div class="home-search"><span>⌕</span><input id="search" type="search" placeholder="Tafuta mazungumzo"></div>
+<section class="home-filter"><button class="filter-chip active" data-filter="all">Zote</button><button class="filter-chip" data-filter="unread">Haijasomwa</button><button class="filter-chip" data-filter="favorites">Zilizopendwa</button></section>
+<section class="home-content" id="home-content"><div class="loading-state"><div class="loading-mark">Smart<span>Chat</span></div><p>Inafungua ujumbe…</p></div></section>
+<nav class="bottom-nav" aria-label="SmartChat navigation">
+<a class="nav-item" href="./home.html" data-tab="messages" aria-label="Ujumbe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4z"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg><small>Ujumbe</small></a>
+<a class="nav-item" href="./status.html" data-tab="status" aria-label="Status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg><small>Status</small></a>
+<a class="nav-item" href="./communities.html" data-tab="communities" aria-label="Jamii"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16.5 11a3 3 0 1 0-1.1-5.8"/><path d="M2.8 19c.5-3.1 2.7-4.7 6.2-4.7s5.7 1.6 6.2 4.7M15.2 14.7c3.2-.3 5.4 1.1 6 4.3"/></svg><small>Jamii</small></a>
+<a class="nav-item" href="./calls.html" data-tab="calls" aria-label="Simu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.8 10 7.5 8.2 9.4a14 14 0 0 0 6.4 6.4l1.9-1.8 3.7 2.8-.8 3.4c-.2.8-1 1.3-1.8 1.2C10 20.4 3.6 14 2.6 6.4c-.1-.8.4-1.6 1.2-1.8z"/></svg><small>Simu</small></a>
+</nav></main>
+<div class="modal-backdrop hidden" id="people-modal"><section class="people-modal" role="dialog" aria-modal="true" aria-labelledby="people-title"><header><button id="close-people" aria-label="Funga">←</button><div><h2 id="people-title">Anza mazungumzo</h2><p>Tafuta mtu kwa jina au username</p></div></header><div class="people-search"><span>⌕</span><input id="people-search" type="search" placeholder="Tafuta jina au @username" autocomplete="off"></div><div id="people-results" class="people-results"><p class="search-prompt">Andika jina au username kutafuta watu.</p></div></section></div>
+<script type="module" src="./home.js?v=4"></script></body></html>
