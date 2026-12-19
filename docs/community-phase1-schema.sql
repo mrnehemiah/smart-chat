@@ -1,11 +1,4 @@
 -- HISTORICAL DESIGN DRAFT ONLY — DO NOT EXECUTE.
--- Community Phase 1 is deployed in the connected Supabase project:
--- Project ref: sbgppsuvajxvphuuzgbh
--- Applied migration history:
---   20261219033646_smartchat_community_channels_phase1
---   20261219033744_harden_community_rpc_permissions
---   20261219033930_add_secure_community_invites
--- The deployed schema includes RLS on every public Community table, role-aware
--- policies, private-schema SECURITY DEFINER implementations, invoker RPC wrappers,
--- realtime publication for channel_messages, and hashed private invite tokens.
--- This older draft is retained only as a historical design artifact.
+-- Community Phase 1 is deployed in Supabase project sbgppsuvajxvphuuzgbh.
+-- See docs/community-phase1-implementation.md for applied migration versions,
+-- schema inventory, RLS model, RPCs, and app integration notes.
