@@ -40,3 +40,20 @@
 @media(prefers-color-scheme:dark){.call-overlay{background:radial-gradient(ellipse at 50% 20%,rgba(20,160,112,.16),transparent 42%),#08130e;color:#eff8f2}.call-panel{background:linear-gradient(160deg,rgba(19,36,28,.99),rgba(9,23,16,.98));color:#eff8f2}.call-panel:before{background:#126e4d}.call-panel:after{background:#174c55}.call-panel-top{color:#9ab8a8}.call-panel h2{color:#eff8f2}.call-panel p{color:#a1b5a9}.call-actions{border-color:rgba(255,255,255,.1);background:rgba(25,44,34,.72);box-shadow:0 16px 45px rgba(0,0,0,.28)}.call-control{border-color:rgba(255,255,255,.06);background:rgba(255,255,255,.09);color:#eaf7ef}.call-accept{background:linear-gradient(145deg,#21bd7e,#078557);color:#fff}.call-decline{background:linear-gradient(145deg,#f16b70,#d83d4a);color:#fff}.call-control[aria-pressed=true]{background:#e45a61;color:#fff}}
 @media(max-width:380px){.call-panel{padding-left:16px;padding-right:16px}.call-actions{gap:10px;padding:10px}.call-control{min-width:53px;min-height:53px}}
 @media(prefers-reduced-motion:reduce){.call-avatar-orb,.call-avatar-orb:before,.call-avatar-orb:after{animation:none}}
+
+/* Incoming-call notification-first experience */
+.call-notification{position:fixed;z-index:10001;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;width:min(560px,calc(100% - 24px));margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;border:1px solid rgba(22,133,89,.2);border-radius:22px;background:rgba(250,255,252,.94);color:#183c2c;box-shadow:0 18px 55px rgba(8,52,34,.2);backdrop-filter:blur(24px);animation:call-notice-in .24s ease-out}
+.call-notification.hidden{display:none}
+.call-notification-copy{display:flex;align-items:center;gap:11px;min-width:0}
+.call-notification-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,#21bd7e,#078557);color:#fff;font-size:20px}
+.call-notification-copy strong,.call-notification-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.call-notification-copy strong{font-size:14px;font-weight:800}
+.call-notification-copy small{margin-top:3px;color:#71887b;font-size:12px}
+.call-notification-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.call-notification-actions button{min-height:40px;padding:0 13px;border:0;border-radius:14px;background:#eaf3ed;color:#315b45;font-size:12px;font-weight:800;cursor:pointer}
+.call-notification-actions #call-notification-answer{background:#078557;color:#fff}
+.call-notification-actions button:focus-visible{outline:3px solid #28b981;outline-offset:3px}
+@keyframes call-notice-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-color-scheme:dark){.call-notification{border-color:rgba(95,207,153,.2);background:rgba(16,35,25,.96);color:#eff8f2;box-shadow:0 18px 55px rgba(0,0,0,.4)}.call-notification-copy small{color:#a0b8a8}.call-notification-actions button{background:#243c2e;color:#e7f6ec}.call-notification-actions #call-notification-answer{background:#078557;color:#fff}}
+@media(max-width:390px){.call-notification{align-items:flex-start;flex-wrap:wrap}.call-notification-actions{width:100%;justify-content:flex-end}.call-notification-actions button{min-width:82px}}
+@media(prefers-reduced-motion:reduce){.call-notification{animation:none}}
