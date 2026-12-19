@@ -19,6 +19,12 @@ export function initCalling({ supabase, conversationId, userId }) {
   const whiteboardPanel = $("#call-whiteboard-panel");
   const whiteboardCanvas = $("#call-whiteboard-canvas");
   const whiteboardContext = whiteboardCanvas?.getContext("2d");
+  const recordingFeatureEnabled = globalThis.SMARTCHAT_CONFIG?.callRecordingEnabled === true;
+  const recordingButton = $("#call-record");
+  const recordingConsent = $("#call-recording-consent");
+  const recordingConsentText = $("#call-recording-consent-text");
+  const recordingAccept = $("#call-recording-accept");
+  const recordingDecline = $("#call-recording-decline");
   const incomingActions = $("#call-incoming-actions");
   const activeActions = $("#call-active-actions");
   const callNotification = $("#call-notification");
@@ -37,6 +43,7 @@ export function initCalling({ supabase, conversationId, userId }) {
   let whiteboardOpen = false, boardTool = "pen", boardColor = "#16865b", boardWidth = 4;
   let boardOperations = [], boardRedo = [], activeStroke = null, boardSequence = 0;
   const boardTransfers = new Map();
+  let recordingId = null, recordingStatus = null, recordingSubscription = null;
   const boardId = conversationId;
   let busy = false;
   let subscription = null;
@@ -104,7 +111,7 @@ export function initCalling({ supabase, conversationId, userId }) {
       body: JSON.stringify({ sessionId })
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || "Imeshindikana kupata ruhusa ya kuingia kwenye simu.");
+    if (!response.ok) { const failure = new Error(result.error || "Imeshindikana kupata ruhusa ya kuingia kwenye simu."); if (response.status === 409 && /reko?rdi|kurekodi/i.test(failure.message)) failure.code = "RECORDING_CONSENT_REQUIRED"; throw failure; }
     return result;
   }
   function boardIdForOperation(){return globalThis.crypto?.randomUUID?.()||(userId+"-"+Date.now()+"-"+(++boardSequence));}
@@ -158,6 +165,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     activeSession = session;
     activeType = type;
     setupWhiteboard(); whiteboardButton?.classList.remove("hidden");
+    recordingStatus=null; recordingId=null; watchRecording(session.id); updateRecordingUi();
     title.textContent = type === "video" ? "Simu ya video" : "Simu ya sauti";
     setStatus("Umeunganishwa. Subiri mshiriki mwingine…");
     setMode("active");
@@ -165,6 +173,86 @@ export function initCalling({ supabase, conversationId, userId }) {
     cameraButton?.classList.toggle("hidden", type !== "video");
     screenShareButton?.classList.toggle("hidden", type !== "video");
     syncScreenShareButton();
+  }
+  function updateRecordingUi(){
+    if(!recordingButton)return;
+    if(!recordingFeatureEnabled){recordingButton.classList.add("hidden");recordingConsent?.classList.add("hidden");return;}
+    const active=recordingStatus==="recording";
+    recordingButton.classList.toggle("hidden",!activeSession||!room);
+    recordingButton.textContent=active?"■":"●";
+    recordingButton.title=active?"Simamisha kurekodi":"Anzisha kurekodi";
+    recordingButton.setAttribute("aria-label",active?"Simamisha kurekodi":"Omba kurekodi simu");
+    recordingButton.setAttribute("aria-pressed",String(active));
+    if(recordingStatus==="recording")setStatus("● Simu inarekodiwa kwa ridhaa ya washiriki wote.");
+  }
+  async function recordingRequest(action,payload={}){
+    const {data,error}=await supabase.functions.invoke("livekit-recording",{body:{action,...payload}});
+    if(error)throw new Error(error.message||"Huduma ya kurekodi haipatikani.");
+    if(data?.error)throw new Error(data.error);
+    return data||{};
+  }
+  async function refreshRecording(id=recordingId){
+    if(!id)return;
+    const {data,error}=await supabase.from("call_recordings").select("id,status,stop_reason").eq("id",id).maybeSingle();
+    if(error||!data)return;
+    recordingId=data.id;recordingStatus=data.status;
+    if(data.status==="collecting_consent"){
+      const {data:consent}=await supabase.from("call_recording_consents").select("decision").eq("recording_id",id).eq("user_id",userId).maybeSingle();
+      if(consent?.decision==="pending"){
+        recordingConsentText.textContent="Mshiriki ameomba kurekodi simu. Ukikubali, sauti na video yako vinaweza kurekodiwa na kuhifadhiwa kwa faragha. Unaweza kuondoa ridhaa wakati wowote.";
+        recordingConsent?.classList.remove("hidden");
+      }else{
+        recordingConsent?.classList.add("hidden");
+        setStatus("Inasubiri ridhaa za washiriki wengine…");
+      }
+    }else{
+      recordingConsent?.classList.add("hidden");
+      if(data.status==="declined")setStatus("Kurekodi kumeghairiwa: mshiriki hakutoa ridhaa.");
+      else if(data.status==="approved"||data.status==="starting")setStatus("Ridhaa zote zimepatikana. Inaanzisha rekodi…");
+      else if(data.status==="stopped")setStatus("Kurekodi kumesimamishwa.");
+      else if(data.status==="failed")setStatus("Kurekodi hakukufanikiwa.");
+    }
+    updateRecordingUi();
+  }
+  async function requestRecording(){
+    if(!recordingFeatureEnabled||!activeSession||!room)return;
+    try{
+      const result=await recordingRequest("request",{sessionId:activeSession.id});
+      recordingId=result.recordingId;recordingStatus=result.status;
+      await refreshRecording(recordingId);
+    }catch(error){setStatus(error.message||"Imeshindikana kuomba kurekodi.");}
+  }
+  async function answerRecordingConsent(accepted){
+    if(!recordingId)return;
+    recordingAccept.disabled=true;recordingDecline.disabled=true;
+    try{
+      await recordingRequest("respond",{recordingId,decision:accepted?"accepted":"declined"});
+      recordingConsent?.classList.add("hidden");
+      await refreshRecording(recordingId);
+    }catch(error){setStatus(error.message||"Imeshindikana kuhifadhi ridhaa.");}
+    finally{recordingAccept.disabled=false;recordingDecline.disabled=false;}
+  }
+  async function stopRecording(reason="participant_stopped"){
+    if(!recordingId||!["recording","starting","stop_requested"].includes(recordingStatus))return;
+    try{
+      await recordingRequest("stop",{recordingId,reason});
+      recordingStatus="stopped";updateRecordingUi();
+      setStatus("Kurekodi kumesimamishwa.");
+    }catch(error){setStatus(error.message||"Imeshindikana kusimamisha rekodi. Tafadhali jaribu tena.");}
+  }
+  function watchRecording(sessionId){
+    if(!recordingFeatureEnabled)return;
+    if(recordingSubscription)supabase.removeChannel(recordingSubscription);
+    recordingSubscription=supabase.channel("smartchat-recording-"+sessionId)
+      .on("postgres_changes",{event:"*",schema:"public",table:"call_recordings",filter:"session_id=eq."+sessionId},async(payload)=>{
+        const id=payload.new?.id||payload.old?.id;
+        if(id){recordingId=id;await refreshRecording(id);}
+      })
+      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"call_participants",filter:"session_id=eq."+sessionId},async(payload)=>{
+        if(recordingStatus==="recording"&&payload.new?.status!=="accepted")await stopRecording("participant_left");
+        if(recordingStatus==="recording"&&payload.new?.status==="accepted"&&payload.old?.status!=="accepted")await stopRecording("late_join");
+      }).subscribe();
+    supabase.from("call_recordings").select("id,status").eq("session_id",sessionId).order("created_at",{ascending:false}).limit(1).maybeSingle().then(({data})=>{if(data){recordingId=data.id;refreshRecording(data.id);}});
   }
   async function start(type) {
     if (busy || activeSession) return;
@@ -200,16 +288,32 @@ export function initCalling({ supabase, conversationId, userId }) {
     try {
       const session = incomingSession;
       activeSession = session;
-      const { error } = await supabase.rpc("respond_to_call", {
-        p_session_id: session.id, p_response: "accepted"
-      });
-      if (error) throw error;
+      if (!session._alreadyAccepted) {
+        const { error } = await supabase.rpc("respond_to_call", {
+          p_session_id: session.id, p_response: "accepted"
+        });
+        if (error) throw error;
+        session._alreadyAccepted = true;
+      }
       incomingSession = null;
       hideCallNotification();
       await connectToSession(session, session.call_type);
     } catch (error) {
-      alert(error?.message || "Imeshindikana kupokea simu.");
-      await cleanup(true);
+      if (error?.code === "RECORDING_CONSENT_REQUIRED") {
+        const session = activeSession || incomingSession;
+        await cleanup(false);
+        if (session) {
+          session._alreadyAccepted = true;
+          incomingSession = session;
+          setMode("incoming");
+          title.textContent = "Simu inasubiri ruhusa";
+          setStatus("Kurekodi kunasimamishwa. Bonyeza Pokea tena baada ya kusimamishwa.");
+          show(); showCallNotification(session);
+        }
+      } else {
+        alert(error?.message || "Imeshindikana kupokea simu.");
+        await cleanup(true);
+      }
     } finally {
       busy = false;
     }
@@ -220,13 +324,15 @@ export function initCalling({ supabase, conversationId, userId }) {
     incomingSession = null;
     hideCallNotification();
     const { error } = await supabase.rpc("respond_to_call", {
-      p_session_id: session.id, p_response: "declined"
+      p_session_id: session.id, p_response: session._alreadyAccepted ? "left" : "declined"
     });
     if (error) alert("Imeshindikana kukataa simu: " + error.message);
     hide();
   }
   async function cleanup(updateServer = true) {
     const session = activeSession || incomingSession;
+    if(recordingFeatureEnabled&&(recordingStatus==="recording"||recordingStatus==="starting"||recordingStatus==="stop_requested")) await stopRecording("participant_left");
+    if(recordingSubscription){await supabase.removeChannel(recordingSubscription);recordingSubscription=null;}
     const wasCaller = session?.created_by === userId;
     if (room) {
       try { if (screenShareEnabled) await room.localParticipant.setScreenShareEnabled(false); } catch {}
@@ -241,6 +347,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     }
     activeSession = null;
     incomingSession = null;
+    recordingId=null;recordingStatus=null;recordingConsent?.classList.add("hidden");recordingButton?.classList.add("hidden");
     activeType = null;
     micEnabled = true;
     cameraEnabled = false;
@@ -343,6 +450,9 @@ export function initCalling({ supabase, conversationId, userId }) {
   });
   screenShareButton?.addEventListener("click", toggleScreenShare);
   whiteboardButton?.addEventListener("click", () => { if (room) { setupWhiteboard(); setWhiteboardOpen(!whiteboardOpen); } });
+  recordingButton?.addEventListener("click",()=>{if(recordingStatus==="recording")stopRecording();else requestRecording();});
+  recordingAccept?.addEventListener("click",()=>answerRecordingConsent(true));
+  recordingDecline?.addEventListener("click",()=>answerRecordingConsent(false));
   cameraButton?.addEventListener("click", async () => {
     if (!room || activeType !== "video") return;
     try {
