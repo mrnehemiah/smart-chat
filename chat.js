@@ -149,4 +149,4 @@ document.querySelectorAll(".chat-call-icon").forEach(button=>button.addEventList
 }));
 
 
-try{const session=await sessionPromise;if(!session)throw new Error("Kikao chako hakipo. Tafadhali ingia tena.");me=session.user.id;if(!id)throw new Error("Mazungumzo hayajachaguliwa.");await init();const callingModule=await import("./calling.js?v=1");calling=callingModule.initCalling({supabase:sb,conversationId:id,userId:me});}catch(e){$("#messages").innerHTML='<div class="chat-empty-note">'+esc(e?.message||"Imeshindikana kufungua mazungumzo.")+'</div>';}
+try{const session=await sessionPromise;if(!session)throw new Error("Kikao chako hakipo. Tafadhali ingia tena.");me=session.user.id;if(!id)throw new Error("Mazungumzo hayajachaguliwa.");await init();const callingModule=await import("./calling.js?v=2");calling=callingModule.initCalling({supabase:sb,conversationId:id,userId:me});}catch(e){$("#messages").innerHTML='<div class="chat-empty-note">'+esc(e?.message||"Imeshindikana kufungua mazungumzo.")+'</div>';}
