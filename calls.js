@@ -4,7 +4,7 @@ const sb=createClient("https://sbgppsuvajxvphuuzgbh.supabase.co","sb_publishable
 const $=s=>document.querySelector(s);
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 const{data:{session},error}=await sb.auth.getSession();if(error||!session){location.replace("./index.html");throw new Error("Authentication required");}
-const me=session.user.id;const{data:profile}=await sb.from("profiles").select("display_name,avatar_url,avatar_path").eq("id",me).maybeSingle();
+const me=session.user.id;const{data:profile}=await sb.from("public_profiles").select("display_name,avatar_url,avatar_path,username,is_online,last_seen_at").eq("id",me).maybeSingle();
 if(profile?.avatar_path){const{data:avatar}=await sb.storage.from("chat-media").createSignedUrl(profile.avatar_path,3600);if(avatar)profile.avatar_url=avatar.signedUrl;}if(profile?.avatar_url)$("#calls-profile-link").innerHTML='<img src="'+esc(profile.avatar_url)+'" alt="Picha ya wasifu">';else $("#calls-profile-link").textContent=(profile?.display_name||"S").trim().slice(0,1).toUpperCase();
 document.querySelectorAll(".nav-item").forEach(a=>a.classList.toggle("active",a.dataset.tab===document.body.dataset.tab));
 let timer=null,request=0;
