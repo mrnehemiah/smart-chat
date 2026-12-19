@@ -12,6 +12,7 @@ create table if not exists public.call_recordings (
   started_at timestamptz,
   stopped_at timestamptz,
   retention_until timestamptz not null default (now() + interval '30 days'),
+  deleted_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint call_recordings_time_order check (stopped_at is null or started_at is null or stopped_at >= started_at)
@@ -38,7 +39,7 @@ create table if not exists public.call_recording_audit (
   id bigint generated always as identity primary key,
   recording_id uuid not null references public.call_recordings(id) on delete cascade,
   actor_id uuid references auth.users(id) on delete set null,
-  event text not null check (event in ('requested','consent_accepted','consent_declined','consent_withdrawn','egress_started','egress_stopped','egress_failed','late_join_blocked')),
+  event text not null check (event in ('requested','consent_accepted','consent_declined','consent_withdrawn','egress_started','egress_stopped','egress_failed','late_join_blocked','recording_deleted')),
   details jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
@@ -244,6 +245,7 @@ using (
         and cc.decision='accepted'
         and cr.status in ('recording','stopped')
         and cr.retention_until > now()
+        and cr.deleted_at is null
     )
   )
 );
