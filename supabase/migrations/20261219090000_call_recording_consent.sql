@@ -152,11 +152,13 @@ begin
   update public.call_recording_consents set decision='withdrawn',responded_at=now()
   where recording_id=p_recording_id and user_id=v_user and decision='accepted';
   if not found then raise exception 'No active consent to withdraw'; end if;
-  update public.call_recordings set status='stop_requested',stop_reason='consent_withdrawn',updated_at=now()
-  where id=p_recording_id and status in ('recording','starting','approved');
+  update public.call_recordings set
+    status=case when status in ('recording','starting','approved') then 'stop_requested' else 'declined' end,
+    stop_reason='consent_withdrawn',updated_at=now()
+  where id=p_recording_id and status in ('collecting_consent','recording','starting','approved');
   insert into public.call_recording_audit(recording_id,actor_id,event)
   values(p_recording_id,v_user,'consent_withdrawn');
-  return 'stop_requested';
+  return case when v_status in ('recording','starting','approved') then 'stop_requested' else 'declined' end;
 end;
 $$;
 revoke all on function public.withdraw_call_recording_consent(uuid) from public,anon;
