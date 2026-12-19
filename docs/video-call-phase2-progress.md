@@ -20,5 +20,6 @@ Status: implementation branch; review and end-to-end validation pending.
 - Real multi-device and multi-participant synchronization has not yet been tested.
 - Concurrent strokes are independent operations without authoritative server ordering.
 - Snapshot recovery is best-effort and needs real network interruption testing.
+- Participant cursor indicators are not included in this delivery.
 - Text and shape tools, participant cursors, and cloud persistence are not included.
 - Mobile browser compatibility and accessibility need device testing.
