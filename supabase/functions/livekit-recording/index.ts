@@ -153,7 +153,7 @@ Deno.serve(async (req: Request) => {
   }
 });
 
-async function stopRecording(admin: ReturnType<typeof createClient>, recording: {
+async function stopRecording(admin: any, recording: {
   id: string; egress_id: string | null; status: string;
 }, reason: string) {
   const { data: egressId, error } = await admin.rpc("claim_call_recording_stop", {
