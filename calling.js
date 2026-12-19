@@ -111,7 +111,7 @@ export function initCalling({ supabase, conversationId, userId }) {
       body: JSON.stringify({ sessionId })
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || "Imeshindikana kupata ruhusa ya kuingia kwenye simu.");
+    if (!response.ok) { const failure = new Error(result.error || "Imeshindikana kupata ruhusa ya kuingia kwenye simu."); if (response.status === 409 && /reko?rdi|kurekodi/i.test(failure.message)) failure.code = "RECORDING_CONSENT_REQUIRED"; throw failure; }
     return result;
   }
   function boardIdForOperation(){return globalThis.crypto?.randomUUID?.()||(userId+"-"+Date.now()+"-"+(++boardSequence));}
@@ -288,16 +288,32 @@ export function initCalling({ supabase, conversationId, userId }) {
     try {
       const session = incomingSession;
       activeSession = session;
-      const { error } = await supabase.rpc("respond_to_call", {
-        p_session_id: session.id, p_response: "accepted"
-      });
-      if (error) throw error;
+      if (!session._alreadyAccepted) {
+        const { error } = await supabase.rpc("respond_to_call", {
+          p_session_id: session.id, p_response: "accepted"
+        });
+        if (error) throw error;
+        session._alreadyAccepted = true;
+      }
       incomingSession = null;
       hideCallNotification();
       await connectToSession(session, session.call_type);
     } catch (error) {
-      alert(error?.message || "Imeshindikana kupokea simu.");
-      await cleanup(true);
+      if (error?.code === "RECORDING_CONSENT_REQUIRED") {
+        const session = activeSession || incomingSession;
+        await cleanup(false);
+        if (session) {
+          session._alreadyAccepted = true;
+          incomingSession = session;
+          setMode("incoming");
+          title.textContent = "Simu inasubiri ruhusa";
+          setStatus("Kurekodi kunasimamishwa. Bonyeza Pokea tena baada ya kusimamishwa.");
+          show(); showCallNotification(session);
+        }
+      } else {
+        alert(error?.message || "Imeshindikana kupokea simu.");
+        await cleanup(true);
+      }
     } finally {
       busy = false;
     }
