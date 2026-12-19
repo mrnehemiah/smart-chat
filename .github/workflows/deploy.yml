@@ -26,6 +26,8 @@ jobs:
           test -s style.css
           node --check app.js
           node --check chat.js
+          node --input-type=module --check < calling.js
+          node --check sw.js
           node --check home.js
           node --check signup.js
           node --check profile.js
