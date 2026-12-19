@@ -9,7 +9,7 @@ Applied migrations:
 - `20261219033744_harden_community_rpc_permissions`
 - `20261219033930_add_secure_community_invites`
 - `20261219034238_add_community_member_role_management`
-- `202612190343xx_restrict_admin_community_moderation` (exact migration version is recorded in Supabase history)
+- `20261219034256_restrict_admin_community_moderation`
 
 ## Data model
 
