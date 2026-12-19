@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4faf7">
 <link rel="stylesheet" href="./style.css?v=21">
-<link rel="stylesheet" href="./call-screen.css?v=3">
+<link rel="stylesheet" href="./call-screen.css?v=4">
 <title>Chat — SmartChat</title>
 </head>
 <body class="home-body" data-tab="messages">
@@ -104,10 +104,12 @@
         <button id="call-mic" class="call-control" type="button" aria-label="Nyamazisha kipaza sauti" aria-pressed="false" title="Microphone">🎙</button>
         <button id="call-camera" class="call-control" type="button" aria-label="Washa au zima kamera" title="Camera">📷</button>
         <button id="call-screen-share" class="call-control hidden" type="button" aria-label="Shiriki skrini" aria-pressed="false" title="Shiriki skrini">▣</button>
+        <button id="call-whiteboard" class="call-control hidden" type="button" aria-label="Fungua whiteboard" aria-pressed="false" title="Whiteboard">✎</button>
         <button id="call-hangup" class="call-control call-decline" type="button" aria-label="Kata simu" title="Kata simu">☎</button>
       </div>
     </div>
+    <section id="call-whiteboard-panel" class="call-whiteboard-panel hidden" aria-label="Whiteboard ya pamoja"><header class="whiteboard-header"><div><strong>Whiteboard</strong><small>Ubao wa pamoja wa washiriki wa simu</small></div><button id="board-close" type="button" aria-label="Funga whiteboard">×</button></header><div class="whiteboard-toolbar" role="toolbar" aria-label="Zana za whiteboard"><button type="button" data-board-tool="pen" class="active" aria-label="Kalamu">✎</button><button type="button" data-board-tool="highlighter" aria-label="Highlighter">▰</button><button type="button" data-board-tool="eraser" aria-label="Futa">⌫</button><label>Rangi <input id="board-color" type="color" value="#16865b"></label><label>Unene <select id="board-width"><option value="2">Nyembamba</option><option value="4" selected>Kawaida</option><option value="8">Nene</option><option value="14">Nene zaidi</option></select></label><button id="board-undo" type="button" aria-label="Undo">↶</button><button id="board-redo" type="button" aria-label="Redo">↷</button><button id="board-clear" type="button" aria-label="Futa ubao wote">⌧</button><button id="board-export" type="button" aria-label="Hifadhi picha ya ubao">↓</button></div><canvas id="call-whiteboard-canvas" aria-label="Eneo la kuchorea whiteboard"></canvas><p class="whiteboard-footnote">Michoro inasawazishwa kwa washiriki waliounganishwa. Hifadhi hupakua PNG kwenye kifaa chako.</p></section>
   </div>
 </section>
-<script type="module" src="./chat.js?v=15"></script>
+<script type="module" src="./chat.js?v=16"></script>
 </body></html>
