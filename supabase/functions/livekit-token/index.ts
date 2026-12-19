@@ -129,6 +129,7 @@ Deno.serve(async (req: Request) => {
         .eq("user_id", userData.user.id)
         .maybeSingle();
       if (consent?.decision !== "accepted") {
+        await admin.from("call_recording_audit").insert({ recording_id: activeRecording.id, actor_id: userData.user.id, event: "late_join_blocked", details: { reason: "missing_explicit_consent" } });
         return json(409, { error: "Simu inarekodiwa. Mwombe mshiriki asimamishe kurekodi kabla ya kujiunga; ridhaa mpya itahitajika kabla ya kurekodi tena." });
       }
     }
