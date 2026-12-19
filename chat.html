@@ -70,6 +70,16 @@
 <button type="submit" id="send-message" class="composer-send" aria-label="Tuma ujumbe" hidden><svg viewBox="0 0 24 24"><path d="m4 4 16 8-16 8 3-8zM7 12h13"/></svg></button>
 </form></div>
 </main>
+<aside id="call-notification" class="call-notification hidden" role="alert" aria-live="assertive">
+  <div class="call-notification-copy">
+    <span class="call-notification-icon" aria-hidden="true">☎</span>
+    <div><strong id="call-notification-title">Simu inayoingia</strong><small id="call-notification-description">Unapigiwa simu…</small></div>
+  </div>
+  <div class="call-notification-actions">
+    <button id="call-notification-decline" type="button" aria-label="Kataa simu">Kataa</button>
+    <button id="call-notification-answer" type="button" aria-label="Pokea simu">Pokea</button>
+  </div>
+</aside>
 <section id="call-overlay" class="call-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="call-title">
   <div class="call-panel">
     <div class="call-panel-top"><span class="call-live-indicator"></span><span>ZUNE SMART CHAT CALL</span></div>
