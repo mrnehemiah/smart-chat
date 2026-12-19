@@ -14,6 +14,7 @@ export function initCalling({ supabase, conversationId, userId }) {
   const hangupButton = $("#call-hangup");
   const micButton = $("#call-mic");
   const cameraButton = $("#call-camera");
+  const screenShareButton = $("#call-screen-share");
   const incomingActions = $("#call-incoming-actions");
   const activeActions = $("#call-active-actions");
   const callNotification = $("#call-notification");
@@ -28,6 +29,7 @@ export function initCalling({ supabase, conversationId, userId }) {
   let incomingSession = null;
   let micEnabled = true;
   let cameraEnabled = false;
+  let screenShareEnabled = false;
   let busy = false;
   let subscription = null;
 
@@ -68,11 +70,12 @@ export function initCalling({ supabase, conversationId, userId }) {
   }
   function attachTrack(track, participant, isLocal = false) {
     const element = track.attach();
+    const isScreenShare = track.source === Track.Source.ScreenShare;
     if (track.kind === Track.Kind.Video) {
-      element.classList.add(isLocal ? "call-local-video" : "call-remote-video");
+      element.classList.add(isScreenShare ? "call-screen-share-video" : (isLocal ? "call-local-video" : "call-remote-video"));
       element.playsInline = true;
-      if (isLocal) localMedia?.replaceChildren(element);
-      else remoteMedia?.append(element);
+      if (isLocal && !isScreenShare) localMedia?.replaceChildren(element);
+      else if (!isLocal) remoteMedia?.append(element);
     } else {
       element.autoplay = true;
       element.setAttribute("playsinline", "");
@@ -101,6 +104,13 @@ export function initCalling({ supabase, conversationId, userId }) {
     room = new Room({ adaptiveStream: true, dynacast: true });
     room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => attachTrack(track, participant));
     room.on(RoomEvent.TrackUnsubscribed, (track) => track.detach().forEach((element) => element.remove()));
+    room.on(RoomEvent.LocalTrackUnpublished, (publication) => {
+      if (publication.source === Track.Source.ScreenShare) {
+        screenShareEnabled = false;
+        syncScreenShareButton();
+        setStatus("Umesitisha kushiriki skrini.");
+      }
+    });
     room.on(RoomEvent.Disconnected, () => {
       if (activeSession) setStatus("Muunganisho wa simu umekatika.");
     });
@@ -126,6 +136,8 @@ export function initCalling({ supabase, conversationId, userId }) {
     setMode("active");
     show();
     cameraButton?.classList.toggle("hidden", type !== "video");
+    screenShareButton?.classList.toggle("hidden", type !== "video");
+    syncScreenShareButton();
   }
   async function start(type) {
     if (busy || activeSession) return;
@@ -190,6 +202,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     const session = activeSession || incomingSession;
     const wasCaller = session?.created_by === userId;
     if (room) {
+      try { if (screenShareEnabled) await room.localParticipant.setScreenShareEnabled(false); } catch {}
       try { await room.disconnect(); } catch {}
       room = null;
     }
@@ -204,6 +217,9 @@ export function initCalling({ supabase, conversationId, userId }) {
     activeType = null;
     micEnabled = true;
     cameraEnabled = false;
+    screenShareEnabled = false;
+    syncScreenShareButton();
+    screenShareButton?.classList.add("hidden");
     clearMedia();
     hideCallNotification();
     hide();
@@ -229,6 +245,60 @@ export function initCalling({ supabase, conversationId, userId }) {
     if (match) await showIncoming(match.call_sessions);
   }
 
+
+  function syncScreenShareButton() {
+    if (!screenShareButton) return;
+    screenShareButton.setAttribute("aria-pressed", String(screenShareEnabled));
+    screenShareButton.textContent = screenShareEnabled ? "■" : "▣";
+    screenShareButton.setAttribute("aria-label", screenShareEnabled ? "Acha kushiriki skrini" : "Shiriki skrini");
+    screenShareButton.title = screenShareEnabled ? "Acha kushiriki skrini" : "Shiriki skrini";
+  }
+  async function toggleScreenShare() {
+    if (!room || busy) return;
+    if (!screenShareEnabled && !navigator.mediaDevices?.getDisplayMedia) {
+      setStatus("Kifaa au kivinjari hiki hakiungi mkono screen sharing.");
+      return;
+    }
+    try {
+      screenShareButton.disabled = true;
+      if (screenShareEnabled) {
+        await room.localParticipant.setScreenShareEnabled(false);
+        screenShareEnabled = false;
+        setStatus("Umesitisha kushiriki skrini.");
+      } else {
+        const anotherShareIsActive = [...room.remoteParticipants.values()].some((participant) =>
+          [...participant.trackPublications.values()].some((publication) =>
+            publication.source === Track.Source.ScreenShare
+          )
+        );
+        if (anotherShareIsActive) {
+          setStatus("Mshiriki mwingine tayari anashiriki skrini. Subiri amalize kwanza.");
+          return;
+        }
+        // The browser/OS displays its native capture chooser and asks the user for permission.
+        const publication = await room.localParticipant.setScreenShareEnabled(true, { audio: false });
+        if (!publication?.track) {
+          screenShareEnabled = false;
+          setStatus("Hujachagua skrini ya kushiriki.");
+          return;
+        }
+        screenShareEnabled = true;
+        setStatus("Unashiriki skrini. Bonyeza kitufe tena kusitisha.");
+      }
+      syncScreenShareButton();
+    } catch (error) {
+      screenShareEnabled = false;
+      syncScreenShareButton();
+      const message = error?.message || "Imeshindikana kushiriki skrini.";
+      setStatus(/denied|permission|cancel/i.test(message)
+        ? "Ruhusa ya screen sharing haijatolewa au imekataliwa."
+        : "Screen sharing haikufanikiwa. Jaribu tena.");
+      console.warn("Screen sharing failed:", error);
+    } finally {
+      screenShareButton.disabled = false;
+    }
+  }
+
   acceptButton?.addEventListener("click", acceptIncoming);
   notificationAnswer?.addEventListener("click", acceptIncoming);
   notificationDecline?.addEventListener("click", declineIncoming);
@@ -243,6 +313,7 @@ export function initCalling({ supabase, conversationId, userId }) {
       micButton.textContent = micEnabled ? "🎙" : "🔇";
     } catch (error) { micEnabled = !micEnabled; alert(error.message); }
   });
+  screenShareButton?.addEventListener("click", toggleScreenShare);
   cameraButton?.addEventListener("click", async () => {
     if (!room || activeType !== "video") return;
     try {
