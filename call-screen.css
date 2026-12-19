@@ -110,3 +110,4 @@
 .call-panel-premium:has(.call-remote-video) .call-control,.call-panel-premium:has(.call-screen-share-video) .call-control{width:auto;min-width:68px;height:50px;min-height:50px;padding:0 17px;border-radius:18px}
 .call-panel-premium:has(.call-remote-video) .call-control.call-decline,.call-panel-premium:has(.call-screen-share-video) .call-control.call-decline{width:76px;min-width:76px;height:54px;min-height:54px;border-radius:20px}
 @media(max-width:390px){.call-panel-premium:has(.call-remote-video) .call-control,.call-panel-premium:has(.call-screen-share-video) .call-control{min-width:58px;height:46px;min-height:46px;padding:0 13px}.call-panel-premium:has(.call-remote-video) .call-control.call-decline,.call-panel-premium:has(.call-screen-share-video) .call-control.call-decline{min-width:66px;width:66px;height:50px;min-height:50px}}
+
