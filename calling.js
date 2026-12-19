@@ -26,7 +26,22 @@ export function initCalling({ supabase, conversationId, userId }) {
   let busy = false;
   let subscription = null;
 
-  function show() { modal?.classList.remove("hidden"); }
+  function syncCallAvatar() {
+    const image = $("#call-avatar-image");
+    const initial = $("#call-avatar-initial");
+    const source = $("#chat-avatar img")?.getAttribute("src");
+    const name = $("#chat-name")?.textContent?.trim() || "SmartChat";
+    if (initial) initial.textContent = Array.from(name)[0]?.toUpperCase() || "S";
+    if (image && source) {
+      image.src = source;
+      image.classList.add("visible");
+      if (initial) initial.hidden = true;
+    } else {
+      if (image) { image.removeAttribute("src"); image.classList.remove("visible"); }
+      if (initial) initial.hidden = false;
+    }
+  }
+  function show() { syncCallAvatar(); modal?.classList.remove("hidden"); }
   function hide() { modal?.classList.add("hidden"); }
   function setStatus(message) { if (status) status.textContent = message; }
   function setMode(mode) {
