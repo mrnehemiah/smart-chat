@@ -75,6 +75,30 @@ Deno.serve(async (req: Request) => {
     if (error) return json(403, { error: error.message });
     return json(200, { recordingId: data, status: "collecting_consent" });
   }
+  if (action === "purge-expired") {
+    const role = authData.user.app_metadata?.role;
+    if (role !== "admin" && role !== "super_admin") return json(403, { error: "Administrator access required" });
+    const { data: expired, error: expiredError } = await admin.from("call_recordings")
+      .select("id,object_path,storage_bucket")
+      .lt("retention_until", new Date().toISOString())
+      .is("deleted_at", null)
+      .in("status", ["stopped", "failed", "declined"]);
+    if (expiredError) return json(500, { error: "Unable to list expired recordings" });
+    let deleted = 0;
+    for (const item of expired || []) {
+      if (item.object_path) {
+        const { error: storageError } = await admin.storage.from(item.storage_bucket).remove([item.object_path]);
+        if (storageError) { console.error("Expired recording delete failed", item.id, storageError.message); continue; }
+      }
+      const { error: updateError } = await admin.from("call_recordings")
+        .update({ object_path: null, deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .eq("id", item.id);
+      if (updateError) { console.error("Expired recording metadata update failed", item.id, updateError.message); continue; }
+      await admin.from("call_recording_audit").insert({ recording_id: item.id, actor_id: userId, event: "recording_deleted", details: { reason: "retention_expired" } });
+      deleted++;
+    }
+    return json(200, { deleted });
+  }
   if (!uuid.test(recordingId)) return json(400, { error: "A valid recordingId is required" });
 
   const { data: recording, error: recordingError } = await admin.from("call_recordings")
