@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4faf7">
 <link rel="stylesheet" href="./style.css?v=21">
+<link rel="stylesheet" href="./call-screen.css?v=1">
 <title>Chat — SmartChat</title>
 </head>
 <body class="home-body" data-tab="messages">
@@ -71,11 +72,21 @@
 </main>
 <section id="call-overlay" class="call-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="call-title">
   <div class="call-panel">
-    <div class="call-panel-top"><span class="call-live-indicator"></span><span>SMARTCHAT CALL</span></div>
-    <h2 id="call-title">Simu</h2><p id="call-status" aria-live="polite">Inaunganisha…</p>
-    <div id="call-remote-media" class="call-remote-media"></div><div id="call-local-media" class="call-local-media"></div>
-    <div id="call-incoming-actions" class="call-actions hidden"><button id="call-decline" class="call-control call-decline" type="button">Kataa</button><button id="call-accept" class="call-control call-accept" type="button">Pokea</button></div>
-    <div id="call-active-actions" class="call-actions hidden"><button id="call-mic" class="call-control" type="button" aria-label="Nyamazisha kipaza sauti" aria-pressed="false">🎙</button><button id="call-camera" class="call-control" type="button" aria-label="Washa au zima kamera">📷</button><button id="call-hangup" class="call-control call-decline" type="button">Kata simu</button></div>
+    <div class="call-panel-top"><span class="call-live-indicator"></span><span>ZUNE SMART CHAT CALL</span></div>
+    <div class="call-avatar-orb" aria-hidden="true"><span id="call-avatar-initial">S</span></div>
+    <h2 id="call-title">Simu</h2>
+    <p id="call-status" aria-live="polite">Inaunganisha…</p>
+    <div id="call-remote-media" class="call-remote-media"></div>
+    <div id="call-local-media" class="call-local-media"></div>
+    <div id="call-incoming-actions" class="call-actions hidden">
+      <button id="call-decline" class="call-control call-decline" type="button" aria-label="Kataa simu" title="Kataa simu">×</button>
+      <button id="call-accept" class="call-control call-accept" type="button" aria-label="Pokea simu" title="Pokea simu">☎</button>
+    </div>
+    <div id="call-active-actions" class="call-actions hidden">
+      <button id="call-mic" class="call-control" type="button" aria-label="Nyamazisha kipaza sauti" aria-pressed="false" title="Microphone">🎙</button>
+      <button id="call-camera" class="call-control" type="button" aria-label="Washa au zima kamera" title="Camera">📷</button>
+      <button id="call-hangup" class="call-control call-decline" type="button" aria-label="Kata simu" title="Kata simu">☎</button>
+    </div>
   </div>
 </section>
 <script type="module" src="./chat.js?v=14"></script>
