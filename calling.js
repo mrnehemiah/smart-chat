@@ -16,6 +16,11 @@ export function initCalling({ supabase, conversationId, userId }) {
   const cameraButton = $("#call-camera");
   const incomingActions = $("#call-incoming-actions");
   const activeActions = $("#call-active-actions");
+  const callNotification = $("#call-notification");
+  const notificationTitle = $("#call-notification-title");
+  const notificationDescription = $("#call-notification-description");
+  const notificationAnswer = $("#call-notification-answer");
+  const notificationDecline = $("#call-notification-decline");
 
   let room = null;
   let activeSession = null;
@@ -43,6 +48,14 @@ export function initCalling({ supabase, conversationId, userId }) {
   }
   function show() { syncCallAvatar(); modal?.classList.remove("hidden"); }
   function hide() { modal?.classList.add("hidden"); }
+  function hideCallNotification() { callNotification?.classList.add("hidden"); }
+  function showCallNotification(session) {
+    const callerName = $("#chat-name")?.textContent?.trim() || "Mtu";
+    if (notificationTitle) notificationTitle.textContent = callerName;
+    if (notificationDescription) notificationDescription.textContent =
+      session.call_type === "video" ? "Anakupigia video call" : "Anakupigia audio call";
+    callNotification?.classList.remove("hidden");
+  }
   function setStatus(message) { if (status) status.textContent = message; }
   function setMode(mode) {
     incomingActions?.classList.toggle("hidden", mode !== "incoming");
@@ -165,6 +178,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     if (!incomingSession) return;
     const session = incomingSession;
     incomingSession = null;
+    hideCallNotification();
     const { error } = await supabase.rpc("respond_to_call", {
       p_session_id: session.id, p_response: "declined"
     });
@@ -190,6 +204,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     micEnabled = true;
     cameraEnabled = false;
     clearMedia();
+    hideCallNotification();
     hide();
   }
   async function showIncoming(session) {
@@ -197,9 +212,9 @@ export function initCalling({ supabase, conversationId, userId }) {
     incomingSession = session;
     title.textContent = session.call_type === "video" ? "Video call inayoingia" : "Voice call inayoingia";
     setStatus("Unapigiwa simu…");
-    setMode("incoming");
-    cameraButton?.classList.toggle("hidden", session.call_type !== "video");
-    show();
+    hide();
+    hideCallNotification();
+    showCallNotification(session);
   }
   async function checkIncoming() {
     const { data, error } = await supabase
@@ -214,6 +229,8 @@ export function initCalling({ supabase, conversationId, userId }) {
   }
 
   acceptButton?.addEventListener("click", acceptIncoming);
+  notificationAnswer?.addEventListener("click", acceptIncoming);
+  notificationDecline?.addEventListener("click", declineIncoming);
   declineButton?.addEventListener("click", declineIncoming);
   hangupButton?.addEventListener("click", () => cleanup(true));
   micButton?.addEventListener("click", async () => {
