@@ -5,7 +5,7 @@ getItem(key){return localStorage.getItem(key)??sessionStorage.getItem(key);},
 setItem(key,value){const target=sessionStorage.getItem(key)&&!localStorage.getItem(key)?sessionStorage:localStorage;target.setItem(key,value);},
 removeItem(key){localStorage.removeItem(key);sessionStorage.removeItem(key);}
 }}});
-const $=s=>document.querySelector(s),id=new URLSearchParams(location.search).get("id");
+const $=s=>document.querySelector(s),params=new URLSearchParams(location.search),id=params.get("id"),pendingCall=params.get("call");
 let me=null;const sessionPromise=sb.auth.getSession().then(({data,error})=>{if(error)throw error;return data?.session||null;});if(!id)location.replace("./home.html");
 let sending=false,recorder=null,recordChunks=[],recordStream=null,recordStarted=0,recordTimer=null,replyTarget=null,realtimeConnected=false;
 const MAX=50*1024*1024,allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","application/pdf","text/plain","application/zip","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","audio/webm","audio/ogg","audio/mp4","audio/mpeg"];
@@ -149,4 +149,4 @@ document.querySelectorAll(".chat-call-icon").forEach(button=>button.addEventList
 }));
 
 
-try{const session=await sessionPromise;if(!session)throw new Error("Kikao chako hakipo. Tafadhali ingia tena.");me=session.user.id;if(!id)throw new Error("Mazungumzo hayajachaguliwa.");await init();const callingModule=await import("./calling.js?v=2");calling=callingModule.initCalling({supabase:sb,conversationId:id,userId:me});}catch(e){$("#messages").innerHTML='<div class="chat-empty-note">'+esc(e?.message||"Imeshindikana kufungua mazungumzo.")+'</div>';}
+try{const session=await sessionPromise;if(!session)throw new Error("Kikao chako hakipo. Tafadhali ingia tena.");me=session.user.id;if(!id)throw new Error("Mazungumzo hayajachaguliwa.");await init();const callingModule=await import("./calling.js?v=3");calling=callingModule.initCalling({supabase:sb,conversationId:id,userId:me});if(pendingCall==="audio"||pendingCall==="voice"||pendingCall==="video"){history.replaceState(null,"","./chat.html?id="+encodeURIComponent(id));setTimeout(()=>{if(!calling)return;if(pendingCall==="video")calling.startVideo();else calling.startVoice();},250);}}catch(e){$("#messages").innerHTML='<div class="chat-empty-note">'+esc(e?.message||"Imeshindikana kufungua mazungumzo.")+'</div>';}
