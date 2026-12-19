@@ -57,3 +57,41 @@
 @media(prefers-color-scheme:dark){.call-notification{border-color:rgba(95,207,153,.2);background:rgba(16,35,25,.96);color:#eff8f2;box-shadow:0 18px 55px rgba(0,0,0,.4)}.call-notification-copy small{color:#a0b8a8}.call-notification-actions button{background:#243c2e;color:#e7f6ec}.call-notification-actions #call-notification-answer{background:#078557;color:#fff}}
 @media(max-width:390px){.call-notification{align-items:flex-start;flex-wrap:wrap}.call-notification-actions{width:100%;justify-content:flex-end}.call-notification-actions button{min-width:82px}}
 @media(prefers-reduced-motion:reduce){.call-notification{animation:none}}
+
+
+/* Premium adaptive call interface */
+.call-panel-premium{isolation:isolate;justify-content:space-between;padding:calc(22px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 36%,rgba(37,194,139,.19),transparent 38%),linear-gradient(155deg,#10231b 0%,#08130f 58%,#10251d 100%);color:#f5fff9}
+.call-panel-premium:before{width:300px;height:300px;top:22%;left:-190px;background:#087e59;opacity:.24;filter:blur(72px)}
+.call-panel-premium:after{width:320px;height:320px;right:-190px;bottom:7%;background:#176b79;opacity:.2;filter:blur(78px)}
+.call-screen-top{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+.call-panel-premium .call-panel-top{justify-content:flex-start;gap:9px;padding:10px 13px;border:1px solid rgba(255,255,255,.12);border-radius:99px;background:rgba(255,255,255,.07);color:#d9f5e7;font-size:9px;letter-spacing:.16em;backdrop-filter:blur(18px)}
+.call-security-label{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid rgba(255,255,255,.1);border-radius:99px;background:rgba(255,255,255,.055);color:rgba(238,255,246,.75);font-size:10px;font-weight:700;white-space:nowrap}
+.call-security-dot,.call-bottom-live{width:7px;height:7px;border-radius:50%;background:#48d99b;box-shadow:0 0 13px #48d99b}
+.call-stage-center{position:relative;z-index:2;display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:16px;width:100%;padding:24px 0}
+.call-panel-premium .call-avatar-orb{width:clamp(148px,43vw,202px);background:radial-gradient(circle at 32% 25%,#e0fff2 0,#8de9c2 29%,#169b70 69%,#07563f 100%);box-shadow:0 0 0 12px rgba(60,219,157,.08),0 0 0 28px rgba(60,219,157,.045),0 28px 85px rgba(0,0,0,.3),0 0 70px rgba(30,202,137,.2),inset 0 3px 14px rgba(255,255,255,.65)}
+.call-panel-premium .call-avatar-orb:before,.call-panel-premium .call-avatar-orb:after{border-color:rgba(87,231,172,.25)}
+.call-panel-premium h2{color:#f3fff8;font-size:clamp(27px,7vw,35px);letter-spacing:-.045em}
+.call-panel-premium #call-status{margin:-8px 0 0;color:rgba(227,246,235,.68);font-size:13px}
+.call-audio-visualizer{display:flex;align-items:center;justify-content:center;gap:5px;height:30px;margin:0 0 -3px}
+.call-audio-visualizer i{display:block;width:4px;height:9px;border-radius:5px;background:linear-gradient(#8af2c2,#1ca878);box-shadow:0 0 12px rgba(64,221,160,.25);animation:call-wave 900ms ease-in-out infinite alternate}
+.call-audio-visualizer i:nth-child(2n){animation-delay:180ms}.call-audio-visualizer i:nth-child(3n){animation-delay:360ms}.call-audio-visualizer i:nth-child(4n){animation-delay:520ms}
+@keyframes call-wave{from{height:6px;opacity:.65}to{height:27px;opacity:1}}
+.call-bottom-dock{position:relative;z-index:6;display:flex;flex-direction:column;align-items:center;gap:13px;width:min(100%,390px);padding:14px 14px 16px;border:1px solid rgba(255,255,255,.12);border-radius:30px;background:rgba(13,31,23,.66);box-shadow:0 22px 65px rgba(0,0,0,.28);backdrop-filter:blur(26px)}
+.call-bottom-caption{display:flex;align-items:center;gap:8px;color:rgba(229,249,237,.52);font-size:9px;font-weight:850;letter-spacing:.18em}
+.call-panel-premium .call-actions{gap:clamp(14px,5vw,23px);padding:4px 8px;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
+.call-panel-premium .call-control{width:58px;min-width:58px;height:58px;min-height:58px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.1);color:#f5fff9;font-size:22px;box-shadow:0 8px 22px rgba(0,0,0,.18);backdrop-filter:blur(15px)}
+.call-panel-premium .call-control.call-decline{width:66px;min-width:66px;height:66px;min-height:66px;background:linear-gradient(145deg,#ff6874,#d92f48);border:0;box-shadow:0 9px 26px rgba(221,55,75,.32)}
+.call-panel-premium .call-control.call-accept{width:66px;min-width:66px;height:66px;min-height:66px;background:linear-gradient(145deg,#37dfa0,#07895b);border:0;box-shadow:0 9px 28px rgba(18,190,124,.32)}
+.call-panel-premium .call-control[aria-pressed=true]{background:#d94b58;color:#fff}
+.call-panel-premium .call-remote-media{z-index:0;background:#020806}
+.call-panel-premium:has(.call-remote-video){justify-content:space-between;background:transparent}
+.call-panel-premium:has(.call-remote-video):before,.call-panel-premium:has(.call-remote-video):after{display:none}
+.call-panel-premium:has(.call-remote-video) .call-stage-center{flex:0 0 auto;align-items:flex-start;justify-content:flex-end;gap:8px;padding:0 4px 8px}
+.call-panel-premium:has(.call-remote-video) .call-avatar-orb,.call-panel-premium:has(.call-remote-video) .call-audio-visualizer{display:none}
+.call-panel-premium:has(.call-remote-video) h2,.call-panel-premium:has(.call-remote-video) #call-status{align-self:flex-start;margin:0;color:#fff;text-shadow:0 2px 12px #000b}
+.call-panel-premium:has(.call-remote-video) .call-screen-top{padding-top:2px}
+.call-panel-premium:has(.call-remote-video) .call-bottom-dock{background:rgba(7,18,13,.68);border-color:rgba(255,255,255,.17)}
+.call-panel-premium .call-local-media{top:calc(82px + env(safe-area-inset-top));right:18px;width:clamp(92px,26vw,124px);border:2px solid rgba(255,255,255,.82);border-radius:20px;box-shadow:0 12px 36px rgba(0,0,0,.35)}
+.call-panel-premium .call-local-video{border-radius:18px}
+@media(max-width:390px){.call-panel-premium{padding-left:16px;padding-right:16px}.call-security-label{font-size:9px;padding:8px 9px}.call-panel-premium .call-control{width:54px;min-width:54px;height:54px;min-height:54px}.call-panel-premium .call-control.call-decline,.call-panel-premium .call-control.call-accept{width:62px;min-width:62px;height:62px;min-height:62px}}
+@media(prefers-reduced-motion:reduce){.call-audio-visualizer i{animation:none;height:10px}}
