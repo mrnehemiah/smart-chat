@@ -19,6 +19,7 @@ export function initCalling({ supabase, conversationId, userId }) {
   const whiteboardPanel = $("#call-whiteboard-panel");
   const whiteboardCanvas = $("#call-whiteboard-canvas");
   const whiteboardContext = whiteboardCanvas?.getContext("2d");
+  const recordingFeatureEnabled = globalThis.SMARTCHAT_CONFIG?.callRecordingEnabled === true;
   const recordingButton = $("#call-record");
   const recordingConsent = $("#call-recording-consent");
   const recordingConsentText = $("#call-recording-consent-text");
@@ -175,6 +176,7 @@ export function initCalling({ supabase, conversationId, userId }) {
   }
   function updateRecordingUi(){
     if(!recordingButton)return;
+    if(!recordingFeatureEnabled){recordingButton.classList.add("hidden");recordingConsent?.classList.add("hidden");return;}
     const active=recordingStatus==="recording";
     recordingButton.classList.toggle("hidden",!activeSession||!room);
     recordingButton.textContent=active?"■":"●";
@@ -213,7 +215,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     updateRecordingUi();
   }
   async function requestRecording(){
-    if(!activeSession||!room)return;
+    if(!recordingFeatureEnabled||!activeSession||!room)return;
     try{
       const result=await recordingRequest("request",{sessionId:activeSession.id});
       recordingId=result.recordingId;recordingStatus=result.status;
@@ -239,6 +241,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     }catch(error){setStatus(error.message||"Imeshindikana kusimamisha rekodi. Tafadhali jaribu tena.");}
   }
   function watchRecording(sessionId){
+    if(!recordingFeatureEnabled)return;
     if(recordingSubscription)supabase.removeChannel(recordingSubscription);
     recordingSubscription=supabase.channel("smartchat-recording-"+sessionId)
       .on("postgres_changes",{event:"*",schema:"public",table:"call_recordings",filter:"session_id=eq."+sessionId},async(payload)=>{
@@ -312,7 +315,7 @@ export function initCalling({ supabase, conversationId, userId }) {
   }
   async function cleanup(updateServer = true) {
     const session = activeSession || incomingSession;
-    if(recordingStatus==="recording"||recordingStatus==="starting"||recordingStatus==="stop_requested") await stopRecording("participant_left");
+    if(recordingFeatureEnabled&&(recordingStatus==="recording"||recordingStatus==="starting"||recordingStatus==="stop_requested")) await stopRecording("participant_left");
     if(recordingSubscription){await supabase.removeChannel(recordingSubscription);recordingSubscription=null;}
     const wasCaller = session?.created_by === userId;
     if (room) {
