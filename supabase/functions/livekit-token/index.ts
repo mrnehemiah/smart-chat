@@ -105,6 +105,35 @@ Deno.serve(async (req: Request) => {
     return json(403, { error: "Accept the call invitation before joining" });
   }
 
+  // Never admit a participant into a room while an active recording lacks their explicit consent.
+  // The participant must wait until the current recording is stopped, then consent to a new request.
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (serviceRoleKey) {
+    const admin = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: activeRecording, error: recordingLookupError } = await admin
+      .from("call_recordings")
+      .select("id,status")
+      .eq("session_id", sessionId)
+      .in("status", ["starting", "recording", "stop_requested", "stopping"])
+      .maybeSingle();
+    if (recordingLookupError) {
+      console.error("Call recording join guard failed", recordingLookupError.message);
+      return json(503, { error: "Unable to verify recording consent before joining" });
+    }
+    if (activeRecording) {
+      const { data: consent } = await admin.from("call_recording_consents")
+        .select("decision")
+        .eq("recording_id", activeRecording.id)
+        .eq("user_id", userData.user.id)
+        .maybeSingle();
+      if (consent?.decision !== "accepted") {
+        return json(409, { error: "Simu inarekodiwa. Mwombe mshiriki asimamishe kurekodi kabla ya kujiunga; ridhaa mpya itahitajika kabla ya kurekodi tena." });
+      }
+    }
+  }
+
   const token = new AccessToken(livekitApiKey, livekitApiSecret, {
     identity: userData.user.id,
     ttl: "10m",
