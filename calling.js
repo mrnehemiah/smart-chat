@@ -244,7 +244,12 @@ export function initCalling({ supabase, conversationId, userId }) {
       .on("postgres_changes",{event:"*",schema:"public",table:"call_recordings",filter:"session_id=eq."+sessionId},async(payload)=>{
         const id=payload.new?.id||payload.old?.id;
         if(id){recordingId=id;await refreshRecording(id);}
+      })
+      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"call_participants",filter:"session_id=eq."+sessionId},async(payload)=>{
+        if(recordingStatus==="recording"&&payload.new?.status!=="accepted")await stopRecording("participant_left");
+        if(recordingStatus==="recording"&&payload.new?.status==="accepted"&&payload.old?.status!=="accepted")await stopRecording("late_join");
       }).subscribe();
+    supabase.from("call_recordings").select("id,status").eq("session_id",sessionId).order("created_at",{ascending:false}).limit(1).maybeSingle().then(({data})=>{if(data){recordingId=data.id;refreshRecording(data.id);}});
   }
   async function start(type) {
     if (busy || activeSession) return;
