@@ -1,0 +1,4 @@
+-- HISTORICAL DESIGN DRAFT ONLY — DO NOT EXECUTE.
+-- Community Phase 1 is deployed in Supabase project sbgppsuvajxvphuuzgbh.
+-- See docs/community-phase1-implementation.md for applied migration versions,
+-- schema inventory, RLS model, RPCs, and app integration notes.
