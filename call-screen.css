@@ -32,7 +32,7 @@
 .call-accept{background:linear-gradient(145deg,#21bd7e,#078557);border-color:transparent;color:#fff}
 .call-decline{background:linear-gradient(145deg,#f16b70,#d83d4a);border-color:transparent;color:#fff}
 .call-control[aria-pressed=true]{background:#e45a61;color:#fff}
-.call-panel:has(.call-remote-video) .call-actions{border-color:rgba(255,255,255,.18);background:rgba(12,22,18,.58);box-shadow:0 18px 48px rgba(0,0,0,.3)}
+.call-panel:has(.call-remote-video) .call-actions,.call-panel:has(.call-screen-share-video) .call-actions{border-color:rgba(255,255,255,.18);background:rgba(12,22,18,.58);box-shadow:0 18px 48px rgba(0,0,0,.3)}
 .call-panel:has(.call-remote-video) .call-control,.call-panel:has(.call-screen-share-video) .call-control{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(18px)}
 .call-panel:has(.call-remote-video) .call-control.call-decline,.call-panel:has(.call-screen-share-video) .call-control.call-decline{background:#df4652;color:#fff}
 @keyframes call-avatar-breathe{0%,100%{transform:scale(1);box-shadow:0 0 0 12px rgba(27,158,108,.07),0 0 0 27px rgba(27,158,108,.045),0 24px 70px rgba(8,119,81,.24),inset 0 3px 14px rgba(255,255,255,.65)}50%{transform:scale(1.035);box-shadow:0 0 0 16px rgba(27,158,108,.06),0 0 0 34px rgba(27,158,108,.035),0 28px 82px rgba(8,119,81,.28),inset 0 3px 14px rgba(255,255,255,.7)}}
