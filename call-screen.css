@@ -57,3 +57,10 @@
 @media(prefers-color-scheme:dark){.call-notification{border-color:rgba(95,207,153,.2);background:rgba(16,35,25,.96);color:#eff8f2;box-shadow:0 18px 55px rgba(0,0,0,.4)}.call-notification-copy small{color:#a0b8a8}.call-notification-actions button{background:#243c2e;color:#e7f6ec}.call-notification-actions #call-notification-answer{background:#078557;color:#fff}}
 @media(max-width:390px){.call-notification{align-items:flex-start;flex-wrap:wrap}.call-notification-actions{width:100%;justify-content:flex-end}.call-notification-actions button{min-width:82px}}
 @media(prefers-reduced-motion:reduce){.call-notification{animation:none}}
+
+/* Shared-screen stage: preserve slide/text aspect ratio and keep controls floating above it. */
+.call-remote-media:has(.call-screen-share-video){display:flex;align-items:center;justify-content:center;grid-template-columns:1fr;background:#07110d}
+.call-screen-share-video{display:block;width:100%;height:100%;max-height:100%;object-fit:contain;background:#07110d;border-radius:0}
+.call-panel:has(.call-screen-share-video) .call-local-media{top:calc(76px + env(safe-area-inset-top));right:14px;width:clamp(76px,21vw,108px)}
+.call-control:disabled{opacity:.55;cursor:wait}
+@media(max-width:380px){.call-panel:has(.call-screen-share-video) .call-actions{gap:7px}.call-panel:has(.call-screen-share-video) .call-control{min-width:48px;min-height:48px}}
