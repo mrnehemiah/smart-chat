@@ -1,6 +1,6 @@
 # ZUNE Smart Chat — Video Call Phase 1 Progress
 
-Status: Implementation started on branch `feat/video-call-screen-share-whiteboard`.
+Status: Implementation started on branch `feat/video-call-screen-sharing-phase1`.
 
 ## Completed in this branch
 
