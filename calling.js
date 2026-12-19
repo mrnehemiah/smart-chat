@@ -166,6 +166,7 @@ export function initCalling({ supabase, conversationId, userId }) {
       });
       if (error) throw error;
       incomingSession = null;
+      hideCallNotification();
       await connectToSession(session, session.call_type);
     } catch (error) {
       alert(error?.message || "Imeshindikana kupokea simu.");
