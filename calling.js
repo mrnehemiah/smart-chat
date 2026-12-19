@@ -136,7 +136,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     setMode("active");
     show();
     cameraButton?.classList.toggle("hidden", type !== "video");
-    screenShareButton?.classList.remove("hidden");
+    screenShareButton?.classList.toggle("hidden", type !== "video");
     syncScreenShareButton();
   }
   async function start(type) {
