@@ -15,6 +15,10 @@ export function initCalling({ supabase, conversationId, userId }) {
   const micButton = $("#call-mic");
   const cameraButton = $("#call-camera");
   const screenShareButton = $("#call-screen-share");
+  const whiteboardButton = $("#call-whiteboard");
+  const whiteboardPanel = $("#call-whiteboard-panel");
+  const whiteboardCanvas = $("#call-whiteboard-canvas");
+  const whiteboardContext = whiteboardCanvas?.getContext("2d");
   const incomingActions = $("#call-incoming-actions");
   const activeActions = $("#call-active-actions");
   const callNotification = $("#call-notification");
@@ -30,6 +34,9 @@ export function initCalling({ supabase, conversationId, userId }) {
   let micEnabled = true;
   let cameraEnabled = false;
   let screenShareEnabled = false;
+  let whiteboardOpen = false, boardTool = "pen", boardColor = "#16865b", boardWidth = 4;
+  let boardOperations = [], boardRedo = [], activeStroke = null, boardSequence = 0;
+  const boardId = conversationId;
   let busy = false;
   let subscription = null;
 
@@ -99,10 +106,27 @@ export function initCalling({ supabase, conversationId, userId }) {
     if (!response.ok) throw new Error(result.error || "Imeshindikana kupata ruhusa ya kuingia kwenye simu.");
     return result;
   }
+
+  function boardIdForOperation(){return globalThis.crypto?.randomUUID?.()||(userId+"-"+Date.now()+"-"+(++boardSequence));}
+  function redrawBoard(){if(!whiteboardCanvas||!whiteboardContext)return;const dpr=window.devicePixelRatio||1,r=whiteboardCanvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));if(whiteboardCanvas.width!==w||whiteboardCanvas.height!==h){whiteboardCanvas.width=w;whiteboardCanvas.height=h;}whiteboardContext.clearRect(0,0,w,h);whiteboardContext.fillStyle="#fff";whiteboardContext.fillRect(0,0,w,h);for(const op of boardOperations){if(op.type!=="stroke"||op.deleted||!op.points?.length)continue;whiteboardContext.save();whiteboardContext.globalAlpha=op.tool==="highlighter"?.28:1;whiteboardContext.globalCompositeOperation=op.tool==="eraser"?"destination-out":"source-over";whiteboardContext.strokeStyle=op.color||"#16865b";whiteboardContext.lineWidth=Math.max(1,Number(op.width)||4)*dpr;whiteboardContext.lineCap="round";whiteboardContext.lineJoin="round";whiteboardContext.beginPath();op.points.forEach((p,i)=>i?whiteboardContext.lineTo(p.x*w,p.y*h):whiteboardContext.moveTo(p.x*w,p.y*h));if(op.points.length===1){const p=op.points[0];whiteboardContext.lineTo(p.x*w+.1,p.y*h+.1);}whiteboardContext.stroke();whiteboardContext.restore();}}
+  function setWhiteboardOpen(open){whiteboardOpen=open;whiteboardPanel?.classList.toggle("hidden",!open);whiteboardButton?.setAttribute("aria-pressed",String(open));if(open){redrawBoard();setTimeout(redrawBoard,60);}}
+  async function publishBoardEvent(event,target){if(!room)return;const data=new TextEncoder().encode(JSON.stringify({app:"zune-whiteboard-v1",boardId,sender:userId,...event})),options={reliable:true};if(target)options.destinationIdentities=[target];try{await room.localParticipant.publishData(data,options);}catch(error){setStatus("Whiteboard haijasawazishwa. Angalia muunganisho.");console.warn("Whiteboard sync failed:",error);}}
+  function applyBoardEvent(e){if(!e||e.app!=="zune-whiteboard-v1"||e.boardId!==boardId||e.sender===userId)return;if(e.type==="snapshot"&&Array.isArray(e.operations)){const ids=new Set(boardOperations.map(x=>x.id));for(const op of e.operations)if(op?.id&&!ids.has(op.id))boardOperations.push(op);}else if(e.type==="stroke"&&e.operation?.id){if(!boardOperations.some(x=>x.id===e.operation.id))boardOperations.push(e.operation);}else if((e.type==="undo"||e.type==="redo")&&e.id){const op=boardOperations.find(x=>x.id===e.id);if(op)op.deleted=e.type==="undo";}else if(e.type==="clear"){boardOperations=[];boardRedo=[];}redrawBoard();}
+  function boardPoint(e){const r=whiteboardCanvas.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};}
+  function startBoardStroke(e){if(!room||!whiteboardCanvas||e.button!==0)return;e.preventDefault();whiteboardCanvas.setPointerCapture(e.pointerId);activeStroke={id:boardIdForOperation(),type:"stroke",tool:boardTool,color:boardColor,width:boardWidth,author:userId,points:[boardPoint(e)]};redrawBoard();const p=activeStroke.points[0],d=window.devicePixelRatio||1;whiteboardContext.save();whiteboardContext.strokeStyle=boardColor;whiteboardContext.lineWidth=boardWidth*d;whiteboardContext.lineCap="round";whiteboardContext.beginPath();whiteboardContext.moveTo(p.x*whiteboardCanvas.width,p.y*whiteboardCanvas.height);whiteboardContext.lineTo(p.x*whiteboardCanvas.width+.1,p.y*whiteboardCanvas.height+.1);whiteboardContext.stroke();whiteboardContext.restore();}
+  function moveBoardStroke(e){if(!activeStroke)return;const p=boardPoint(e);activeStroke.points.push(p);const a=activeStroke.points.at(-2),b=activeStroke.points.at(-1),w=whiteboardCanvas.width,h=whiteboardCanvas.height,d=window.devicePixelRatio||1;whiteboardContext.save();whiteboardContext.globalAlpha=activeStroke.tool==="highlighter"?.28:1;whiteboardContext.globalCompositeOperation=activeStroke.tool==="eraser"?"destination-out":"source-over";whiteboardContext.strokeStyle=activeStroke.color;whiteboardContext.lineWidth=activeStroke.width*d;whiteboardContext.lineCap="round";whiteboardContext.lineJoin="round";whiteboardContext.beginPath();whiteboardContext.moveTo(a.x*w,a.y*h);whiteboardContext.lineTo(b.x*w,b.y*h);whiteboardContext.stroke();whiteboardContext.restore();}
+  async function finishBoardStroke(){if(!activeStroke)return;const op=activeStroke;activeStroke=null;boardOperations.push(op);boardRedo=[];await publishBoardEvent({type:"stroke",operation:op});}
+  async function undoBoard(){const op=[...boardOperations].reverse().find(x=>x.type==="stroke"&&!x.deleted&&x.author===userId);if(!op)return;op.deleted=true;boardRedo.push(op.id);redrawBoard();await publishBoardEvent({type:"undo",id:op.id});}
+  async function redoBoard(){const id=boardRedo.pop(),op=boardOperations.find(x=>x.id===id);if(!op)return;op.deleted=false;redrawBoard();await publishBoardEvent({type:"redo",id});}
+  async function clearBoard(){if(!confirm("Una uhakika unataka kufuta ubao kwa washiriki wote?"))return;boardOperations=[];boardRedo=[];redrawBoard();await publishBoardEvent({type:"clear"});}
+  function setupWhiteboard(){if(!whiteboardCanvas||whiteboardCanvas.dataset.ready)return;whiteboardCanvas.dataset.ready="true";whiteboardCanvas.addEventListener("pointerdown",startBoardStroke);whiteboardCanvas.addEventListener("pointermove",moveBoardStroke);whiteboardCanvas.addEventListener("pointerup",finishBoardStroke);whiteboardCanvas.addEventListener("pointercancel",finishBoardStroke);whiteboardPanel?.querySelectorAll("[data-board-tool]").forEach(b=>b.addEventListener("click",()=>{boardTool=b.dataset.boardTool;whiteboardPanel.querySelectorAll("[data-board-tool]").forEach(x=>x.classList.toggle("active",x===b));}));whiteboardPanel?.querySelector("#board-color")?.addEventListener("input",e=>boardColor=e.target.value);whiteboardPanel?.querySelector("#board-width")?.addEventListener("change",e=>boardWidth=Number(e.target.value)||4);whiteboardPanel?.querySelector("#board-undo")?.addEventListener("click",undoBoard);whiteboardPanel?.querySelector("#board-redo")?.addEventListener("click",redoBoard);whiteboardPanel?.querySelector("#board-clear")?.addEventListener("click",clearBoard);whiteboardPanel?.querySelector("#board-export")?.addEventListener("click",()=>{redrawBoard();const a=document.createElement("a");a.download="zune-smartchat-whiteboard.png";a.href=whiteboardCanvas.toDataURL("image/png");a.click();});whiteboardPanel?.querySelector("#board-close")?.addEventListener("click",()=>setWhiteboardOpen(false));window.addEventListener("resize",()=>{if(whiteboardOpen)redrawBoard();});}
+
   async function connectToSession(session, type) {
     const tokenData = await getToken(session.id);
     room = new Room({ adaptiveStream: true, dynacast: true });
     room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => attachTrack(track, participant));
+    room.on(RoomEvent.DataReceived, (payload) => { try { applyBoardEvent(JSON.parse(new TextDecoder().decode(payload))); } catch (error) { console.warn("Invalid whiteboard event:", error); } });
+    room.on(RoomEvent.ParticipantConnected, (participant) => { publishBoardEvent({type:"snapshot",operations:boardOperations},participant.identity); });
     room.on(RoomEvent.TrackUnsubscribed, (track) => track.detach().forEach((element) => element.remove()));
     room.on(RoomEvent.LocalTrackUnpublished, (publication) => {
       if (publication.source === Track.Source.ScreenShare) {
@@ -131,6 +155,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     }
     activeSession = session;
     activeType = type;
+    setupWhiteboard(); whiteboardButton?.classList.remove("hidden");
     title.textContent = type === "video" ? "Simu ya video" : "Simu ya sauti";
     setStatus("Umeunganishwa. Subiri mshiriki mwingine…");
     setMode("active");
@@ -220,6 +245,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     screenShareEnabled = false;
     syncScreenShareButton();
     screenShareButton?.classList.add("hidden");
+    whiteboardButton?.classList.add("hidden"); setWhiteboardOpen(false); boardOperations=[]; boardRedo=[]; activeStroke=null;
     clearMedia();
     hideCallNotification();
     hide();
@@ -314,6 +340,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     } catch (error) { micEnabled = !micEnabled; alert(error.message); }
   });
   screenShareButton?.addEventListener("click", toggleScreenShare);
+  whiteboardButton?.addEventListener("click", () => { if (room) { setupWhiteboard(); setWhiteboardOpen(!whiteboardOpen); } });
   cameraButton?.addEventListener("click", async () => {
     if (!room || activeType !== "video") return;
     try {
