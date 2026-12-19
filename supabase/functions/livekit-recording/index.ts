@@ -63,7 +63,7 @@ Deno.serve(async (req: Request) => {
   if (authError || !authData.user) return json(401, { error: "Session is invalid or expired" });
   const userId = authData.user.id;
 
-  let input: { action?: unknown; sessionId?: unknown; recordingId?: unknown; decision?: unknown };
+  let input: { action?: unknown; sessionId?: unknown; recordingId?: unknown; decision?: unknown; reason?: unknown };
   try { input = await req.json(); } catch { return json(400, { error: "Invalid JSON body" }); }
   const action = input.action;
   const sessionId = typeof input.sessionId === "string" ? input.sessionId : "";
@@ -98,7 +98,9 @@ Deno.serve(async (req: Request) => {
     if (error) return json(409, { error: error.message });
     return await stopRecording(admin, recording, "consent_withdrawn");
   } else if (action === "stop") {
-    return await stopRecording(admin, recording, "participant_stopped");
+    const allowedReasons = ["participant_stopped", "participant_left", "late_join", "call_ended"];
+    const reason = typeof input.reason === "string" && allowedReasons.includes(input.reason) ? input.reason : "participant_stopped";
+    return await stopRecording(admin, recording, reason);
   } else if (action !== "start" && action !== "respond") {
     return json(400, { error: "Unsupported action" });
   }
