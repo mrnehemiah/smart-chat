@@ -1,0 +1,84 @@
+/* Calls page — compact WhatsApp-inspired interface */
+.calls-body{min-height:100svh;padding:0;background:#f5f8f6;color:#19372d;display:block}
+.calls-shell{width:min(100%,620px);min-height:100svh;margin:0 auto;background:#fff;padding:calc(12px + env(safe-area-inset-top)) 0 calc(82px + env(safe-area-inset-bottom));box-shadow:0 0 40px rgba(18,65,43,.06)}
+.calls-topbar{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px;background:rgba(255,255,255,.94);backdrop-filter:blur(18px);border-bottom:1px solid #eef2ef}
+.calls-topbar h1{margin:0;font-size:25px;line-height:1.1;letter-spacing:-.045em;font-weight:800;color:#18382c}
+.calls-top-actions{display:flex;align-items:center;gap:8px}
+.calls-icon-button{display:grid;place-items:center;width:42px;height:42px;border:1px solid #e8efea;border-radius:50%;background:#f8fbf9;color:#315b46;cursor:pointer;transition:transform .18s,background .18s}
+.calls-icon-button:active{transform:scale(.94)}
+.calls-icon-button svg,.calls-round-action svg,.calls-record-call svg,.calls-menu-item svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.calls-start-card{padding:16px 18px 18px}
+.calls-start-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.calls-start-heading strong{font-size:15px;font-weight:800}
+.calls-start-actions{display:flex;gap:10px}
+.calls-round-action{display:grid;place-items:center;width:43px;height:43px;border:0;border-radius:50%;background:#e9f7ef;color:#07895f;cursor:pointer;box-shadow:0 5px 14px rgba(13,139,94,.1);transition:transform .18s,filter .18s}
+.calls-round-action.video{background:#edf2ff;color:#4769c8}
+.calls-round-action:active{transform:scale(.93)}
+.calls-search{height:47px;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #e9efeb;border-radius:15px;background:#f6f9f7;color:#82948a}
+.calls-search svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.calls-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#19372d;font:inherit;font-size:13px}
+.calls-search input::placeholder{color:#9aa9a1}
+.calls-contact-results{margin-top:8px;border:1px solid #edf1ee;border-radius:16px;overflow:hidden;background:#fff}
+.calls-contact{display:flex;align-items:center;gap:12px;padding:11px 12px;border-bottom:1px solid #f0f3f1}
+.calls-contact:last-child{border-bottom:0}
+.calls-contact-avatar,.calls-history-avatar{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#e8f5ed;color:#16875f;font-size:16px;font-weight:800}
+.calls-contact-avatar img,.calls-history-avatar img{width:100%;height:100%;object-fit:cover}
+.calls-contact-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.calls-contact-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#203d31}
+.calls-contact-info small{font-size:11px;color:#8a9a91}
+.calls-contact-actions{display:flex;gap:7px}
+.calls-contact-actions button,.calls-record-call{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:#eef8f2;color:#07885d;cursor:pointer}
+.calls-contact-actions button.video{background:#f0f3ff;color:#536fc4}
+.calls-section{padding:6px 18px 18px}
+.calls-section-heading{display:flex;align-items:center;justify-content:space-between;margin:3px 0 13px}
+.calls-section-heading h2{margin:0;font-size:18px;letter-spacing:-.035em}
+.calls-history-count{min-width:27px;height:27px;display:grid;place-items:center;padding:0 8px;border-radius:20px;background:#f0f6f2;color:#6e8678;font-size:11px;font-weight:750}
+.calls-filter-row{display:flex;gap:7px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none}
+.calls-filter-row::-webkit-scrollbar{display:none}
+.calls-filter{flex:none;padding:9px 13px;border:1px solid #e9efeb;border-radius:22px;background:#fff;color:#7d8e84;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
+.calls-filter.active{border-color:#d6eee0;background:#eaf7ef;color:#087d59}
+.calls-history{display:flex;flex-direction:column}
+.calls-history-row{display:flex;align-items:center;gap:12px;min-height:72px;padding:10px 1px;border-bottom:1px solid #f0f3f1}
+.calls-history-person{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:0;border:0;background:transparent;text-align:left;cursor:pointer}
+.calls-history-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.calls-history-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:750;color:#213d31}
+.calls-history-copy small{display:flex;align-items:center;gap:5px;color:#8b9b92;font-size:11px}
+.calls-history-copy small svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.calls-history-copy small .missed{color:#dc4b55}
+.calls-record-call{width:39px;height:39px;background:transparent;color:#07885d}
+.calls-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 22px 42px}
+.calls-empty-icon{display:grid;place-items:center;width:76px;height:76px;margin-bottom:17px;border-radius:27px;background:#eaf7ef;color:#078d61;box-shadow:0 12px 28px rgba(18,137,91,.08)}
+.calls-empty-icon svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.calls-empty strong{font-size:16px;color:#203d31}
+.calls-empty p{max-width:280px;margin:8px 0 18px;color:#899990;font-size:12px;line-height:1.6}
+.calls-empty button{display:flex;align-items:center;gap:8px;padding:11px 17px;border:0;border-radius:24px;background:#07895f;color:white;font-size:12px;font-weight:750;box-shadow:0 8px 18px rgba(7,137,95,.2);cursor:pointer}
+.calls-menu{position:fixed;z-index:30;top:calc(64px + env(safe-area-inset-top));right:max(12px,calc((100vw - 590px)/2));width:min(265px,calc(100vw - 24px));padding:7px;border:1px solid #e9efeb;border-radius:18px;background:rgba(255,255,255,.98);box-shadow:0 18px 48px rgba(22,55,38,.16);backdrop-filter:blur(20px)}
+.calls-menu.hidden{display:none}
+.calls-menu-item{width:100%;display:flex;align-items:center;gap:12px;padding:12px 11px;border:0;border-radius:12px;background:transparent;color:#355342;text-align:left;font-size:13px;font-weight:650;cursor:pointer}
+.calls-menu-item:hover{background:#f2f8f4}
+.calls-menu-item svg{width:18px;height:18px;color:#16875f}
+.calls-dialog{width:min(calc(100% - 28px),500px);max-height:min(82svh,700px);padding:0;border:1px solid #e8efea;border-radius:24px;background:#fff;color:#19372d;box-shadow:0 24px 70px rgba(12,42,27,.24)}
+.calls-dialog::backdrop{background:rgba(12,31,22,.48);backdrop-filter:blur(5px)}
+.calls-dialog-head{display:flex;align-items:center;justify-content:space-between;padding:17px 18px;border-bottom:1px solid #edf1ee}
+.calls-dialog-head h2{margin:0;font-size:17px}
+.calls-dialog-close{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:#f2f7f4;color:#567262;font-size:22px;cursor:pointer}
+.calls-dialog-body{max-height:calc(82svh - 72px);overflow:auto;padding:15px 18px 22px}
+.calls-setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid #f0f3f1}
+.calls-setting-row strong{display:block;font-size:13px}
+.calls-setting-row small{display:block;margin-top:4px;color:#899990;font-size:11px;line-height:1.45}
+.calls-switch{appearance:none;width:42px;height:25px;flex:none;border:0;border-radius:20px;background:#dce5df;position:relative;cursor:pointer;transition:background .2s}
+.calls-switch:before{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:white;box-shadow:0 2px 5px #0002;transition:transform .2s}
+.calls-switch:checked{background:#0a9b6b}
+.calls-switch:checked:before{transform:translateX(17px)}
+.calls-dialog-note{margin:0;color:#819188;font-size:12px;line-height:1.65}
+.calls-dialog-list{display:flex;flex-direction:column;gap:2px}
+.calls-dialog-contact{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid #f0f3f1}
+.calls-dialog-contact .calls-contact-info{flex:1}
+.calls-help-step{padding:12px 0;border-bottom:1px solid #f0f3f1}
+.calls-help-step strong{font-size:13px}
+.calls-help-step p{margin:4px 0 0;color:#84948b;font-size:12px;line-height:1.55}
+.calls-error{padding:16px;color:#a64249;font-size:12px;line-height:1.5;text-align:center}
+@media(min-width:621px){.calls-shell{border-left:1px solid #eef2ef;border-right:1px solid #eef2ef}.calls-topbar{padding-left:22px;padding-right:22px}.calls-start-card,.calls-section{padding-left:22px;padding-right:22px}}
+@media(prefers-color-scheme:dark){.calls-body{background:#0c1711;color:#eaf5ee}.calls-shell{background:#111e17;box-shadow:0 0 45px #0003}.calls-topbar{background:rgba(17,30,23,.94);border-color:#26392d}.calls-topbar h1,.calls-section-heading h2,.calls-start-heading strong{color:#edf8f0}.calls-icon-button{background:#1a2c21;border-color:#2a4032;color:#bde8ce}.calls-search,.calls-contact-results,.calls-dialog{background:#17271e;border-color:#2a3e31;color:#eaf5ee}.calls-search input{color:#eaf5ee}.calls-contact,.calls-history-row,.calls-setting-row,.calls-dialog-contact,.calls-help-step{border-color:#26392d}.calls-contact-info strong,.calls-history-copy strong,.calls-empty strong{color:#e8f5ec}.calls-contact-avatar,.calls-history-avatar,.calls-history-count{background:#203a2b;color:#a9e5c3}.calls-contact-actions button,.calls-record-call{background:#1d3929;color:#8ee1b4}.calls-contact-actions button.video{background:#253252;color:#b9c9ff}.calls-round-action{background:#1c3a29;color:#8de2b5}.calls-round-action.video{background:#263354;color:#c0ceff}.calls-filter{background:#17271e;border-color:#2a3e31;color:#9bb0a3}.calls-filter.active{background:#1b3b2a;border-color:#315c40;color:#a7edc2}.calls-empty p,.calls-dialog-note,.calls-setting-row small,.calls-help-step p{color:#9aada1}.calls-empty-icon{background:#1d3a29;color:#8ee1b4}.calls-menu{background:rgba(23,39,30,.98);border-color:#2b4032}.calls-menu-item{color:#d9eee0}.calls-menu-item:hover{background:#20392b}.calls-dialog-head{border-color:#2b4032}.calls-dialog-close{background:#20392b;color:#bde8ce}.calls-switch{background:#3b5143}.calls-error{color:#ff9ca3}}
+@media(max-width:370px){.calls-topbar{padding-left:14px;padding-right:14px}.calls-start-card,.calls-section{padding-left:14px;padding-right:14px}.calls-filter{padding:8px 11px;font-size:10px}.calls-round-action{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){.calls-icon-button,.calls-round-action,.calls-switch,.calls-switch:before{transition:none!important}}
