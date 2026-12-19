@@ -9,8 +9,6 @@ self.addEventListener("push",event=>{
  const title=payload.title||"ZUNE Smart Chat";
  const options={
   body:payload.body||"Una arifa jipya.",
-  icon:payload.icon||"./icon-192.png",
-  badge:payload.badge||"./icon-192.png",
   tag:payload.tag||("zune-"+(payload.call_id||payload.conversation_id||Date.now())),
   renotify:false,
   data:{url:payload.url|| (payload.conversation_id?"./chat.html?id="+encodeURIComponent(payload.conversation_id):"./home.html")}
