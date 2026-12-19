@@ -94,8 +94,9 @@ Deno.serve(async (req: Request) => {
     if (status !== "approved") return json(200, { status });
     // Continue below and atomically claim the single start attempt.
   } else if (action === "withdraw") {
-    const { error } = await userClient.rpc("withdraw_call_recording_consent", { p_recording_id: recordingId });
+    const { data: withdrawStatus, error } = await userClient.rpc("withdraw_call_recording_consent", { p_recording_id: recordingId });
     if (error) return json(409, { error: error.message });
+    if (withdrawStatus !== "stop_requested") return json(200, { status: withdrawStatus || "declined" });
     return await stopRecording(admin, recording, "consent_withdrawn");
   } else if (action === "stop") {
     const allowedReasons = ["participant_stopped", "participant_left", "late_join", "call_ended"];
