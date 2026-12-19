@@ -18,12 +18,12 @@
 .call-local-media{position:absolute;z-index:3;right:20px;top:calc(76px + env(safe-area-inset-top));width:clamp(88px,25vw,118px);overflow:hidden;border:2px solid rgba(255,255,255,.9);border-radius:22px;background:#10251b;box-shadow:0 12px 34px rgba(0,0,0,.22)}
 .call-local-video{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#06140f}
 .call-audio-track{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.call-panel:has(.call-remote-video){justify-content:flex-end;background:transparent;color:#fff}
-.call-panel:has(.call-remote-video):before,.call-panel:has(.call-remote-video):after{display:none}
-.call-panel:has(.call-remote-video) .call-panel-top{position:relative;z-index:2;align-self:flex-start;padding:11px 15px;border:1px solid rgba(255,255,255,.18);border-radius:30px;background:rgba(8,22,16,.42);color:#fff;backdrop-filter:blur(18px)}
-.call-panel:has(.call-remote-video) h2,.call-panel:has(.call-remote-video)>p{position:relative;z-index:2;align-self:flex-start;margin:0;padding:0 4px;color:#fff;text-shadow:0 2px 12px #0008}
-.call-panel:has(.call-remote-video) .call-avatar-orb{display:none}
-.call-panel:has(.call-remote-video) .call-actions{position:relative;z-index:4}
+.call-panel:has(.call-remote-video),.call-panel:has(.call-screen-share-video){justify-content:flex-end;background:transparent;color:#fff}
+.call-panel:has(.call-remote-video):before,.call-panel:has(.call-remote-video):after,.call-panel:has(.call-screen-share-video):before,.call-panel:has(.call-screen-share-video):after{display:none}
+.call-panel:has(.call-remote-video) .call-panel-top,.call-panel:has(.call-screen-share-video) .call-panel-top{position:relative;z-index:2;align-self:flex-start;padding:11px 15px;border:1px solid rgba(255,255,255,.18);border-radius:30px;background:rgba(8,22,16,.42);color:#fff;backdrop-filter:blur(18px)}
+.call-panel:has(.call-remote-video) h2,.call-panel:has(.call-remote-video)>p,.call-panel:has(.call-screen-share-video) h2,.call-panel:has(.call-screen-share-video)>p{position:relative;z-index:2;align-self:flex-start;margin:0;padding:0 4px;color:#fff;text-shadow:0 2px 12px #0008}
+.call-panel:has(.call-remote-video) .call-avatar-orb,.call-panel:has(.call-screen-share-video) .call-avatar-orb{display:none}
+.call-panel:has(.call-remote-video) .call-actions,.call-panel:has(.call-screen-share-video) .call-actions{position:relative;z-index:4}
 .call-actions{position:relative;z-index:4;display:flex;align-items:center;justify-content:center;gap:15px;width:max-content;max-width:100%;margin:0;padding:12px 15px;border:1px solid rgba(255,255,255,.58);border-radius:30px;background:rgba(255,255,255,.72);box-shadow:0 16px 45px rgba(24,76,54,.14);backdrop-filter:blur(24px)}
 .call-actions.hidden{display:none}
 .call-control{display:grid;place-items:center;min-width:58px;min-height:58px;border:1px solid rgba(20,87,60,.08);border-radius:50%;padding:0 12px;background:rgba(236,247,240,.96);color:#245440;font-size:23px;font-weight:750;box-shadow:0 5px 16px rgba(23,71,48,.08);cursor:pointer;transition:transform .18s ease,filter .18s ease}
@@ -32,9 +32,9 @@
 .call-accept{background:linear-gradient(145deg,#21bd7e,#078557);border-color:transparent;color:#fff}
 .call-decline{background:linear-gradient(145deg,#f16b70,#d83d4a);border-color:transparent;color:#fff}
 .call-control[aria-pressed=true]{background:#e45a61;color:#fff}
-.call-panel:has(.call-remote-video) .call-actions{border-color:rgba(255,255,255,.18);background:rgba(12,22,18,.58);box-shadow:0 18px 48px rgba(0,0,0,.3)}
-.call-panel:has(.call-remote-video) .call-control{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(18px)}
-.call-panel:has(.call-remote-video) .call-control.call-decline{background:#df4652;color:#fff}
+.call-panel:has(.call-remote-video) .call-actions,.call-panel:has(.call-screen-share-video) .call-actions{border-color:rgba(255,255,255,.18);background:rgba(12,22,18,.58);box-shadow:0 18px 48px rgba(0,0,0,.3)}
+.call-panel:has(.call-remote-video) .call-control,.call-panel:has(.call-screen-share-video) .call-control{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(18px)}
+.call-panel:has(.call-remote-video) .call-control.call-decline,.call-panel:has(.call-screen-share-video) .call-control.call-decline{background:#df4652;color:#fff}
 @keyframes call-avatar-breathe{0%,100%{transform:scale(1);box-shadow:0 0 0 12px rgba(27,158,108,.07),0 0 0 27px rgba(27,158,108,.045),0 24px 70px rgba(8,119,81,.24),inset 0 3px 14px rgba(255,255,255,.65)}50%{transform:scale(1.035);box-shadow:0 0 0 16px rgba(27,158,108,.06),0 0 0 34px rgba(27,158,108,.035),0 28px 82px rgba(8,119,81,.28),inset 0 3px 14px rgba(255,255,255,.7)}}
 @keyframes call-orbit{to{transform:rotate(360deg)}}
 @media(prefers-color-scheme:dark){.call-overlay{background:radial-gradient(ellipse at 50% 20%,rgba(20,160,112,.16),transparent 42%),#08130e;color:#eff8f2}.call-panel{background:linear-gradient(160deg,rgba(19,36,28,.99),rgba(9,23,16,.98));color:#eff8f2}.call-panel:before{background:#126e4d}.call-panel:after{background:#174c55}.call-panel-top{color:#9ab8a8}.call-panel h2{color:#eff8f2}.call-panel p{color:#a1b5a9}.call-actions{border-color:rgba(255,255,255,.1);background:rgba(25,44,34,.72);box-shadow:0 16px 45px rgba(0,0,0,.28)}.call-control{border-color:rgba(255,255,255,.06);background:rgba(255,255,255,.09);color:#eaf7ef}.call-accept{background:linear-gradient(145deg,#21bd7e,#078557);color:#fff}.call-decline{background:linear-gradient(145deg,#f16b70,#d83d4a);color:#fff}.call-control[aria-pressed=true]{background:#e45a61;color:#fff}}
@@ -58,40 +58,11 @@
 @media(max-width:390px){.call-notification{align-items:flex-start;flex-wrap:wrap}.call-notification-actions{width:100%;justify-content:flex-end}.call-notification-actions button{min-width:82px}}
 @media(prefers-reduced-motion:reduce){.call-notification{animation:none}}
 
+/* Shared-screen stage: preserve slide/text aspect ratio and keep controls floating above it. */
+.call-remote-media:has(.call-screen-share-video){display:flex;align-items:center;justify-content:center;grid-template-columns:1fr;background:#07110d}
+.call-screen-share-video{display:block;width:100%;height:100%;max-height:100%;object-fit:contain;background:#07110d;border-radius:0}
+.call-panel:has(.call-screen-share-video) .call-local-media{top:calc(76px + env(safe-area-inset-top));right:14px;width:clamp(76px,21vw,108px)}
+.call-control:disabled{opacity:.55;cursor:wait}
+@media(max-width:380px){.call-panel:has(.call-screen-share-video) .call-actions{gap:7px}.call-panel:has(.call-screen-share-video) .call-control{min-width:48px;min-height:48px}}
 
-/* Premium adaptive call interface */
-.call-panel-premium{isolation:isolate;justify-content:space-between;padding:calc(22px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 36%,rgba(37,194,139,.19),transparent 38%),linear-gradient(155deg,#10231b 0%,#08130f 58%,#10251d 100%);color:#f5fff9}
-.call-panel-premium:before{width:300px;height:300px;top:22%;left:-190px;background:#087e59;opacity:.24;filter:blur(72px)}
-.call-panel-premium:after{width:320px;height:320px;right:-190px;bottom:7%;background:#176b79;opacity:.2;filter:blur(78px)}
-.call-screen-top{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
-.call-panel-premium .call-panel-top{justify-content:flex-start;gap:9px;padding:10px 13px;border:1px solid rgba(255,255,255,.12);border-radius:99px;background:rgba(255,255,255,.07);color:#d9f5e7;font-size:9px;letter-spacing:.16em;backdrop-filter:blur(18px)}
-.call-security-label{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid rgba(255,255,255,.1);border-radius:99px;background:rgba(255,255,255,.055);color:rgba(238,255,246,.75);font-size:10px;font-weight:700;white-space:nowrap}
-.call-security-dot,.call-bottom-live{width:7px;height:7px;border-radius:50%;background:#48d99b;box-shadow:0 0 13px #48d99b}
-.call-stage-center{position:relative;z-index:2;display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:16px;width:100%;padding:24px 0}
-.call-panel-premium .call-avatar-orb{width:clamp(148px,43vw,202px);background:radial-gradient(circle at 32% 25%,#e0fff2 0,#8de9c2 29%,#169b70 69%,#07563f 100%);box-shadow:0 0 0 12px rgba(60,219,157,.08),0 0 0 28px rgba(60,219,157,.045),0 28px 85px rgba(0,0,0,.3),0 0 70px rgba(30,202,137,.2),inset 0 3px 14px rgba(255,255,255,.65)}
-.call-panel-premium .call-avatar-orb:before,.call-panel-premium .call-avatar-orb:after{border-color:rgba(87,231,172,.25)}
-.call-panel-premium h2{color:#f3fff8;font-size:clamp(27px,7vw,35px);letter-spacing:-.045em}
-.call-panel-premium #call-status{margin:-8px 0 0;color:rgba(227,246,235,.68);font-size:13px}
-.call-audio-visualizer{display:flex;align-items:center;justify-content:center;gap:5px;height:30px;margin:0 0 -3px}
-.call-audio-visualizer i{display:block;width:4px;height:9px;border-radius:5px;background:linear-gradient(#8af2c2,#1ca878);box-shadow:0 0 12px rgba(64,221,160,.25);animation:call-wave 900ms ease-in-out infinite alternate}
-.call-audio-visualizer i:nth-child(2n){animation-delay:180ms}.call-audio-visualizer i:nth-child(3n){animation-delay:360ms}.call-audio-visualizer i:nth-child(4n){animation-delay:520ms}
-@keyframes call-wave{from{height:6px;opacity:.65}to{height:27px;opacity:1}}
-.call-bottom-dock{position:relative;z-index:6;display:flex;flex-direction:column;align-items:center;gap:13px;width:min(100%,390px);padding:14px 14px 16px;border:1px solid rgba(255,255,255,.12);border-radius:30px;background:rgba(13,31,23,.66);box-shadow:0 22px 65px rgba(0,0,0,.28);backdrop-filter:blur(26px)}
-.call-bottom-caption{display:flex;align-items:center;gap:8px;color:rgba(229,249,237,.52);font-size:9px;font-weight:850;letter-spacing:.18em}
-.call-panel-premium .call-actions{gap:clamp(14px,5vw,23px);padding:4px 8px;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
-.call-panel-premium .call-control{width:58px;min-width:58px;height:58px;min-height:58px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.1);color:#f5fff9;font-size:22px;box-shadow:0 8px 22px rgba(0,0,0,.18);backdrop-filter:blur(15px)}
-.call-panel-premium .call-control.call-decline{width:66px;min-width:66px;height:66px;min-height:66px;background:linear-gradient(145deg,#ff6874,#d92f48);border:0;box-shadow:0 9px 26px rgba(221,55,75,.32)}
-.call-panel-premium .call-control.call-accept{width:66px;min-width:66px;height:66px;min-height:66px;background:linear-gradient(145deg,#37dfa0,#07895b);border:0;box-shadow:0 9px 28px rgba(18,190,124,.32)}
-.call-panel-premium .call-control[aria-pressed=true]{background:#d94b58;color:#fff}
-.call-panel-premium .call-remote-media{z-index:0;background:#020806}
-.call-panel-premium:has(.call-remote-video){justify-content:space-between;background:transparent}
-.call-panel-premium:has(.call-remote-video):before,.call-panel-premium:has(.call-remote-video):after{display:none}
-.call-panel-premium:has(.call-remote-video) .call-stage-center{flex:0 0 auto;align-items:flex-start;justify-content:flex-end;gap:8px;padding:0 4px 8px}
-.call-panel-premium:has(.call-remote-video) .call-avatar-orb,.call-panel-premium:has(.call-remote-video) .call-audio-visualizer{display:none}
-.call-panel-premium:has(.call-remote-video) h2,.call-panel-premium:has(.call-remote-video) #call-status{align-self:flex-start;margin:0;color:#fff;text-shadow:0 2px 12px #000b}
-.call-panel-premium:has(.call-remote-video) .call-screen-top{padding-top:2px}
-.call-panel-premium:has(.call-remote-video) .call-bottom-dock{background:rgba(7,18,13,.68);border-color:rgba(255,255,255,.17)}
-.call-panel-premium .call-local-media{top:calc(82px + env(safe-area-inset-top));right:18px;width:clamp(92px,26vw,124px);border:2px solid rgba(255,255,255,.82);border-radius:20px;box-shadow:0 12px 36px rgba(0,0,0,.35)}
-.call-panel-premium .call-local-video{border-radius:18px}
-@media(max-width:390px){.call-panel-premium{padding-left:16px;padding-right:16px}.call-security-label{font-size:9px;padding:8px 9px}.call-panel-premium .call-control{width:54px;min-width:54px;height:54px;min-height:54px}.call-panel-premium .call-control.call-decline,.call-panel-premium .call-control.call-accept{width:62px;min-width:62px;height:62px;min-height:62px}}
-@media(prefers-reduced-motion:reduce){.call-audio-visualizer i{animation:none;height:10px}}
+.call-remote-media:has(.call-screen-share-video) .call-remote-video{position:absolute;z-index:2;top:calc(76px + env(safe-area-inset-top));right:14px;width:clamp(76px,21vw,108px);height:auto;aspect-ratio:3/4;border:2px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.28)}
