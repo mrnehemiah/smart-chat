@@ -11,6 +11,7 @@ create table if not exists public.call_recordings (
   stop_reason text,
   started_at timestamptz,
   stopped_at timestamptz,
+  retention_until timestamptz not null default (now() + interval '30 days'),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint call_recordings_time_order check (stopped_at is null or started_at is null or stopped_at >= started_at)
@@ -240,7 +241,20 @@ using (
         and cp.user_id=(select auth.uid())
         and cc.decision='accepted'
         and cr.status in ('recording','stopped')
+        and cr.retention_until > now()
     )
   )
 );
 -- Clients never upload, overwrite, or delete recording objects directly. Egress uses private S3 credentials.
+
+-- Publish recording metadata for the in-call consent/status UI.
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname='supabase_realtime' and schemaname='public' and tablename='call_recordings'
+  ) then
+    alter publication supabase_realtime add table public.call_recordings;
+  end if;
+end;
+$$;
