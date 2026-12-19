@@ -324,7 +324,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     incomingSession = null;
     hideCallNotification();
     const { error } = await supabase.rpc("respond_to_call", {
-      p_session_id: session.id, p_response: "declined"
+      p_session_id: session.id, p_response: session._alreadyAccepted ? "left" : "declined"
     });
     if (error) alert("Imeshindikana kukataa simu: " + error.message);
     hide();
