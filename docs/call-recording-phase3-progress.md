@@ -19,7 +19,7 @@ Status: implementation in review branch. Feature remains disabled by default and
 - LiveKit Egress uses a short-lived server-created token with the `roomRecord` grant.
 - Recording objects are stored in a private `call-recordings` bucket; client upload/update/delete is not granted.
 - Storage read policy requires accepted consent and call participation; admins with app_metadata role `admin` or `super_admin` may inspect the audit trail and objects.
-- Metadata defaults to a 30-day retention window. The scheduled object-deletion job is not yet wired; do not enable recording until that cleanup is implemented and tested.
+- Metadata defaults to a 30-day retention window. An admin-only `purge-expired` action removes expired private objects and records an audit event; its scheduled trigger is not yet wired. Do not enable recording until the cleanup path and schedule are tested.
 
 ## New source files
 - `supabase/migrations/20261219090000_call_recording_consent.sql`
@@ -38,7 +38,7 @@ Status: implementation in review branch. Feature remains disabled by default and
 ## Not yet completed / must be validated
 - No production migration has been applied and no Edge Function has been deployed.
 - Supabase Storage S3 credentials and LiveKit Egress availability/configuration have not been verified.
-- The 30-day metadata access cutoff exists, but automated deletion of expired objects still needs a scheduled cleanup job.
+- The 30-day metadata access cutoff and admin-only expired-object purge action are implemented in source; automated scheduling of the purge still needs to be configured and tested.
 - Real multi-device tests for all-consent, decline, withdrawal, late join, disconnect, Egress failure, private playback, and deletion are pending.
 - Recording download/playback UI and admin recording management UI are not part of this initial implementation.
 - Do not describe recording as production-ready until these items pass.
