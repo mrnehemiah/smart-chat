@@ -180,8 +180,8 @@ export function initCalling({ supabase, conversationId, userId }) {
     const active=recordingStatus==="recording";
     recordingButton.classList.toggle("hidden",!activeSession||!room);
     recordingButton.textContent=active?"■":"●";
-    recordingButton.title=active?"Simamisha kurekodi":"Anzisha kurekodi";
-    recordingButton.setAttribute("aria-label",active?"Simamisha kurekodi":"Omba kurekodi simu");
+    recordingButton.title=active?"Ondoa ridhaa na simamisha kurekodi":"Anzisha kurekodi";
+    recordingButton.setAttribute("aria-label",active?"Ondoa ridhaa na simamisha kurekodi":"Omba kurekodi simu");
     recordingButton.setAttribute("aria-pressed",String(active));
     if(recordingStatus==="recording")setStatus("● Simu inarekodiwa kwa ridhaa ya washiriki wote.");
   }
@@ -231,6 +231,14 @@ export function initCalling({ supabase, conversationId, userId }) {
       await refreshRecording(recordingId);
     }catch(error){setStatus(error.message||"Imeshindikana kuhifadhi ridhaa.");}
     finally{recordingAccept.disabled=false;recordingDecline.disabled=false;}
+  }
+  async function withdrawRecording(){
+    if(!recordingId)return;
+    try{
+      await recordingRequest("withdraw",{recordingId});
+      recordingStatus="stopped";updateRecordingUi();
+      setStatus("Umeondoa ridhaa yako; kurekodi kumesimamishwa.");
+    }catch(error){setStatus(error.message||"Imeshindikana kuondoa ridhaa.");}
   }
   async function stopRecording(reason="participant_stopped"){
     if(!recordingId||!["recording","starting","stop_requested"].includes(recordingStatus))return;
@@ -450,7 +458,7 @@ export function initCalling({ supabase, conversationId, userId }) {
   });
   screenShareButton?.addEventListener("click", toggleScreenShare);
   whiteboardButton?.addEventListener("click", () => { if (room) { setupWhiteboard(); setWhiteboardOpen(!whiteboardOpen); } });
-  recordingButton?.addEventListener("click",()=>{if(recordingStatus==="recording")stopRecording();else requestRecording();});
+  recordingButton?.addEventListener("click",()=>{if(recordingStatus==="recording")withdrawRecording();else requestRecording();});
   recordingAccept?.addEventListener("click",()=>answerRecordingConsent(true));
   recordingDecline?.addEventListener("click",()=>answerRecordingConsent(false));
   cameraButton?.addEventListener("click", async () => {
