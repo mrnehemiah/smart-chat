@@ -112,7 +112,7 @@ Deno.serve(async (req: Request) => {
     return json(200, { status: current?.status || "unchanged", egressId: current?.egress_id || null });
   }
   const { data: session, error: sessionError } = await admin.from("call_sessions")
-    .select("room_name,status").eq("id", recording.session_id).maybeSingle();
+    .select("room_name,status,call_type").eq("id", recording.session_id).maybeSingle();
   if (sessionError || !session || session.status !== "active") {
     await admin.rpc("mark_call_recording_stopped", { p_recording_id: recordingId, p_failed: true, p_reason: "call_not_active" });
     return json(409, { error: "Call is no longer active" });
@@ -123,7 +123,7 @@ Deno.serve(async (req: Request) => {
   try {
     const egress = await egressRequest("StartEgress", {
       room_name: session.room_name,
-      template: { layout: "grid" },
+      template: session.call_type === "voice" ? { audio_only: true } : { layout: "grid" },
       outputs: [{ file: { file_type: "MP4", filepath: objectPath } }],
       storage: { s3: {
         access_key: requiredEnv("RECORDING_S3_ACCESS_KEY"),
