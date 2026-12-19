@@ -1,33 +1,11 @@
 <!doctype html>
-<html lang="sw">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f4faf7">
-<link rel="stylesheet" href="./style.css?v=34"><link rel="stylesheet" href="./groups.css?v=2">
-<title>Jamii — SmartChat</title>
-</head>
-<body class="home-body" data-tab="communities">
-<main class="page-shell groups-shell">
+<html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4faf7"><link rel="stylesheet" href="./style.css?v=34"><link rel="stylesheet" href="./community.css?v=1"><title>Jamii — SmartChat</title></head>
+<body class="home-body" data-tab="communities"><main class="community-shell">
 <header class="page-topbar"><a class="groups-back" href="./home.html" aria-label="Rudi ujumbe">◯</a><h1>Jamii</h1><a href="./profile.html" aria-label="Wasifu">●</a></header>
-<section class="groups-heading">
-<span class="groups-eyebrow">SMARTCHAT • COMMUNITIES</span>
-<h2>Ungana na watu wenye mambo yanayofanana</h2>
-<p>Jamii huunganisha watu kwenye mada moja kupitia channels tofauti za mazungumzo.</p>
-</section>
-<section class="groups-create page-panel">
-<div class="groups-section-title"><div><span class="groups-eyebrow">MAZUNGUMZO</span><h3>Vikundi vya kawaida</h3></div><span class="groups-plus">♧</span></div>
-<p>Fungua vikundi vya mazungumzo ya kawaida, au endelea na vikundi ulivyojiunga navyo.</p>
-<a class="page-primary groups-submit" href="./groups.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Fungua Groups <span aria-hidden="true">→</span></a>
-</section>
-<section class="groups-list-section">
-<div class="groups-section-title"><div><span class="groups-eyebrow">COMMUNITY CHANNELS</span><h3>Jamii zako</h3></div></div>
-<div class="groups-empty"><span>◎</span><strong>Jamii zenye channels nyingi</strong><p>Sehemu hii ni tofauti na Groups. Muundo wa jamii, channels zake na usimamizi wa wanachama utaunganishwa hapa baada ya huduma ya Community backend kuandaliwa.</p></div>
-</section>
+<section class="community-hero"><span class="community-kicker">SMARTCHAT • COMMUNITIES</span><h2>Ungana na watu wenye mambo yanayofanana</h2><p>Community moja, channels nyingi. Tofauti na Groups za kawaida, hapa mada na matangazo yanakuwa na sehemu zake.</p></section>
+<section class="community-panel"><h3>Unda Community</h3><form id="community-create" class="community-form"><label>Jina la Community<input id="community-name" maxlength="70" placeholder="Mfano: Teknolojia Tanzania" required></label><label>Maelezo<textarea id="community-description" maxlength="500" placeholder="Eleza kuhusu jamii hii…"></textarea></label><label>Faragha<select id="community-visibility"><option value="public">Public — ionekane kwa watu wote</option><option value="private">Private — kwa mwaliko pekee</option></select></label><label>Kujiunga<select id="community-join"><option value="instant">Kujiunga moja kwa moja</option><option value="approval">Kwa idhini ya Admin</option></select></label><button class="community-primary" id="community-submit" type="submit">Unda Community</button><p id="community-notice" class="community-notice" role="status" aria-live="polite"></p></form></section>
+<section class="community-panel"><h3>Jamii nilizojiunga nazo</h3><div id="community-list" class="community-list"><p class="community-notice">Inapakia Jamii…</p></div></section>
+<section class="community-panel"><h3>Channels za msingi</h3><p class="community-muted">Kila Community mpya itakuwa na General Chat, Announcements, Q&amp;A na News. Owner na Admin wanaweza kuongeza channels zao.</p></section>
+<section class="community-panel"><h3>Groups za kawaida</h3><p class="community-muted">Groups zinaendelea kuwa sehemu tofauti yenye mazungumzo moja ya pamoja.</p><a class="community-card" href="./groups.html"><span class="community-avatar">♧</span><span class="community-card-main"><strong>Fungua Groups</strong><small>Unda au fungua vikundi vya kawaida</small></span><span class="community-arrow">›</span></a></section>
 </main>
-<nav class="bottom-nav" aria-label="SmartChat navigation">
-<a class="nav-item" href="./home.html" data-tab="messages" aria-label="Ujumbe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4z"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg><small>Ujumbe</small></a>
-<a class="nav-item" href="./status.html" data-tab="status" aria-label="Status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg><small>Status</small></a>
-<a class="nav-item active" href="./communities.html" data-tab="communities" aria-label="Jamii"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16.5 11a3 3 0 1 0-1.1-5.8"/><path d="M2.8 19c.5-3.1 2.7-4.7 6.2-4.7s5.7 1.6 6.2 4.7M15.2 14.7c3.2-.3 5.4 1.1 6 4.3"/></svg><small>Jamii</small></a>
-<a class="nav-item" href="./calls.html" data-tab="calls" aria-label="Simu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.8 10 7.5 8.2 9.4a14 14 0 0 0 6.4 6.4l1.9-1.8 3.7 2.8-.8 3.4c-.2.8-1 1.3-1.8 1.2C10 20.4 3.6 14 2.6 6.4c-.1-.8.4-1.6 1.2-1.8z"/></svg><small>Simu</small></a>
-</nav>
-</body></html>
+<nav class="bottom-nav" aria-label="SmartChat navigation"><a class="nav-item" href="./home.html" data-tab="messages" aria-label="Ujumbe"><small>Ujumbe</small></a><a class="nav-item" href="./status.html" data-tab="status" aria-label="Status"><small>Status</small></a><a class="nav-item active" href="./communities.html" data-tab="communities" aria-label="Jamii"><small>Jamii</small></a><a class="nav-item" href="./calls.html" data-tab="calls" aria-label="Simu"><small>Simu</small></a></nav><script type="module" src="./communities.js?v=1"></script></body></html>
