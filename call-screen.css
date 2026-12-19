@@ -66,3 +66,10 @@
 @media(max-width:380px){.call-panel:has(.call-screen-share-video) .call-actions{gap:7px}.call-panel:has(.call-screen-share-video) .call-control{min-width:48px;min-height:48px}}
 
 .call-remote-media:has(.call-screen-share-video) .call-remote-video{position:absolute;z-index:2;top:calc(76px + env(safe-area-inset-top));right:14px;width:clamp(76px,21vw,108px);height:auto;aspect-ratio:3/4;border:2px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.28)}
+
+/* Video-call controls use the selected pill-shaped toolbar. */
+.call-panel-premium:has(.call-remote-video) .call-bottom-dock{width:min(100%,440px);border-radius:28px}
+.call-panel-premium:has(.call-remote-video) .call-actions{gap:10px}
+.call-panel-premium:has(.call-remote-video) .call-control{width:auto;min-width:68px;height:50px;min-height:50px;padding:0 17px;border-radius:18px}
+.call-panel-premium:has(.call-remote-video) .call-control.call-decline{width:76px;min-width:76px;height:54px;min-height:54px;border-radius:20px}
+@media(max-width:390px){.call-panel-premium:has(.call-remote-video) .call-control{min-width:58px;height:46px;min-height:46px;padding:0 13px}.call-panel-premium:has(.call-remote-video) .call-control.call-decline{min-width:66px;width:66px;height:50px;min-height:50px}}
