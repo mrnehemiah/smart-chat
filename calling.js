@@ -266,8 +266,22 @@ export function initCalling({ supabase, conversationId, userId }) {
         screenShareEnabled = false;
         setStatus("Umesitisha kushiriki skrini.");
       } else {
+        const anotherShareIsActive = [...room.remoteParticipants.values()].some((participant) =>
+          [...participant.trackPublications.values()].some((publication) =>
+            publication.source === Track.Source.ScreenShare
+          )
+        );
+        if (anotherShareIsActive) {
+          setStatus("Mshiriki mwingine tayari anashiriki skrini. Subiri amalize kwanza.");
+          return;
+        }
         // The browser/OS displays its native capture chooser and asks the user for permission.
-        await room.localParticipant.setScreenShareEnabled(true, { audio: false });
+        const publication = await room.localParticipant.setScreenShareEnabled(true, { audio: false });
+        if (!publication?.track) {
+          screenShareEnabled = false;
+          setStatus("Hujachagua skrini ya kushiriki.");
+          return;
+        }
         screenShareEnabled = true;
         setStatus("Unashiriki skrini. Bonyeza kitufe tena kusitisha.");
       }
