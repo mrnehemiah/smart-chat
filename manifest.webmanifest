@@ -1,1 +1,1 @@
-{"name":"SmartChat","short_name":"SmartChat","start_url":"./","scope":"./","display":"standalone","background_color":"#f3f8f5","theme_color":"#087f5b","icons":[]}
+{"name":"ZUNE Smart Chat","short_name":"Smart Chat","start_url":"./","scope":"./","display":"standalone","background_color":"#003e30","theme_color":"#087f5b","icons":[{"src":"./assets/smart-chat-logo.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
