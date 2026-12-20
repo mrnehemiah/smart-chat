@@ -48,3 +48,18 @@ body.signup-body{min-height:100svh;padding:clamp(18px,4vw,34px) 16px;color:#f2fa
 .signup-body footer span:first-child{color:#64ddb1}
 @media(max-width:380px){body.signup-body{padding:17px 12px}.signup-body .brand{margin-bottom:19px}.signup-body .signup-card{padding:22px 18px;border-radius:25px}.signup-stage h1{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.signup-body .primary-button{transition:none}}
+
+
+/* Sign-up: matching premium 3D metallic icon family */
+.signup-body .signup-icon-3d{position:relative;isolation:isolate;background:linear-gradient(145deg,#e3fff3 0%,#82dcb6 25%,#278e69 68%,#155b48 100%);border:1px solid rgba(224,255,241,.8);color:#0b4b38;box-shadow:0 10px 20px rgba(0,0,0,.25),0 3px 6px rgba(4,35,25,.2),inset 0 2px 2px rgba(255,255,255,.85),inset 0 -4px 6px rgba(5,58,40,.32);transform:perspective(420px) rotateX(5deg)}
+.signup-body .signup-icon-3d:after{content:"";position:absolute;inset:2px;border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.38),transparent 52%,rgba(0,35,22,.13));z-index:-1;pointer-events:none}
+.signup-body .signup-icon-3d svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(255,255,255,.7)) drop-shadow(0 3px 2px rgba(0,0,0,.24))}
+.signup-body .signup-field-icon{width:26px;height:26px;flex:0 0 26px;display:inline-flex;align-items:center;justify-content:center;margin-left:14px;border-radius:8px;background:linear-gradient(145deg,rgba(122,232,190,.23),rgba(20,123,89,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 2px 5px rgba(0,0,0,.12)}
+.signup-body .signup-field-icon svg{width:19px;height:19px;fill:none;stroke:#78e5bc;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(255,255,255,.3)) drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.signup-body .reveal svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;filter:drop-shadow(0 1px 0 rgba(255,255,255,.3)) drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.signup-body .reveal{width:38px;height:38px;margin-right:8px;border-radius:11px;background:linear-gradient(145deg,#304b56,#1c303b);border:1px solid rgba(142,198,174,.2);box-shadow:0 3px 8px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.1)}
+.signup-body .avatar-preview{box-shadow:0 6px 14px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.25)}
+.signup-body .upload-label{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border-radius:11px;background:linear-gradient(145deg,#29464b,#1b3038);border:1px solid #3a5b58;box-shadow:0 4px 9px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.12)}
+.signup-body .signup-icon-3d,.signup-body .signup-field-icon,.signup-body .reveal{transition:transform .2s ease,filter .2s ease}
+.signup-body .signup-stage:focus-within .signup-icon-3d{filter:brightness(1.04)}
+@media(prefers-reduced-motion:reduce){.signup-body .signup-icon-3d,.signup-body .signup-field-icon,.signup-body .reveal{transition:none}}
