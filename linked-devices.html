@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1b23">
+<title>Linked Devices — Smart Chat</title>
+<link rel="stylesheet" href="./style.css?v=39">
+<link rel="stylesheet" href="./navigation-3d.css?v=2">
+<link rel="stylesheet" href="./icon-3d.css?v=1">
+<link rel="stylesheet" href="./app-theme.css?v=4">
+<link rel="stylesheet" href="./language.css?v=1">
+<link rel="stylesheet" href="./linked-devices.css?v=1">
+<script src="./language-runtime.js?v=1"></script>
+</head>
+<body class="home-body linked-devices-body">
+<main class="home-shell linked-devices-shell">
+  <header class="ld-header">
+    <a class="ld-back" href="./home.html" aria-label="Back to chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a>
+    <div><h1>Linked Devices</h1><p>Use Smart Chat on other devices</p></div>
+    <span class="ld-header-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="14" height="12" rx="2"/><path d="M6 20h7m-3.5-4v4M19 8h2.5v12H13v-2"/></svg></span>
+  </header>
+
+  <section class="ld-intro">
+    <div class="ld-illustration" aria-hidden="true"><svg viewBox="0 0 120 92"><rect x="7" y="9" width="75" height="52" rx="7"/><path d="M28 72h33M45 61v11"/><rect x="88" y="25" width="24" height="48" rx="5"/><path d="M96 32h8M98 66h4"/><path d="m35 35 9 8 17-18"/></svg></div>
+    <h2>Use Smart Chat on the web</h2>
+    <p>Link up to four additional devices. Your chats stay available when your phone is offline, subject to your account and device security.</p>
+    <button class="ld-primary" id="link-device" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M7 20h6m-3-4v4m9-12h2v12h-7v-2"/></svg> Link a Device</button>
+    <p class="ld-limit">Up to 4 linked devices · Desktop, web browser and tablet</p>
+  </section>
+
+  <section class="ld-devices-section">
+    <div class="ld-section-heading"><h2>Device status</h2><button id="refresh-devices" type="button" aria-label="Refresh devices" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg></button></div>
+    <div id="devices-list" class="ld-device-list"><div class="ld-loading"><span></span>Loading linked devices…</div></div>
+    <button id="logout-all" class="ld-logout-all" type="button" hidden>Log out all devices</button>
+  </section>
+
+  <section class="ld-security-note"><span class="ld-shield"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><strong>Keep your account secure</strong><p>Only link devices you trust. You can review activity and log out a device at any time.</p></div></section>
+
+  <section id="secondary-pair" class="ld-secondary-pair" hidden>
+    <div class="ld-pair-top"><span class="ld-pair-kicker">LINK TO YOUR PHONE</span><h2>Scan this QR code</h2><p>Open Smart Chat on your phone, go to Linked Devices, and scan this code.</p></div>
+    <div class="ld-qr-frame"><canvas id="pair-qr" width="240" height="240"></canvas></div>
+    <div class="ld-code-wrap"><span>OR ENTER THIS CODE ON YOUR PHONE</span><strong id="pair-code">•••• •••• ••••</strong><small id="pair-countdown">Expires in 60 seconds</small></div>
+    <p id="pair-status" class="ld-pair-status" role="status" aria-live="polite">Waiting for your phone to scan the code…</p>
+    <button id="cancel-pair" class="ld-secondary-button" type="button">Cancel</button>
+  </section>
+</main>
+
+<div class="ld-modal-backdrop" id="link-modal" hidden>
+  <section class="ld-modal" role="dialog" aria-modal="true" aria-labelledby="link-modal-title">
+    <button class="ld-modal-close" id="close-link-modal" type="button" aria-label="Close">×</button>
+    <div class="ld-modal-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v6h-2zM14 18h2v2h-2z"/></svg></div>
+    <h2 id="link-modal-title">Link a device</h2>
+    <p>To link a desktop, browser or tablet:</p>
+    <ol><li>Open Smart Chat on the device you want to link.</li><li>Keep the QR code visible on that device.</li><li>Scan the QR code with this phone.</li></ol>
+    <p class="ld-camera-explain">Camera access is used only to scan the one-time linking QR code.</p>
+    <button id="scan-qr" class="ld-primary" type="button">Scan QR Code</button>
+    <button id="show-code-entry" class="ld-text-button" type="button">Enter linking code instead</button>
+    <div id="code-entry" class="ld-code-entry" hidden>
+      <label for="manual-code">12-digit linking code</label>
+      <input id="manual-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="14" placeholder="0000 0000 0000">
+      <button id="submit-code" class="ld-primary" type="button">Continue</button>
+    </div>
+    <div id="scanner-wrap" class="ld-scanner-wrap" hidden>
+      <video id="qr-video" muted playsinline></video>
+      <p id="scanner-message" role="status">Point your camera at the QR code.</p>
+      <button id="stop-scanner" class="ld-text-button" type="button">Stop scanning</button>
+    </div>
+    <p id="link-error" class="ld-error" role="alert"></p>
+  </section>
+</div>
+<div id="ld-toast" class="ld-toast" role="status" aria-live="polite"></div>
+<script type="module" src="./linked-device-heartbeat.js?v=1"></script>
+<script type="module" src="./linked-devices.js?v=1"></script>
+</body>
+</html>

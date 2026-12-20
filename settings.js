@@ -41,5 +41,5 @@ async function statusAndCloseFriends(){
  $("#save-status-prefs").onclick=async()=>{const b=$("#save-status-prefs");b.disabled=true;try{const{error}=await sb.from("status_preferences").upsert({user_id:user.id,auto_download_images:$("#auto-images").value,auto_download_videos:$("#auto-videos").value,upload_quality:$("#upload-quality").value,read_receipts:$("#status-read-receipts").checked,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)throw error;msg("Mipangilio ya Status imehifadhiwa kwenye Supabase.");$("#settings-error").textContent="Imehifadhiwa.";}catch(e){$("#settings-error").textContent=e.message;}finally{b.disabled=false;}};
 }
 
-const actions={account,privacy,security,notifications,appearance,language,storage,help,about,statusAndCloseFriends};
+const actions={account,privacy,security,notifications,appearance,language,storage,help,about,statusAndCloseFriends,linkedDevices:()=>location.href="./linked-devices.html"};
 document.querySelectorAll("[data-settings]").forEach(b=>b.addEventListener("click",()=>actions[b.dataset.settings]?.()));$("#settings-back").onclick=home;
