@@ -66,3 +66,16 @@ body.home-body .groups-create .groups-avatar{
   color:#65dfbd!important;
   background:linear-gradient(145deg,#31535a,#16333b)!important;
 }
+
+/* New Group completion: accessible controls, feedback and mobile layout */
+.groups-create .contact-option:disabled{opacity:.42;cursor:not--allowed}
+.groups-create #notice{min-height:1.4em;margin:12px 0 0;font-size:13px;color:var(--muted,#9bb1b8)}
+.groups-create #notice[data-state="error"]{color:#ff9b9b}
+.groups-create #notice[data-state="info"]{color:#8de5c8}
+.groups-create .group-step h3{margin-top:0}
+.groups-create .groups-submit:disabled{opacity:.58;cursor:wait}
+.groups-create .groups-stepper span[aria-current="step"]{outline:2px solid rgba(101,223,189,.38);outline-offset:2px}
+.groups-create #group-photo-preview{display:flex;align-items:center;gap:12px;min-height:8px}
+.groups-create #group-photo-preview img{width:84px;height:84px;border:2px solid rgba(101,223,189,.5);box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.groups-create .groups-fields label{min-width:0}
+@media(max-width:420px){.groups-stepper{gap:5px}.groups-stepper span{font-size:11px;padding:9px 2px}.groups-create{padding:13px!important}}
