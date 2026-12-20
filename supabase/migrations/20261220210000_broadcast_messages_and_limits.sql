@@ -1,4 +1,8 @@
 -- Smart Chat Broadcast Lists: message history, recipient delivery records and list limits.
+
+alter table public.broadcast_lists
+  add column if not exists pinned_at timestamptz,
+  add column if not exists archived_at timestamptz;
 -- Additive migration. Review and apply to the connected Supabase project only after approval.
 
 create table if not exists public.broadcast_messages (
