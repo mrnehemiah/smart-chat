@@ -260,58 +260,89 @@ function openMoreDialog(title,body){
  host.querySelector("[data-title]").textContent=title;host.querySelector("[data-subtitle]").textContent="Smart Chat";host.querySelector("[data-body]").innerHTML=body;host.classList.remove("hidden");return host;
 }
 async function showBroadcastLists(){
- const d=openMoreDialog("Broadcast lists",'<button class="primary-button" id="bc-new">+ New broadcast list</button><div id="bc-list" class="filter-chat-list">Loading…</div>');
+ const d=openMoreDialog(homeText("moreBroadcast"),'<button class="primary-button" id="bc-new">+ '+esc(homeText("newBroadcast"))+'</button><div id="bc-list" class="filter-chat-list">…</div>');
  const list=d.querySelector("#bc-list");
- const {data:rows,error}=await sb.from("broadcast_lists").select("id,name,created_at").eq("owner_id",me).order("updated_at",{ascending:false});
+ const {data:rows,error}=await sb.from("broadcast_lists").select("id,name,created_at").eq("owner_id",me).order("created_at",{ascending:false});
  if(error){list.textContent=error.message;return;}
- list.innerHTML=(rows||[]).map(x=>'<button class="person-result" data-bc="'+esc(x.id)+'"><span class="chat-info"><strong>'+esc(x.name)+'</strong></span><span>›</span></button>').join("")||'<p class="search-prompt">No broadcast lists yet.</p>';
+ list.innerHTML=(rows||[]).map(x=>'<div class="person-result"><button class="chat-info" data-bc="'+esc(x.id)+'"><strong>'+esc(x.name)+'</strong><small>'+esc(homeText("openBroadcast"))+'</small></button><button type="button" data-bc-manage="'+esc(x.id)+'" aria-label="'+esc(homeText("manageBroadcast"))+'">⋯</button></div>').join("")||'<p class="search-prompt">'+esc(homeText("noBroadcasts"))+'</p>';
  d.querySelector("#bc-new").onclick=async()=>{
-  const name=prompt("Broadcast list name");if(!name?.trim())return;
-  const {data,error}=await sb.from("broadcast_lists").insert({owner_id:me,name:name.trim()}).select("id").single();
-  if(error){showMoreNotice(error.message);return;}
-  const user=prompt("Ingiza jina la mtumiaji unayetaka kumpa ujumbe (bila @)");if(user?.trim()){
-   const {data:p,error:pe}=await sb.from("public_profiles").select("id").eq("username",user.trim().replace(/^@/,"")).neq("id",me).maybeSingle();
-   if(pe||!p){showMoreNotice(pe?.message||"Mtumiaji hakupatikana");return;}
-   const {error:ae}=await sb.from("broadcast_list_members").insert({list_id:data.id,recipient_id:p.id});
-   if(ae)showMoreNotice(ae.message);
-  }
-  await showBroadcastLists();
+  const name=prompt(homeText("broadcastName"));if(!name?.trim())return;
+  const raw=prompt(homeText("broadcastRecipients"));if(!raw?.trim())return;
+  const usernames=[...new Set(raw.split(/[;,\\s]+/).map(x=>x.trim().replace(/^@/,"").toLowerCase()).filter(Boolean))];
+  if(!usernames.length)return;
+  const {data:profiles,error:pe}=await sb.from("public_profiles").select("id,username").in("username",usernames).neq("id",me);
+  if(pe){showMoreNotice(pe.message);return;}
+  const found=new Set((profiles||[]).map(x=>String(x.username).toLowerCase()));
+  const missing=usernames.filter(x=>!found.has(x));
+  if(missing.length){showMoreNotice(homeText("broadcastMissing")+": "+missing.join(", "));return;}
+  const {data:created,error:ce}=await sb.from("broadcast_lists").insert({owner_id:me,name:name.trim()}).select("id").single();
+  if(ce){showMoreNotice(ce.message);return;}
+  const {error:ae}=await sb.from("broadcast_list_members").insert(profiles.map(p=>({list_id:created.id,recipient_id:p.id})));
+  if(ae){await sb.from("broadcast_lists").delete().eq("id",created.id).eq("owner_id",me);showMoreNotice(ae.message);return;}
+  showMoreNotice(homeText("broadcastCreated")+" ("+profiles.length+")");await showBroadcastLists();
  };
  list.querySelectorAll("[data-bc]").forEach(b=>b.onclick=async()=>{
-  const id=b.dataset.bc;const text=prompt("Write broadcast message (text only)");if(!text?.trim())return;
-  const {data,error}=await sb.rpc("send_smartchat_broadcast",{p_list_id:id,p_body:text.trim()});
-  if(error)showMoreNotice(error.message);else showMoreNotice("Broadcast sent to "+data+" recipients.");
+  const id=b.dataset.bc;const body=prompt(homeText("broadcastMessage"));if(!body?.trim())return;
+  if(!confirm(homeText("confirmBroadcast")))return;
+  const {data,error}=await sb.rpc("send_smartchat_broadcast",{p_list_id:id,p_body:body.trim()});
+  if(error)showMoreNotice(error.message);else showMoreNotice(homeText("broadcastSent")+" "+data);
+ });
+ list.querySelectorAll("[data-bc-manage]").forEach(b=>b.onclick=async()=>{
+  const id=b.dataset.bcManage;
+  const choice=prompt(homeText("broadcastManagePrompt"));
+  if(choice==="1"){
+   const raw=prompt(homeText("broadcastRecipients"));if(!raw?.trim())return;
+   const names=[...new Set(raw.split(/[;,\\s]+/).map(x=>x.trim().replace(/^@/,"").toLowerCase()).filter(Boolean))];
+   const {data:profiles,error}=await sb.from("public_profiles").select("id,username").in("username",names).neq("id",me);
+   if(error){showMoreNotice(error.message);return;}
+   const found=new Set((profiles||[]).map(x=>String(x.username).toLowerCase()));
+   const missing=names.filter(x=>!found.has(x));if(missing.length){showMoreNotice(homeText("broadcastMissing")+": "+missing.join(", "));return;}
+   const {error:ae}=await sb.from("broadcast_list_members").upsert(profiles.map(p=>({list_id:id,recipient_id:p.id})),{onConflict:"list_id,recipient_id",ignoreDuplicates:true});
+   if(ae)showMoreNotice(ae.message);else await showBroadcastLists();
+  }else if(choice==="2"){
+   const {data:members,error}=await sb.from("broadcast_list_members").select("recipient_id,public_profiles(username)").eq("list_id",id);
+   if(error){showMoreNotice(error.message);return;}
+   const choices=(members||[]).map((m,i)=>(i+1)+". @"+(m.public_profiles?.username||m.recipient_id)).join("\\n");
+   const n=Number(prompt(homeText("broadcastRemovePrompt")+"\\n"+choices));
+   const member=members?.[n-1];if(!member)return;
+   const {error:de}=await sb.from("broadcast_list_members").delete().eq("list_id",id).eq("recipient_id",member.recipient_id);
+   if(de)showMoreNotice(de.message);else await showBroadcastLists();
+  }else if(choice==="3"){
+   if(!confirm(homeText("confirmDeleteBroadcast")))return;
+   const {error:de}=await sb.from("broadcast_lists").delete().eq("id",id).eq("owner_id",me);
+   if(de)showMoreNotice(de.message);else await showBroadcastLists();
+  }
  });
 }
 async function showStarredMessages(){
- const d=openMoreDialog("Starred",'<div id="starred-list" class="filter-chat-list">Loading…</div>');const host=d.querySelector("#starred-list");
+ const d=openMoreDialog(homeText("moreStarred"),'<div id="starred-list" class="filter-chat-list">…</div>');const host=d.querySelector("#starred-list");
  const {data,error}=await sb.from("starred_messages").select("message_id,note,created_at,messages(id,body,conversation_id,sender_id,created_at)").eq("user_id",me).order("created_at",{ascending:false}).limit(100);
  if(error){host.textContent=error.message;return;}
- host.innerHTML=(data||[]).map(x=>'<div class="person-result"><span class="chat-info"><strong>'+esc(x.messages?.body||"Message")+'</strong><small>'+esc(x.note||"")+'</small></span><button data-unstar="'+esc(x.message_id)+'" aria-label="Remove star">★</button></div>').join("")||'<p class="search-prompt">No starred messages yet.</p>';
+ host.innerHTML=(data||[]).filter(x=>x.messages).map(x=>'<div class="person-result"><button class="chat-info" data-open-star="'+esc(x.messages.conversation_id)+'"><strong>'+esc(x.messages.body||homeText("mediaMessage"))+'</strong><small>'+esc(new Date(x.messages.created_at).toLocaleString())+'</small></button><button type="button" data-unstar="'+esc(x.message_id)+'" aria-label="'+esc(homeText("removeStar"))+'">★</button></div>').join("")||'<p class="search-prompt">'+esc(homeText("noStarred"))+'</p>';
+ host.querySelectorAll("[data-open-star]").forEach(b=>b.onclick=()=>location.href="./chat.html?id="+encodeURIComponent(b.dataset.openStar));
  host.querySelectorAll("[data-unstar]").forEach(b=>b.onclick=async()=>{const {error}=await sb.from("starred_messages").delete().eq("user_id",me).eq("message_id",b.dataset.unstar);if(error)showMoreNotice(error.message);else b.closest(".person-result").remove();});
 }
 async function showChatEvents(){
- const d=openMoreDialog("Events",'<button class="primary-button" id="event-new">+ Create event</button><div id="event-list" class="filter-chat-list">Loading…</div>');const host=d.querySelector("#event-list");
- const {data:members,error:meErr}=await sb.from("conversation_members").select("conversation_id").eq("user_id",me);if(meErr){host.textContent=meErr.message;return;}
- const ids=[...new Set((members||[]).map(x=>x.conversation_id))];if(!ids.length){host.textContent="Join a chat before creating an event.";return;}
+ const d=openMoreDialog(homeText("moreEvents"),'<button class="primary-button" id="event-new">+ '+esc(homeText("createEvent"))+'</button><div id="event-list" class="filter-chat-list">…</div>');const host=d.querySelector("#event-list");
+ const ids=[...new Set(conversations.map(c=>c.id))];if(!ids.length){host.textContent=homeText("noEventChats");return;}
  const {data:events,error}=await sb.from("chat_events").select("id,title,description,location,starts_at,conversation_id,created_by").in("conversation_id",ids).order("starts_at",{ascending:true}).limit(100);
  if(error){host.textContent=error.message;return;}
- host.innerHTML=(events||[]).map(x=>'<div class="person-result"><span class="chat-info"><strong>'+esc(x.title)+'</strong><small>'+esc(new Date(x.starts_at).toLocaleString())+' · '+esc(x.location)+'</small></span><button data-event-chat="'+esc(x.conversation_id)+'">Open</button></div>').join("")||'<p class="search-prompt">No events yet.</p>';
+ const names=new Map(conversations.map(c=>[c.id,c.type==="group"?(c.title||homeText("group")):(c.person?.display_name||c.person?.username||homeText("personalChat"))]));
+ host.innerHTML=(events||[]).map(x=>'<div class="person-result"><span class="chat-info"><strong>'+esc(x.title)+'</strong><small>'+esc(new Date(x.starts_at).toLocaleString())+' · '+esc(names.get(x.conversation_id)||"")+'</small></span><button type="button" data-event-rsvp="'+esc(x.id)+'">'+esc(homeText("eventGoing"))+'</button><button type="button" data-event-chat="'+esc(x.conversation_id)+'">'+esc(homeText("openChat"))+'</button></div>').join("")||'<p class="search-prompt">'+esc(homeText("noEvents"))+'</p>';
  host.querySelectorAll("[data-event-chat]").forEach(b=>b.onclick=()=>location.href="./chat.html?id="+encodeURIComponent(b.dataset.eventChat));
- d.querySelector("#event-new").onclick=async()=>{
-  const title=prompt("Event title");if(!title?.trim())return;
-  const date=prompt("Start date/time (ISO format, e.g. 2026-12-25T18:00:00+03:00)");if(!date||Number.isNaN(Date.parse(date))){showMoreNotice("Invalid date/time");return;}
-  const conversation=prompt("Conversation ID (UUID)");if(!conversation)return;
-  const {error}=await sb.from("chat_events").insert({conversation_id:conversation,created_by:me,title:title.trim(),starts_at:new Date(date).toISOString()});
-  if(error)showMoreNotice(error.message);else await showChatEvents();
+ host.querySelectorAll("[data-event-rsvp]").forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await sb.from("chat_event_responses").upsert({event_id:b.dataset.eventRsvp,user_id:me,response:"going"},{onConflict:"event_id,user_id"});b.disabled=false;if(error)showMoreNotice(error.message);else{b.textContent=homeText("eventGoingSaved");}});
+ d.querySelector("#event-new").onclick=()=>{
+  const options=conversations.map(c=>{const name=c.type==="group"?(c.title||homeText("group")):(c.person?.display_name||c.person?.username||homeText("personalChat"));return '<option value="'+esc(c.id)+'">'+esc(name)+'</option>';}).join("");
+  const form=openMoreDialog(homeText("createEvent"),'<form id="event-form" class="event-create-form"><label>'+esc(homeText("eventTitle"))+'<input id="event-title" maxlength="120" required></label><label>'+esc(homeText("eventDate"))+'<input id="event-date" type="datetime-local" required></label><label>'+esc(homeText("eventLocation"))+'<input id="event-location" maxlength="300"></label><label>'+esc(homeText("eventDescription"))+'<textarea id="event-description" maxlength="2000"></textarea></label><label>'+esc(homeText("eventChat"))+'<select id="event-conversation" required>'+options+'</select></label><button class="primary-button" type="submit">'+esc(homeText("saveEvent"))+'</button></form>');
+  form.querySelector("#event-form").onsubmit=async e=>{e.preventDefault();const date=new Date(form.querySelector("#event-date").value);if(Number.isNaN(date.getTime())||date<=new Date()){showMoreNotice(homeText("eventDateInvalid"));return;}const {error}=await sb.from("chat_events").insert({conversation_id:form.querySelector("#event-conversation").value,created_by:me,title:form.querySelector("#event-title").value.trim(),starts_at:date.toISOString(),location:form.querySelector("#event-location").value.trim(),description:form.querySelector("#event-description").value.trim()});if(error)showMoreNotice(error.message);else await showChatEvents();};
  };
 }
 async function showLinkedDevices(){
- const d=openMoreDialog("Linked devices",'<p class="search-prompt">Registered device records. Secure QR pairing and remote session revocation are not enabled yet.</p><div id="device-list" class="filter-chat-list">Loading…</div>');
+ const d=openMoreDialog(homeText("moreDevices"),'<p class="search-prompt">'+esc(homeText("devicePairingPending"))+'</p><div id="device-list" class="filter-chat-list">…</div>');
  const host=d.querySelector("#device-list");
  const {data,error}=await sb.from("user_devices").select("id,device_name,last_seen_at,created_at,revoked_at").eq("user_id",me).order("last_seen_at",{ascending:false}).limit(30);
  if(error){host.textContent=error.message;return;}
- host.innerHTML=(data||[]).map(x=>'<div class="person-result"><span class="chat-info"><strong>'+esc(x.device_name)+'</strong><small>'+esc(x.revoked_at?"Revoked":"Last seen "+new Date(x.last_seen_at).toLocaleString())+'</small></span></div>').join("")||'<p class="search-prompt">No linked device records.</p>';
+ host.innerHTML=(data||[]).map(x=>'<div class="person-result"><span class="chat-info"><strong>'+esc(x.device_name)+'</strong><small>'+esc(x.revoked_at?homeText("deviceRevoked"):homeText("deviceLastSeen")+" "+new Date(x.last_seen_at).toLocaleString())+'</small></span></div>').join("")||'<p class="search-prompt">'+esc(homeText("noLinkedDevices"))+'</p>';
 }
 $("#home-more-menu").addEventListener("click",async e=>{
  const item=e.target.closest("[data-home-more]");const action=item?.dataset.homeMore;if(!action)return;
