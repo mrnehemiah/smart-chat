@@ -34,6 +34,15 @@ jobs:
           node --check profile-features.js
           node --check settings.js
           node --input-type=module --check < status.js
+          test -s broadcast.html
+          test -s starred.html
+          test -s events.html
+          test -s devices.html
+          test -s overflow-features.css
+          node --input-type=module --check < broadcast.js
+          node --input-type=module --check < starred.js
+          node --input-type=module --check < events.js
+          node --input-type=module --check < devices.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
