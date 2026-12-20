@@ -1353,3 +1353,16 @@ body.home-body:has(.chat-shell){
 .chat-options button.danger:hover{background:#fff7f6!important}
 .chat-menu-divider{margin:6px 9px!important;background:linear-gradient(90deg,transparent,#e5eee8,transparent)!important}
 @media(max-width:380px){.chat-options{right:9px!important;width:min(306px,calc(100vw - 18px))!important;max-height:74svh!important}.chat-options button{min-height:52px!important}.chat-options button>span.menu-symbol{width:36px!important;height:36px!important;flex-basis:36px!important}}
+
+
+/* Chat overflow menu — grouped More submenu */
+.chat-menu-main,.chat-menu-more{display:grid;gap:3px}
+.chat-menu-main.hidden,.chat-menu-more.hidden{display:none!important}
+.chat-options .chat-menu-more-trigger{position:relative}
+.chat-options .chat-menu-more-trigger .menu-chevron{width:17px;height:17px;flex:0 0 17px;margin-left:auto;fill:none;stroke:#7d9b8b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chat-options .chat-menu-back{min-height:58px!important;border-bottom:1px solid #e8f0eb!important;border-radius:13px!important}
+.chat-options .chat-menu-back .menu-symbol{background:linear-gradient(145deg,#e8f8ef,#d8f0e2)!important}
+.chat-options .chat-menu-more .chat-menu-divider{height:1px}
+.chat-options .danger b{color:#bd5149!important}
+.chat-options .danger small{color:#a98a88!important}
+@media(max-width:380px){.chat-options .chat-menu-more-trigger{min-height:52px!important}}
