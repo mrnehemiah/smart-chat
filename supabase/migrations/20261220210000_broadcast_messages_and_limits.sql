@@ -274,31 +274,5 @@ $$;
 revoke all on function public.process_due_broadcast_messages(integer) from public, anon, authenticated;
 grant execute on function public.process_due_broadcast_messages(integer) to service_role;
 
--- Schedule once Vault contains project_url and service_role_key.
--- If either secret is absent, the migration leaves the worker unscheduled rather
--- than creating a cron job that fails every minute.
-do $$
-begin
-  if exists (select 1 from vault.decrypted_secrets where name = 'project_url')
-     and exists (select 1 from vault.decrypted_secrets where name = 'service_role_key') then
-    perform cron.schedule(
-      'smartchat-broadcast-schedules',
-      '* * * * *',
-      $job$
-        select net.http_post(
-          url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url')
-                 || '/functions/v1/process-broadcast-schedules',
-          headers := jsonb_build_object(
-            'Content-Type', 'application/json',
-            'Authorization', 'Bearer ' ||
-              (select decrypted_secret from vault.decrypted_secrets where name = 'service_role_key')
-          ),
-          body := '{}'::jsonb
-        );
-      $job$
-    );
-  else
-    raise notice 'Broadcast scheduler not activated: add Vault secrets project_url and service_role_key, then schedule smartchat-broadcast-schedules.';
-  end if;
-end;
-$$;
+-- Activate the cron job only after the Edge Function is deployed and Vault secrets are configured.
+-- See supabase/drafts/activate_broadcast_scheduler.sql.
