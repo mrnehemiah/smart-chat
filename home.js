@@ -7,7 +7,29 @@ const authStorage={
   removeItem(key){localStorage.removeItem(key);sessionStorage.removeItem(key);}
 };
 const sb=createClient("https://sbgppsuvajxvphuuzgbh.supabase.co","sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy",{auth:{persistSession:true,autoRefreshToken:true,storage:authStorage}});
-const $=s=>document.querySelector(s);let conversations=[],filter="all",searchTerm="",searchTimer=null,hasInboxCache=false,inboxHasLoaded=false,customFilters=[],activeCustomFilter=null,selectedFilterChats=new Set();
+const $=s=>document.querySelector(s);
+const homeTranslations={
+sw:{welcome:"Karibu Smart Chat",search:"Tafuta mazungumzo",all:"Zote",unread:"Hazijasomwa",favorites:"Zilizopendwa",groups:"Groups",personal:"Personal",archived:"Archived",communities:"Communities",muted:"Muted Chats",messages:"Ujumbe",status:"Status",community:"Jamii",calls:"Simu",settings:"Mipangilio",newChat:"Chaguo za chat"},
+en:{welcome:"Welcome to Smart Chat",search:"Search conversations",all:"All",unread:"Unread",favorites:"Favorites",groups:"Groups",personal:"Personal",archived:"Archived",communities:"Communities",muted:"Muted chats",messages:"Chats",status:"Status",community:"Communities",calls:"Calls",settings:"Settings",newChat:"Chat options"},
+ar:{welcome:"مرحبًا بك في Smart Chat",search:"ابحث في المحادثات",all:"الكل",unread:"غير مقروءة",favorites:"المفضلة",groups:"المجموعات",personal:"شخصية",archived:"المؤرشفة",communities:"المجتمعات",muted:"المكتومة",messages:"الدردشات",status:"الحالة",community:"المجتمعات",calls:"المكالمات",settings:"الإعدادات",newChat:"خيارات الدردشة"},
+fr:{welcome:"Bienvenue sur Smart Chat",search:"Rechercher des conversations",all:"Tout",unread:"Non lus",favorites:"Favoris",groups:"Groupes",personal:"Personnels",archived:"Archivés",communities:"Communautés",muted:"Discussions muettes",messages:"Messages",status:"Statut",community:"Communautés",calls:"Appels",settings:"Paramètres",newChat:"Options de discussion"},
+es:{welcome:"Te damos la bienvenida a Smart Chat",search:"Buscar conversaciones",all:"Todos",unread:"No leídos",favorites:"Favoritos",groups:"Grupos",personal:"Personales",archived:"Archivados",communities:"Comunidades",muted:"Chats silenciados",messages:"Chats",status:"Estado",community:"Comunidades",calls:"Llamadas",settings:"Ajustes",newChat:"Opciones de chat"},
+pt:{welcome:"Boas-vindas ao Smart Chat",search:"Pesquisar conversas",all:"Todas",unread:"Não lidas",favorites:"Favoritas",groups:"Grupos",personal:"Pessoais",archived:"Arquivadas",communities:"Comunidades",muted:"Conversas silenciadas",messages:"Conversas",status:"Status",community:"Comunidades",calls:"Chamadas",settings:"Configurações",newChat:"Opções de conversa"},
+hi:{welcome:"Smart Chat में आपका स्वागत है",search:"चैट खोजें",all:"सभी",unread:"अपठित",favorites:"पसंदीदा",groups:"समूह",personal:"व्यक्तिगत",archived:"संग्रहीत",communities:"समुदाय",muted:"म्यूट चैट",messages:"चैट",status:"स्टेटस",community:"समुदाय",calls:"कॉल",settings:"सेटिंग्स",newChat:"चैट विकल्प"},
+zh:{welcome:"欢迎使用 Smart Chat",search:"搜索聊天",all:"全部",unread:"未读",favorites:"收藏",groups:"群组",personal:"个人",archived:"已归档",communities:"社区",muted:"已静音聊天",messages:"聊天",status:"动态",community:"社区",calls:"通话",settings:"设置",newChat:"聊天选项"},
+ur:{welcome:"Smart Chat میں خوش آمدید",search:"گفتگو تلاش کریں",all:"تمام",unread:"غیر پڑھے",favorites:"پسندیدہ",groups:"گروپس",personal:"ذاتی",archived:"محفوظ شدہ",communities:"کمیونٹیز",muted:"خاموش چیٹس",messages:"چیٹس",status:"اسٹیٹس",community:"کمیونٹیز",calls:"کالز",settings:"ترتیبات",newChat:"چیٹ کے اختیارات"}
+};
+function homeText(key){const lang=window.SmartChatLanguage?.language||document.documentElement.lang||"sw";return(homeTranslations[lang]||homeTranslations.sw)[key]||homeTranslations.sw[key]||key;}
+function applyHomeLanguage(){
+ const welcome=$("#welcome-user");if(welcome&&!welcome.dataset.personalized)welcome.textContent=homeText("welcome");
+ const search=$("#search");if(search){search.placeholder=homeText("search");search.setAttribute("aria-label",homeText("search"));}
+ document.querySelectorAll(".home-filter .filter-chip[data-filter]").forEach(b=>{const key=({all:"all",unread:"unread",favorites:"favorites",groups:"groups",personal:"personal",archived:"archived",communities:"communities",muted:"muted"})[b.dataset.filter];if(key)b.textContent=homeText(key);});
+ document.querySelectorAll(".bottom-nav .nav-item").forEach(a=>{const key=({messages:"messages",status:"status",communities:"community",calls:"calls",settings:"settings"})[a.dataset.tab];const label=a.querySelector("small");if(key&&label)label.textContent=homeText(key);});
+ const fab=$("#new-chat");if(fab){fab.title=homeText("newChat");fab.setAttribute("aria-label",homeText("newChat"));}
+}
+applyHomeLanguage();
+window.addEventListener("languagechange",applyHomeLanguage);
+let conversations=[],filter="all",searchTerm="",searchTimer=null,hasInboxCache=false,inboxHasLoaded=false,customFilters=[],activeCustomFilter=null,selectedFilterChats=new Set();
 function loadCustomFilters(){try{return JSON.parse(localStorage.getItem("smartchat-custom-filters-"+me)||"[]");}catch{return[];}}
 function saveCustomFilters(){localStorage.setItem("smartchat-custom-filters-"+me,JSON.stringify(customFilters));}
 
@@ -44,7 +66,7 @@ async function refreshWelcomeProfile(){
       const {data:avatarData}=await sb.storage.from("chat-media").createSignedUrl(profile.avatar_path,3600);
       if(avatarData) profile.avatar_url=avatarData.signedUrl;
     }
-    $("#welcome-user").textContent=profile?.display_name?("Habari, "+profile.display_name):"Karibu SmartChat";
+    $("#welcome-user").textContent=profile?.display_name?("Habari, "+profile.display_name):homeText("welcome");$("#welcome-user").dataset.personalized=profile?.display_name?"true":"";
   }catch(error){console.warn("Welcome profile refresh failed:",error);}
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
