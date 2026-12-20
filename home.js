@@ -7,8 +7,8 @@ const authStorage={
   removeItem(key){localStorage.removeItem(key);sessionStorage.removeItem(key);}
 };
 const sb=createClient("https://sbgppsuvajxvphuuzgbh.supabase.co","sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy",{auth:{persistSession:true,autoRefreshToken:true,storage:authStorage}});
-const $=s=>document.querySelector(s);let conversations=[],filter="all",searchTerm="",searchTimer=null,hasInboxCache=false,inboxHasLoaded=false,customFilters=loadCustomFilters(),activeCustomFilter=null,selectedFilterChats=new Set();
-function loadCustomFilters(){try{return JSON.parse(localStorage.getItem("smartchat-custom-filters-"+(session?.user?.id||"guest"))||"[]");}catch{return[];}}
+const $=s=>document.querySelector(s);let conversations=[],filter="all",searchTerm="",searchTimer=null,hasInboxCache=false,inboxHasLoaded=false,customFilters=[],activeCustomFilter=null,selectedFilterChats=new Set();
+function loadCustomFilters(){try{return JSON.parse(localStorage.getItem("smartchat-custom-filters-"+me)||"[]");}catch{return[];}}
 function saveCustomFilters(){localStorage.setItem("smartchat-custom-filters-"+me,JSON.stringify(customFilters));}
 
 // Keep cached conversations visible if a background refresh encounters an error.
@@ -33,7 +33,7 @@ function showHomeStartupError(error){
 }
 window.addEventListener("unhandledrejection",event=>showHomeStartupError(event.reason));
 window.addEventListener("error",event=>showHomeStartupError(event.error||event.message));
-const {data:{session}}=await sb.auth.getSession();if(!session){location.replace("./index.html");throw new Error("No session");}const me=session.user.id;
+const {data:{session}}=await sb.auth.getSession();if(!session){location.replace("./index.html");throw new Error("No session");}const me=session.user.id;customFilters=loadCustomFilters();
 document.querySelectorAll(".nav-item").forEach(a=>a.classList.toggle("active",a.dataset.tab===document.body.dataset.tab));
 
 async function refreshWelcomeProfile(){
@@ -139,7 +139,7 @@ if(rpcError)throw new Error("Imeshindikana kuunda mazungumzo: "+rpcError.message
 if(!cId)throw new Error("Database haikurudisha kitambulisho cha mazungumzo.");
 location.href="./chat.html?id="+cId;}catch(e){$("#people-results").insertAdjacentHTML("afterbegin",'<p class="inline-error">'+esc(e.message)+'</p>');results.forEach(b=>b.disabled=false);}}
 $("#search").addEventListener("input",e=>{searchTerm=e.target.value.toLowerCase().trim();render();});
-function renderCustomFilterChips(){document.querySelectorAll(".custom-filter-chip").forEach(x=>x.remove());const anchor=$("#home-filter-anchor");customFilters.forEach(item=>{const b=document.createElement("button");b.type="button";b.className="filter-chip custom-filter-chip";b.dataset.customFilter=item.id;b.textContent=item.name;anchor?.parentNode?.insertBefore(b,anchor.nextSibling);});}
+function renderCustomFilterChips(){document.querySelectorAll(".custom-filter-chip").forEach(x=>x.remove());const host=document.querySelector(".home-filter");customFilters.forEach(item=>{const b=document.createElement("button");b.type="button";b.className="filter-chip custom-filter-chip";b.dataset.customFilter=item.id;b.textContent=item.name;b.addEventListener("click",()=>selectFilterChip(b));host?.appendChild(b);});}
 function selectFilterChip(button){document.querySelectorAll(".filter-chip").forEach(x=>x.classList.toggle("active",x===button));activeCustomFilter=button.dataset.customFilter?customFilters.find(x=>x.id===button.dataset.customFilter)||null:null;filter=button.dataset.filter||"custom";render();}
 document.querySelectorAll(".filter-chip").forEach(b=>b.addEventListener("click",()=>selectFilterChip(b)));
 function openFilterModal(){selectedFilterChats=new Set();$("#custom-filter-name").value="";$("#filter-chat-search").value="";renderFilterChatList();$("#filter-modal").classList.remove("hidden");setTimeout(()=>$("#custom-filter-name").focus(),80);}
