@@ -232,7 +232,35 @@ function openFilterModal(){selectedFilterChats=new Set();$("#custom-filter-name"
 function renderFilterChatList(){const q=$("#filter-chat-search").value.trim().toLowerCase();const rows=conversations.filter(c=>{const n=c.type==="group"?(c.title||"Group"):(c.person?.display_name||c.person?.username||"Chat");return(n+" "+(c.person?.username||"")).toLowerCase().includes(q);});$("#filter-chat-list").innerHTML=rows.map(c=>{const n=c.type==="group"?(c.title||"Group"):(c.person?.display_name||c.person?.username||"Chat");return '<label class="filter-chat-option"><input type="checkbox" data-filter-chat="'+esc(c.id)+'" '+(selectedFilterChats.has(c.id)?"checked":"")+'><span class="chat-avatar">'+(c.type==="group"?"♧":avatar(c.person))+'</span><span>'+esc(n)+'<small>'+(c.type==="group"?"Group":"Chat ya binafsi")+'</small></span></label>';}).join("")||'<p class="search-prompt">Hakuna chat iliyopatikana.</p>';$("#filter-selection-count").textContent=selectedFilterChats.size+" "+homeText("selectedChats");$("#save-custom-filter").disabled=!$("#custom-filter-name").value.trim()||selectedFilterChats.size===0;$("#filter-chat-list").querySelectorAll("[data-filter-chat]").forEach(input=>input.addEventListener("change",()=>{if(input.checked)selectedFilterChats.add(input.dataset.filterChat);else selectedFilterChats.delete(input.dataset.filterChat);$("#filter-selection-count").textContent=selectedFilterChats.size+" "+homeText("selectedChats");$("#save-custom-filter").disabled=!$("#custom-filter-name").value.trim()||selectedFilterChats.size===0;}));}
 $("#new-chat").addEventListener("click",()=>$("#home-action-menu").classList.toggle("hidden"));
 $("#home-more-button").addEventListener("click",()=>{const menu=$("#home-more-menu"),open=menu.classList.contains("hidden");menu.classList.toggle("hidden");$("#home-more-button").setAttribute("aria-expanded",String(open));$("#home-action-menu").classList.add("hidden");});
-$("#home-more-menu").addEventListener("click",e=>{const action=e.target.closest("[data-home-more]")?.dataset.homeMore;if(!action)return;$("#home-more-menu").classList.add("hidden");$("#home-more-button").setAttribute("aria-expanded","false");if(action==="archived"){activeCustomFilter=null;filter="archived";document.querySelectorAll(".filter-chip").forEach(x=>x.classList.toggle("active",x.dataset.filter==="archived"));render();}});
+function showMoreNotice(message){let toast=$("#home-more-toast");if(!toast){toast=document.createElement("div");toast.id="home-more-toast";toast.setAttribute("role","status");toast.style.cssText="position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:120;background:#17251e;color:#fff;padding:12px 16px;border-radius:12px;max-width:88vw;font-size:14px;box-shadow:0 8px 24px #0003;text-align:center";document.body.appendChild(toast);}toast.textContent=message;toast.hidden=false;clearTimeout(window.__homeMoreToastTimer);window.__homeMoreToastTimer=setTimeout(()=>{toast.hidden=true;},2800);}
+async function markAllChatsRead(){
+ const {data:members,error:memberError}=await sb.from("conversation_members").select("conversation_id").eq("user_id",me);
+ if(memberError)throw memberError;
+ const ids=[...new Set((members||[]).map(x=>x.conversation_id))];if(!ids.length){showMoreNotice("Hakuna ujumbe mpya.");return;}
+ const {data:messages,error:messageError}=await sb.from("messages").select("id").in("conversation_id",ids).neq("sender_id",me).is("deleted_at",null);
+ if(messageError)throw messageError;
+ const messageIds=(messages||[]).map(x=>x.id);if(!messageIds.length){showMoreNotice("Hakuna ujumbe mpya.");return;}
+ const {data:receipts,error:receiptError}=await sb.from("message_receipts").select("message_id,read_at").eq("user_id",me).in("message_id",messageIds);
+ if(receiptError)throw receiptError;
+ const readSet=new Set((receipts||[]).filter(x=>x.read_at).map(x=>x.message_id));
+ const unreadIds=messageIds.filter(id=>!readSet.has(id));if(!unreadIds.length){showMoreNotice("Ujumbe wote tayari umesomwa.");return;}
+ const existing=new Set((receipts||[]).map(x=>x.message_id)),existingUnread=unreadIds.filter(id=>existing.has(id)),missing=unreadIds.filter(id=>!existing.has(id)),now=new Date().toISOString();
+ if(existingUnread.length){const {error}=await sb.from("message_receipts").update({delivered_at:now,read_at:now}).eq("user_id",me).in("message_id",existingUnread);if(error)throw error;}
+ for(let i=0;i<missing.length;i+=200){const rows=missing.slice(i,i+200).map(message_id=>({message_id,user_id:me,delivered_at:now,read_at:now}));const {error}=await sb.from("message_receipts").upsert(rows,{onConflict:"message_id,user_id"});if(error)throw error;}
+ await refreshInbox();showMoreNotice("Ujumbe wote umewekwa kuwa umesomwa.");
+}
+$("#home-more-menu").addEventListener("click",async e=>{
+ const item=e.target.closest("[data-home-more]");const action=item?.dataset.homeMore;if(!action)return;
+ $("#home-more-menu").classList.add("hidden");$("#home-more-button").setAttribute("aria-expanded","false");
+ try{
+  if(action==="read-all"){item.disabled=true;await markAllChatsRead();return;}
+  if(action==="switch-account"){const {error}=await sb.auth.signOut();if(error)throw error;location.replace("./index.html");return;}
+  const messages={broadcast:"Broadcast lists bado hayajaunganishwa na database ya Smart Chat.",devices:"Usimamizi wa linked devices bado haujaunganishwa.",starred:"Starred messages bado hazijahifadhiwa kwenye database.",events:"Events bado hazijaunganishwa na huduma ya matukio."};
+  showMoreNotice(messages[action]||"Kipengele hiki bado hakijaunganishwa.");
+ }catch(error){showMoreNotice("Imeshindikana: "+(error?.message||"Jaribu tena."));}
+ finally{if(item)item.disabled=false;}
+});
+
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#home-action-menu").classList.add("hidden");$("#home-more-menu").classList.add("hidden");$("#home-more-button").setAttribute("aria-expanded","false");}});
 
 $("#home-action-menu").addEventListener("click",e=>{const action=e.target.closest("[data-home-action]")?.dataset.homeAction;if(!action)return;$("#home-action-menu").classList.add("hidden");if(action==="chat")openPeople();if(action==="filter")openFilterModal();});
