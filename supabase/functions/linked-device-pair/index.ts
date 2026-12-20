@@ -120,8 +120,24 @@ Deno.serve(async request => {
       return json({
         access_token: verified.session.access_token,
         refresh_token: verified.session.refresh_token,
-        expires_at: verified.session.expires_at
+        expires_at: verified.session.expires_at,
+        device_id: row.device_id
       });
+    }
+
+    if (action === "touch") {
+      const { user } = await signedInUser(request);
+      const deviceId = String(body.device_id || "");
+      if (!deviceId) throw new Error("Missing linked device identity.");
+      const { data: device, error: deviceError } = await admin.from("user_devices")
+        .select("id,revoked_at").eq("id", deviceId).eq("user_id", user.id).maybeSingle();
+      if (deviceError) throw deviceError;
+      if (!device || device.revoked_at) return json({ revoked: true });
+      const { error: touchError } = await admin.from("user_devices")
+        .update({ last_seen_at: new Date().toISOString() })
+        .eq("id", deviceId).eq("user_id", user.id).is("revoked_at", null);
+      if (touchError) throw touchError;
+      return json({ revoked: false });
     }
 
     if (action === "list" || action === "revoke" || action === "revoke_all") {
