@@ -43,6 +43,7 @@ as $$
 declare
   v_type text;
   v_channel_community uuid;
+  v_channel_type text;
 begin
   select c.type into v_type
   from public.conversations c
@@ -53,12 +54,13 @@ begin
   end if;
 
   if new.channel_id is not null then
-    select ch.community_id into v_channel_community
+    select ch.community_id, ch.channel_type into v_channel_community, v_channel_type
     from public.community_channels ch
     where ch.id = new.channel_id;
 
-    if v_channel_community is distinct from new.community_id then
-      raise exception 'The selected channel does not belong to this Community';
+    if v_channel_community is distinct from new.community_id
+       or v_channel_type is distinct from 'chat' then
+      raise exception 'The selected channel must be a chat channel in this Community';
     end if;
   end if;
 
@@ -103,6 +105,7 @@ begin
   if p_channel_id is not null and not exists (
     select 1 from public.community_channels ch
     where ch.id = p_channel_id and ch.community_id = p_community_id
+      and ch.channel_type = 'chat'
   ) then
     raise exception 'Channel does not belong to this Community';
   end if;
