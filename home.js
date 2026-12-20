@@ -183,7 +183,7 @@ if(homeMoreButton&&homeMoreMenu){
   }
   if(action==="switch-account"){
    if(!confirm("Sign out of this account and return to sign in?"))return;
-   const{error}=await sb.auth.signOut();if(error){showMoreNotice(error.message,true);return;}
+   const{error}=await sb.auth.signOut({scope:"local"});if(error){showMoreNotice(error.message,true);return;}
    location.replace("./index.html");
   }
  });
