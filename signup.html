@@ -1,34 +1,112 @@
 <!doctype html>
-<html lang="sw"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f4faf7"><meta name="description" content="Jisajili SmartChat kwa namba yako ya simu.">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css?v=4">
-<title>Jisajili — SmartChat</title><link rel="stylesheet" href="./icon-3d.css?v=1"></head><body>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b141d">
+<meta name="description" content="Fungua akaunti yako ya Smart Chat.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./style.css?v=4">
+<link rel="stylesheet" href="./icon-3d.css?v=1">
+<link rel="stylesheet" href="./login-theme.css?v=1">
+<link rel="stylesheet" href="./signup-theme.css?v=1">
+<title>Create Account — Smart Chat</title>
+</head>
+<body class="signup-body">
 <main class="page signup-page">
-<header class="brand"><div class="wordmark" aria-label="SmartChat"><span>Smart</span><span>Chat</span></div><p>Ungana. Ongea. Shiriki.</p></header>
-<section class="auth-card signup-card">
-<div class="signup-progress"><span class="step-dot active" id="dot-1"></span><i></i><span class="step-dot" id="dot-2"></span><i></i><span class="step-dot" id="dot-3"></span></div>
-<div class="signup-stage" id="stage-phone">
-<div class="signup-icon">＋</div><h1>Thibitisha namba yako</h1><p class="stage-copy">Tumia namba yako ya simu kuunda akaunti ya SmartChat.</p>
-<form id="phone-form" class="auth-form">
-<label for="country">Nchi</label><div class="field"><span class="field-icon">🇹🇿</span><select id="country" aria-label="Nchi"><option value="+255">Tanzania (+255)</option><option value="+254">Kenya (+254)</option><option value="+256">Uganda (+256)</option><option value="+250">Rwanda (+250)</option><option value="+257">Burundi (+257)</option></select></div>
-<label for="phone">Namba ya simu</label><div class="field"><span class="field-icon" id="dial-code">+255</span><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="7XX XXX XXX" required></div>
-<p class="hint">Tutakutumia msimbo wa tarakimu 6 kupitia SMS.</p>
-<button class="primary-button" type="submit" id="send-otp">Endelea <b>→</b></button>
-</form></div>
-<div class="signup-stage hidden" id="stage-otp">
-<button class="back-button" type="button" data-back="phone">← Rudi</button><div class="signup-icon">✉</div><h1>Thibitisha namba yako</h1><p class="stage-copy">Tumeomba msimbo wa uthibitisho utumwe kwa <strong id="shown-phone"></strong>.</p>
-<form id="otp-form" class="auth-form"><label for="otp">Msimbo wa OTP</label><div class="field otp-field"><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Ingiza tarakimu 6" required></div><button class="primary-button" type="submit" id="verify-otp">Thibitisha <b>→</b></button><button class="text-button resend" type="button" id="resend">Tuma tena msimbo</button></form></div>
-<div class="signup-stage hidden" id="stage-profile">
-<div class="signup-icon">✓</div><h1>Karibu SmartChat!</h1><p class="stage-copy">Namba imethibitishwa. Sasa kamilisha wasifu wako.</p>
-<form id="profile-form" class="auth-form">
-<label for="avatar">Picha ya wasifu (hiari)</label><div class="avatar-picker"><div class="avatar-preview" id="avatar-preview">S</div><label class="upload-label" for="avatar">Chagua picha</label><input class="hidden" id="avatar" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<label for="full-name">Jina lako</label><div class="field"><span class="field-icon">♙</span><input id="full-name" type="text" maxlength="60" autocomplete="name" placeholder="Andika jina lako kamili" required></div>
-<label for="username">Username (hiari)</label><div class="field"><span class="field-icon">@</span><input id="username" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="mfano_nehemiah"></div>
-<label for="about">Kuhusu mimi (hiari)</label><div class="field"><input id="about" type="text" maxlength="160" placeholder="Niandikie kuhusu wewe..."></div>
-<button class="primary-button" type="submit" id="finish-profile">Maliza usajili <b>→</b></button>
-</form></div>
-<div class="notice hidden" id="notice" role="status" aria-live="polite"></div>
-<div class="signup-login">Tayari una akaunti? <a href="./index.html">Ingia</a></div>
-</section><footer>SmartChat <span>•</span> Mawasiliano, kwa urahisi.</footer></main>
-<script type="module" src="./signup.js?v=2"></script></body></html>
+<header class="brand">
+  <div class="wordmark" aria-label="Smart Chat"><span>Smart</span><span>Chat</span></div>
+  <p>Ungana. Ongea. Shiriki.</p>
+</header>
+<section class="auth-card signup-card" aria-live="polite">
+  <div class="signup-topline"><span id="step-label">STEP 1 OF 5</span><span id="step-percent">20%</span></div>
+  <div class="signup-progress" role="progressbar" aria-label="Registration progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" id="progressbar">
+    <span class="progress-segment active"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span><span class="progress-segment"></span>
+  </div>
+
+  <section class="signup-stage" id="stage-personal">
+    <div class="signup-icon" aria-hidden="true">01</div>
+    <h1>Personal Information</h1>
+    <p class="stage-copy">Tuanzie kwa taarifa zako za msingi.</p>
+    <form id="personal-form" class="auth-form">
+      <label for="full-name">Full name</label>
+      <div class="field"><span class="field-icon" aria-hidden="true">♙</span><input id="full-name" type="text" maxlength="60" autocomplete="name" placeholder="Enter your full name" required></div>
+      <label for="birth-date">Date of birth</label>
+      <div class="field"><span class="field-icon" aria-hidden="true">▦</span><input id="birth-date" type="date" autocomplete="bday" required></div>
+      <button class="primary-button" type="submit">Continue</button>
+    </form>
+  </section>
+
+  <section class="signup-stage hidden" id="stage-account">
+    <button class="back-button" type="button" data-back="personal">Back</button>
+    <div class="signup-icon" aria-hidden="true">02</div>
+    <h1>Account Details</h1>
+    <p class="stage-copy">Taarifa zitakazotumika kuwasiliana nawe.</p>
+    <form id="account-form" class="auth-form">
+      <label for="email">Email address</label>
+      <div class="field"><span class="field-icon" aria-hidden="true">✉</span><input id="email" type="email" autocomplete="email" placeholder="name@example.com" required></div>
+      <label for="phone">Phone number <span class="optional-label">(optional)</span></label>
+      <div class="field"><span class="field-icon" aria-hidden="true">＋255</span><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="7XX XXX XXX"></div>
+      <p class="hint">Tutatumia email kuthibitisha akaunti yako.</p>
+      <button class="primary-button" type="submit">Continue</button>
+    </form>
+  </section>
+
+  <section class="signup-stage hidden" id="stage-security">
+    <button class="back-button" type="button" data-back="account">Back</button>
+    <div class="signup-icon" aria-hidden="true">03</div>
+    <h1>Secure Your Account</h1>
+    <p class="stage-copy">Tengeneza nenosiri imara kwa ajili ya akaunti yako.</p>
+    <form id="security-form" class="auth-form">
+      <label for="password">Password</label>
+      <div class="field"><span class="field-icon" aria-hidden="true">♙</span><input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="Create password" required><button class="reveal" type="button" data-toggle="password" aria-label="Show password">◉</button></div>
+      <label for="confirm-password">Confirm password</label>
+      <div class="field"><span class="field-icon" aria-hidden="true">♙</span><input id="confirm-password" type="password" autocomplete="new-password" minlength="8" placeholder="Repeat password" required><button class="reveal" type="button" data-toggle="confirm-password" aria-label="Show confirm password">◉</button></div>
+      <div class="password-rules">
+        <strong>Password requirements</strong>
+        <span id="rule-length">At least 8 characters</span>
+        <span id="rule-case">One uppercase letter</span>
+        <span id="rule-number">One number</span>
+        <span id="rule-symbol">One special character</span>
+      </div>
+      <button class="primary-button" type="submit">Continue</button>
+    </form>
+  </section>
+
+  <section class="signup-stage hidden" id="stage-verification">
+    <button class="back-button" type="button" data-back="security">Back</button>
+    <div class="signup-icon" aria-hidden="true">✉</div>
+    <h1>Verify Your Email</h1>
+    <p class="stage-copy">Tumekutumia code ya uthibitisho kwenye email hii:</p>
+    <p class="verification-email" id="shown-email"></p>
+    <form id="otp-form" class="auth-form">
+      <label for="otp">Verification code</label>
+      <div class="field otp-field"><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code" required></div>
+      <button class="primary-button" type="submit" id="verify-otp">Verify Email</button>
+      <button class="text-button resend" type="button" id="resend">Resend code</button>
+    </form>
+  </section>
+
+  <section class="signup-stage hidden" id="stage-profile">
+    <div class="signup-icon" aria-hidden="true">05</div>
+    <h1>Complete Profile</h1>
+    <p class="stage-copy">Ongeza picha na taarifa zitakazowasaidia watu kukutambua.</p>
+    <form id="profile-form" class="auth-form">
+      <label for="avatar">Profile picture <span class="optional-label">(optional)</span></label>
+      <div class="avatar-picker"><div class="avatar-preview" id="avatar-preview">S</div><label class="upload-label" for="avatar">Choose photo</label><input class="hidden" id="avatar" type="file" accept="image/jpeg,image/png,image/webp"></div>
+      <label for="username">Username <span class="optional-label">(optional)</span></label>
+      <div class="field"><span class="field-icon">@</span><input id="username" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" placeholder="your_username"></div>
+      <label for="about">About me <span class="optional-label">(optional)</span></label>
+      <div class="field"><input id="about" type="text" maxlength="160" placeholder="Tell people about yourself"></div>
+      <button class="primary-button" type="submit" id="finish-profile">Create Account</button>
+    </form>
+  </section>
+
+  <div class="notice hidden" id="notice" role="status" aria-live="polite"></div>
+  <div class="signup-login">Already have an account? <a href="./index.html">Log in</a></div>
+</section>
+<footer>Smart Chat <span>•</span> Communication, made simple.</footer>
+</main>
+<script type="module" src="./signup.js?v=3"></script>
+</body>
+</html>
