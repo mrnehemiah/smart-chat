@@ -337,6 +337,7 @@ create policy channel_receipts_update_self
       select 1 from public.channel_messages m
       join public.community_channels ch on ch.id = m.channel_id
       where m.id = message_id and m.sender_id <> (select auth.uid())
+        and m.deleted_at is null
         and (select private.is_community_member(ch.community_id))
     )
   )
@@ -372,7 +373,7 @@ create or replace function private.guard_community_event_update()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   if new.community_id is distinct from old.community_id
      or new.created_by is distinct from old.created_by
@@ -382,7 +383,7 @@ begin
   new.updated_at := now();
   return new;
 end;
-$;
+$$;
 
 revoke all on function private.guard_community_event_update() from public, anon, authenticated;
 drop trigger if exists community_events_guard_update on public.community_events;
@@ -424,6 +425,14 @@ create policy community_events_delete_moderators
   using ((select private.has_community_role(
     community_id, array['owner','admin','moderator']::text[]
   )));
+
+-- Realtime subscriptions for the new Community surfaces. All tables have
+-- primary keys and RLS policies; clients must still subscribe as authenticated.
+alter publication supabase_realtime
+  add table public.community_conversations,
+             public.channel_message_reactions,
+             public.channel_message_receipts,
+             public.community_events;
 
 -- Explicit Data API grants; RLS remains the row-level boundary.
 grant select on public.community_conversations to authenticated;
