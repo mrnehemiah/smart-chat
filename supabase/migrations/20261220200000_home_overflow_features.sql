@@ -250,7 +250,7 @@ create index if not exists user_devices_user_active_idx
   where revoked_at is null;
 alter table public.user_devices enable row level security;
 revoke all on table public.user_devices from anon, authenticated;
-grant select, insert, update on public.user_devices to authenticated;
+grant select on public.user_devices to authenticated;
 
 create policy "Users view their registered devices"
 on public.user_devices for select to authenticated
