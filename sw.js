@@ -1,5 +1,5 @@
-const CACHE="smart-chat-calling-v49";
-const FILES=["./","./index.html","./signup.html","./home.html","./communities.html","./community-room.html","./communities.js?v=2","./community-room.js?v=4","./community.css?v=3","./groups.html","./groups.js?v=1","./groups.css?v=2","./home.js?v=13","./language-runtime.js?v=2","./style.css?v=37",
+const CACHE="smart-chat-calling-v50";
+const FILES=["./","./index.html","./signup.html","./home.html","./communities.html","./community-room.html","./communities.js?v=2","./community-room.js?v=4","./community.css?v=3","./groups.html","./groups.js?v=1","./groups.css?v=2","./home.js?v=14","./language-runtime.js?v=3","./style.css?v=37",
   "./app-theme.css?v=3","./navigation-3d.css?v=2","./icon-3d.css?v=1","./chat.html","./chat.js?v=17","./calling.js?v=4","./call-screen.css?v=5","./app.js?v=5","./signup.js?v=2","./manifest.webmanifest","./profile.html?v=6","./profile.js?v=6","./profile-features.js?v=4","./settings.html?v=1","./settings.js?v=2","./status.html","./status.js?v=7","./calls.html","./calls.js?v=2","./calls.css?v=1"];
 const STATIC_ASSET=/\.(?:html|css|js|webmanifest|svg|png|jpe?g|webp|ico|woff2?)$/i;
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
