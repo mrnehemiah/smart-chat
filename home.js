@@ -28,7 +28,8 @@ const homeMenuTranslations={
   en:{camera:"Camera",navigation:"Smart Chat navigation",filters:"Conversation filters",moreNewGroup:"New group",moreBroadcast:"Broadcast lists",moreDevices:"Linked devices",moreStarred:"Starred",moreReadAll:"Read all",moreEvents:"Events",moreSwitchAccount:"Switch account"},
   ar:{camera:"الكاميرا",navigation:"التنقل في Smart Chat",filters:"فلاتر المحادثات",moreNewGroup:"مجموعة جديدة",moreBroadcast:"قوائم البث",moreDevices:"الأجهزة المرتبطة",moreStarred:"المميزة بنجمة",moreReadAll:"قراءة الكل",moreEvents:"الأحداث",moreSwitchAccount:"تبديل الحساب"}
 };
-\nfunction homeText(key){const lang=window.SmartChatLanguage?.translationLanguage||window.SmartChatLanguage?.language||document.documentElement.lang||"en";return homeMenuTranslations[lang]?.[key]||homeExtraTranslations[lang]?.[key]||homeTranslations[lang]?.[key]||homeMenuTranslations.en[key]||homeExtraTranslations.en[key]||homeTranslations.en[key]||key;}
+
+function homeText(key){const lang=window.SmartChatLanguage?.translationLanguage||window.SmartChatLanguage?.language||document.documentElement.lang||"en";return homeMenuTranslations[lang]?.[key]||homeExtraTranslations[lang]?.[key]||homeTranslations[lang]?.[key]||homeMenuTranslations.en[key]||homeExtraTranslations.en[key]||homeTranslations.en[key]||key;}
 function applyHomeLanguage(){
  const welcome=$("#welcome-user");if(welcome){welcome.textContent=welcome.dataset.displayName?homeText("greeting")+", "+welcome.dataset.displayName:homeText("welcome");}
  const search=$("#search");if(search){search.placeholder=homeText("search");search.setAttribute("aria-label",homeText("search"));}
@@ -119,7 +120,7 @@ async function countUnreadForConversation(conversationId,joinedAt){
   const since=joinedAt||"1970-01-01T00:00:00.000Z";
   const [incoming,read]=await Promise.all([
     sb.from("messages").select("id",{count:"exact",head:true}).eq("conversation_id",conversationId).neq("sender_id",me).is("deleted_at",null).gte("created_at",since),
-    sb.from("message_receipts").select("message_id,messages!inner(conversation_id,sender_id,created_at)",{count:"exact",head:true}).eq("user_id",me).not("read_at","is",null).eq("messages.conversation_id",conversationId).neq("messages.sender_id",me).gte("messages.created_at",since)
+    sb.from("message_receipts").select("message_id,messages!inner(conversation_id,sender_id,created_at,deleted_at)",{count:"exact",head:true}).eq("user_id",me).not("read_at","is",null).eq("messages.conversation_id",conversationId).neq("messages.sender_id",me).gte("messages.created_at",since).is("messages.deleted_at",null)
   ]);
   if(incoming.error)throw incoming.error;
   if(read.error)throw read.error;
