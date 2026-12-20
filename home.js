@@ -154,42 +154,37 @@ refreshInbox();
 renderCustomFilterChips();
 
 
-// Home overflow menu: open/close independently from Settings navigation.
+// Home overflow menu actions connected to Supabase-backed pages and RPCs.
 const homeMoreButton=document.querySelector("#home-more-button");
 const homeMoreMenu=document.querySelector("#home-more-menu");
+function showMoreNotice(message,isError=false){
+ let toast=document.querySelector("#home-more-notice");
+ if(!toast){toast=document.createElement("div");toast.id="home-more-notice";toast.setAttribute("role","status");toast.style.cssText="position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:120;background:#17251e;color:#fff;padding:12px 16px;border-radius:12px;max-width:88vw;font-size:13px;box-shadow:0 8px 24px #0003;text-align:center";document.body.appendChild(toast);}
+ toast.textContent=message;toast.style.background=isError?"#8b2c25":"#17251e";toast.hidden=false;
+ clearTimeout(window.__homeMoreNoticeTimer);window.__homeMoreNoticeTimer=setTimeout(()=>{toast.hidden=true;},3500);
+}
 if(homeMoreButton&&homeMoreMenu){
- homeMoreButton.addEventListener("click",event=>{
-  event.preventDefault();event.stopPropagation();
-  const open=homeMoreMenu.classList.contains("hidden");
-  homeMoreMenu.classList.toggle("hidden",!open);
-  homeMoreButton.setAttribute("aria-expanded",String(open));
- });
- document.addEventListener("click",event=>{
-  if(!event.target.closest("#home-more-button")&&!event.target.closest("#home-more-menu")){
-   homeMoreMenu.classList.add("hidden");homeMoreButton.setAttribute("aria-expanded","false");
+ homeMoreButton.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const open=homeMoreMenu.classList.contains("hidden");homeMoreMenu.classList.toggle("hidden",!open);homeMoreButton.setAttribute("aria-expanded",String(open));});
+ document.addEventListener("click",event=>{if(!event.target.closest("#home-more-button")&&!event.target.closest("#home-more-menu")){homeMoreMenu.classList.add("hidden");homeMoreButton.setAttribute("aria-expanded","false");}});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"){homeMoreMenu.classList.add("hidden");homeMoreButton.setAttribute("aria-expanded","false");homeMoreButton.focus();}});
+ homeMoreMenu.addEventListener("click",async event=>{
+  const item=event.target.closest("[data-home-more]");if(!item)return;
+  const action=item.dataset.homeMore;homeMoreMenu.classList.add("hidden");homeMoreButton.setAttribute("aria-expanded","false");
+  if(action==="broadcast"){location.href="./broadcast.html";return;}
+  if(action==="devices"){location.href="./devices.html";return;}
+  if(action==="starred"){location.href="./starred.html";return;}
+  if(action==="events"){location.href="./events.html";return;}
+  if(action==="read-all"){
+   item.disabled=true;
+   try{const{data,error}=await sb.rpc("mark_all_messages_read");if(error)throw error;await refreshInbox();showMoreNotice("All messages marked as read ("+Number(data||0)+" receipts updated).");}
+   catch(error){showMoreNotice(error?.message||"Could not mark messages as read.",true);}
+   finally{item.disabled=false;}
+   return;
   }
- });
- document.addEventListener("keydown",event=>{
-  if(event.key==="Escape"){homeMoreMenu.classList.add("hidden");homeMoreButton.setAttribute("aria-expanded","false");homeMoreButton.focus();}
- });
- homeMoreMenu.addEventListener("click",event=>{
-  const item=event.target.closest("[data-home-more]");
-  if(!item)return;
-  homeMoreMenu.classList.add("hidden");homeMoreButton.setAttribute("aria-expanded","false");
-  const messages={
-   broadcast:"Broadcast lists need their secure list-management backend.",
-   devices:"Linked-device pairing and session management are not enabled yet.",
-   starred:"Starred messages need the message-saving backend integration.",
-   "read-all":"Read all needs the message-receipt integration.",
-   events:"Events need the shared conversation-events backend."
-  };
-  const message=messages[item.dataset.homeMore];
-  if(message){
-   let toast=document.querySelector("#home-more-notice");
-   if(!toast){toast=document.createElement("div");toast.id="home-more-notice";toast.setAttribute("role","status");toast.style.cssText="position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:120;background:#17251e;color:#fff;padding:12px 16px;border-radius:12px;max-width:88vw;font-size:13px;box-shadow:0 8px 24px #0003;text-align:center";document.body.appendChild(toast);}
-   toast.textContent=message;toast.hidden=false;
-   clearTimeout(window.__homeMoreNoticeTimer);
-   window.__homeMoreNoticeTimer=setTimeout(()=>{toast.hidden=true;},3200);
+  if(action==="switch-account"){
+   if(!confirm("Sign out of this account and return to sign in?"))return;
+   const{error}=await sb.auth.signOut();if(error){showMoreNotice(error.message,true);return;}
+   location.replace("./index.html");
   }
  });
 }
