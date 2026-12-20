@@ -255,10 +255,6 @@ grant select on public.user_devices to authenticated;
 create policy "Users view their registered devices"
 on public.user_devices for select to authenticated
 using (user_id = (select auth.uid()));
-create policy "Users register their own devices"
-on public.user_devices for insert to authenticated
-with check (user_id = (select auth.uid()));
-create policy "Users update their own device records"
-on public.user_devices for update to authenticated
-using (user_id = (select auth.uid()))
-with check (user_id = (select auth.uid()));
+-- Deliberately no INSERT/UPDATE/DELETE policy or grant yet.
+-- Device enrollment and revocation must be implemented through a verified
+-- pairing flow; this migration exposes only the owner's read-only device list.
