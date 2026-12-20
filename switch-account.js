@@ -7,6 +7,7 @@ const storage={getItem:k=>localStorage.getItem(k)??sessionStorage.getItem(k),set
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage}});
 const $=s=>document.querySelector(s);
 const state={session:null,profile:null,accounts:[],phone:"",otpSent:false,busy:false,mode:"add",targetId:null};
+state.accounts=readAccounts();
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function phoneOf(user){return user?.phone||user?.user_metadata?.phone_number||user?.user_metadata?.phone||"";}
 function labelOf(user,profile){return profile?.display_name||user?.user_metadata?.display_name||user?.user_metadata?.full_name||user?.email||user?.phone||"Smart Chat account";}
