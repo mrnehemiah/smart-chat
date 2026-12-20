@@ -1369,3 +1369,11 @@ body.home-body:has(.chat-shell){
 
 /* Read receipt color only: orange when the message has been read. */
 .receipt-status.is-read{border-color:#FF8A00;color:#FF8A00}
+
+/* WhatsApp-style Home overflow menu */
+.home-more-menu{min-width:230px;max-width:min(82vw,300px);padding:8px 0;background:#fff;border:1px solid #edf0ee;border-radius:16px;box-shadow:0 10px 32px #10251a24;overflow:hidden;z-index:80}
+.home-more-menu .home-more-item{width:100%;min-height:54px;padding:0 18px;display:flex;align-items:center;gap:15px;border:0;background:#fff;color:#18221d;text-decoration:none;text-align:left;font:inherit;font-size:15px;font-weight:550;cursor:pointer}
+.home-more-menu .home-more-item:active,.home-more-menu .home-more-item:focus-visible{background:#f1f7f3;outline:none}
+.home-more-menu .home-more-item svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#34483d}
+.home-more-menu .home-more-item span{flex:1}
+.home-more-menu .home-account-dot{width:9px;height:9px;border-radius:50%;background:#19a765;flex:none}
