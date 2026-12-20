@@ -2,3 +2,6 @@ project_id = "sbgppsuvajxvphuuzgbh"
 
 [functions.match-contacts]
 verify_jwt = false
+
+[functions.linked-device-pair]
+verify_jwt = false
