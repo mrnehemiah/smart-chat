@@ -187,16 +187,25 @@ alter table public.channel_messages
   foreign key (channel_id, forwarded_from_id)
   references public.channel_messages(channel_id, id) on delete set null (forwarded_from_id);
 
--- Only moderators may emit system notices; ordinary members cannot forge them.
-create or replace function private.guard_community_system_message()
+-- Validate channel media ownership and prevent forged system notices.
+create or replace function private.guard_community_channel_message()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_community_id uuid;
 begin
+  if new.message_type in ('image','video','audio','file') then
+    if new.media_path is null
+       or (storage.foldername(new.media_path))[1] is distinct from new.sender_id::text then
+      raise exception 'Channel media must be stored in the sender own folder';
+    end if;
+  elsif new.media_path is not null then
+    raise exception 'Only media messages may reference a storage object';
+  end if;
+
   if new.message_type = 'system' then
     select ch.community_id into v_community_id
     from public.community_channels ch
@@ -209,12 +218,32 @@ begin
   end if;
   return new;
 end;
-$;
-revoke all on function private.guard_community_system_message() from public, anon, authenticated;
+$$;
+revoke all on function private.guard_community_channel_message() from public, anon, authenticated;
 drop trigger if exists channel_messages_guard_system_type on public.channel_messages;
-create trigger channel_messages_guard_system_type
-before insert or update of message_type on public.channel_messages
-for each row execute function private.guard_community_system_message();
+drop trigger if exists channel_messages_guard_media_owner on public.channel_messages;
+create trigger channel_messages_guard_media_owner
+before insert or update of message_type, media_path, sender_id, channel_id
+on public.channel_messages
+for each row execute function private.guard_community_channel_message();
+
+-- Reuse the existing private chat-media bucket. Upload remains restricted by
+-- the existing own-folder INSERT policy; this adds read access only for active
+-- Community members when the object is attached to a live channel message.
+drop policy if exists "community members read channel media" on storage.objects;
+create policy "community members read channel media"
+  on storage.objects for select to authenticated
+  using (
+    bucket_id = 'chat-media'
+    and exists (
+      select 1
+      from public.channel_messages m
+      join public.community_channels ch on ch.id = m.channel_id
+      where m.media_path = storage.objects.name
+        and m.deleted_at is null
+        and (select private.is_community_member(ch.community_id))
+    )
+  );
 
 -- 4) Per-channel message reactions and delivery/read receipts.
 create table if not exists public.channel_message_reactions (
