@@ -888,3 +888,67 @@ button,input{font:inherit}.page{width:min(100%,460px);margin:auto}.brand{text-al
 
 /* WhatsApp-style unread indicator in the conversation list */
 .chat-unread-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-right:7px;border-radius:999px;background:#168b5d;color:#fff;font-size:10px;font-weight:800;line-height:18px;vertical-align:middle}
+
+
+/* Smart Chat premium home page — responsive layout and metallic controls */
+.home-body{display:block;min-height:100svh;padding:0;background:radial-gradient(ellipse at 50% -12%,#e2f5eb 0,transparent 46%),linear-gradient(145deg,#f5faf7,#edf4f0)}
+.home-shell{width:min(100%,680px);min-height:100svh;margin:0 auto;padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);box-shadow:0 0 55px rgba(23,72,50,.07);overflow:hidden}
+.home-header{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 11px;background:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.96) 100%)}
+.home-brand{min-width:0;flex:1}
+.home-wordmark{justify-content:flex-start;font-size:clamp(25px,7vw,30px);letter-spacing:-.075em;line-height:1}
+.home-header p{margin:5px 0 0;color:#8b9a92;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none}
+.home-actions>a,.home-actions>button{width:36px;height:36px;min-width:36px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.95);border-radius:13px;background:linear-gradient(145deg,#fff 0%,#e7eee9 48%,#d3ded7 100%);color:#087e5c;text-decoration:none;box-shadow:0 4px 9px rgba(21,64,43,.13),inset 0 1px 1px #fff,inset 0 -2px 3px rgba(35,66,49,.12);transition:transform .2s,box-shadow .2s}
+.home-actions>a:active,.home-actions>button:active{transform:translateY(2px) scale(.95);box-shadow:inset 0 2px 4px rgba(35,66,49,.15)}
+.home-actions svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 2px 1px rgba(20,58,39,.2))}
+.home-actions #profile-button{width:38px;height:38px;min-width:38px;border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#e4f6eb,#c6e8d4);color:#087e5c;font-size:17px;font-weight:800}
+.home-actions #profile-button img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.home-actions #profile-button .profile-button-initial{display:grid;place-items:center;width:100%;height:100%}
+.home-search{height:47px;margin:8px 16px 14px;padding:0 14px;display:flex;align-items:center;gap:10px;border:1px solid #e5eee8;border-radius:16px;background:linear-gradient(145deg,#f8fbf9,#eff6f1);color:#087e5c;box-shadow:inset 0 1px 2px rgba(20,65,43,.025)}
+.home-search svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.home-search input{width:100%;height:100%;border:0;outline:0;background:transparent;font-size:13px;color:#17382e}
+.home-search input::placeholder{color:#91a097}
+.home-filter{display:flex;gap:8px;overflow-x:auto;padding:0 16px 13px;border-bottom:1px solid #edf2ee;scrollbar-width:none}
+.home-filter::-webkit-scrollbar{display:none}
+.filter-chip{flex:none;min-height:34px;padding:0 14px;border:1px solid #e5eee8;border-radius:18px;background:#fff;color:#7d8d84;font-size:11px;font-weight:650;box-shadow:0 2px 5px rgba(20,65,43,.025);transition:all .2s}
+.filter-chip.active{border-color:#cce9d8;background:linear-gradient(145deg,#eaf8ef,#dff2e6);color:#087e5c;font-weight:800;box-shadow:0 3px 8px rgba(12,126,85,.08)}
+.home-content{min-height:250px;padding:8px 15px 20px}
+.home-content .loading-state{padding:68px 10px;color:#87988e}
+.loading-mark{font-size:28px;letter-spacing:-.06em}
+.chat-row{min-height:76px;gap:12px;padding:11px 3px;border-bottom:1px solid #edf2ee;background:transparent;transition:background .18s}
+.chat-row:active{background:#f4faf6}
+.chat-avatar{width:49px;height:49px;flex:none;border:1px solid rgba(255,255,255,.95);box-shadow:0 4px 10px rgba(20,65,43,.12),inset 0 1px 1px rgba(255,255,255,.9);overflow:hidden;font-weight:800}
+.chat-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.chat-info{gap:5px}
+.chat-info strong{font-size:13px;font-weight:780;letter-spacing:-.01em;color:#203b30}
+.chat-info small{font-size:11px;line-height:1.35;color:#829188;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-time{flex:none;align-self:flex-start;padding-top:4px;font-size:10px;font-variant-numeric:tabular-nums;color:#8c9b92}
+.chat-unread-badge{min-width:19px;height:19px;margin-right:0;margin-bottom:5px;font-size:10px;box-shadow:0 2px 5px rgba(22,139,93,.2)}
+.empty-chat{padding:58px 24px 42px}
+.empty-chat-icon{border:1px solid #fff;box-shadow:0 9px 20px rgba(20,100,65,.12),inset 0 1px 1px #fff}
+.empty-chat h2{font-size:19px;letter-spacing:-.035em}
+.home-shell .bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,680px);height:calc(78px + env(safe-area-inset-bottom));bottom:0;border-radius:24px 24px 0 0;padding:7px 9px calc(7px + env(safe-area-inset-bottom));gap:5px}
+.home-shell .bottom-nav .nav-item{min-height:59px;border-radius:16px}
+.home-shell .bottom-nav .nav-item svg{width:22px;height:22px}
+.home-shell .bottom-nav .nav-item small{font-size:9px}
+.home-shell .bottom-nav .nav-item.active{transform:translateY(-4px)}
+@media(min-width:681px){
+ .home-shell{border-left:1px solid #e9f0eb;border-right:1px solid #e9f0eb}
+ .home-header{padding:21px 24px 13px}
+ .home-search{margin-inline:22px}
+ .home-filter{padding-inline:22px}
+ .home-content{padding-inline:22px}
+ .home-shell .bottom-nav{border-radius:22px 22px 0 0}
+}
+@media(max-width:390px){
+ .home-header{padding-inline:10px;gap:6px}
+ .home-actions{gap:4px}
+ .home-actions>a,.home-actions>button{width:32px;height:34px;min-width:32px;border-radius:11px}
+ .home-actions #profile-button{width:35px;height:35px;min-width:35px}
+ .home-wordmark{font-size:25px}
+ .home-header p{font-size:10px}
+ .home-shell .bottom-nav{padding-inline:6px;gap:3px}
+ .home-shell .bottom-nav .nav-item small{font-size:8px}
+ .home-shell .bottom-nav .nav-item svg{width:20px;height:20px}
+}
+@media(prefers-reduced-motion:reduce){.home-actions>a,.home-actions>button,.chat-row,.filter-chip{transition:none!important}}
