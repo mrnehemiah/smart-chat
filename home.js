@@ -334,19 +334,105 @@ async function showStarredMessages(){
  host.querySelectorAll("[data-unstar]").forEach(b=>b.onclick=async()=>{const {error}=await sb.from("starred_messages").delete().eq("user_id",me).eq("message_id",b.dataset.unstar);if(error)showMoreNotice(error.message);else b.closest(".person-result").remove();});
 }
 async function showChatEvents(){
- const d=openMoreDialog(homeText("moreEvents"),'<button class="primary-button" id="event-new">+ '+esc(homeText("createEvent"))+'</button><div id="event-list" class="filter-chat-list">…</div>');const host=d.querySelector("#event-list");
- const ids=[...new Set(conversations.map(c=>c.id))];if(!ids.length){host.textContent=homeText("noEventChats");return;}
- const {data:events,error}=await sb.from("chat_events").select("id,title,description,location,starts_at,conversation_id,created_by").in("conversation_id",ids).order("starts_at",{ascending:true}).limit(100);
- if(error){host.textContent=error.message;return;}
- const names=new Map(conversations.map(c=>[c.id,c.type==="group"?(c.title||homeText("group")):(c.person?.display_name||c.person?.username||homeText("personalChat"))]));
- host.innerHTML=(events||[]).map(x=>'<div class="person-result"><span class="chat-info"><strong>'+esc(x.title)+'</strong><small>'+esc(new Date(x.starts_at).toLocaleString())+' · '+esc(names.get(x.conversation_id)||"")+'</small></span><button type="button" data-event-rsvp="'+esc(x.id)+'">'+esc(homeText("eventGoing"))+'</button><button type="button" data-event-chat="'+esc(x.conversation_id)+'">'+esc(homeText("openChat"))+'</button></div>').join("")||'<p class="search-prompt">'+esc(homeText("noEvents"))+'</p>';
- host.querySelectorAll("[data-event-chat]").forEach(b=>b.onclick=()=>location.href="./chat.html?id="+encodeURIComponent(b.dataset.eventChat));
- host.querySelectorAll("[data-event-rsvp]").forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await sb.from("chat_event_responses").upsert({event_id:b.dataset.eventRsvp,user_id:me,response:"going"},{onConflict:"event_id,user_id"});b.disabled=false;if(error)showMoreNotice(error.message);else{b.textContent=homeText("eventGoingSaved");}});
- d.querySelector("#event-new").onclick=()=>{
-  const options=conversations.map(c=>{const name=c.type==="group"?(c.title||homeText("group")):(c.person?.display_name||c.person?.username||homeText("personalChat"));return '<option value="'+esc(c.id)+'">'+esc(name)+'</option>';}).join("");
-  const form=openMoreDialog(homeText("createEvent"),'<form id="event-form" class="event-create-form"><label>'+esc(homeText("eventTitle"))+'<input id="event-title" maxlength="120" required></label><label>'+esc(homeText("eventDate"))+'<input id="event-date" type="datetime-local" required></label><label>'+esc(homeText("eventLocation"))+'<input id="event-location" maxlength="300"></label><label>'+esc(homeText("eventDescription"))+'<textarea id="event-description" maxlength="2000"></textarea></label><label>'+esc(homeText("eventChat"))+'<select id="event-conversation" required>'+options+'</select></label><button class="primary-button" type="submit">'+esc(homeText("saveEvent"))+'</button></form>');
-  form.querySelector("#event-form").onsubmit=async e=>{e.preventDefault();const date=new Date(form.querySelector("#event-date").value);if(Number.isNaN(date.getTime())||date<=new Date()){showMoreNotice(homeText("eventDateInvalid"));return;}const {error}=await sb.from("chat_events").insert({conversation_id:form.querySelector("#event-conversation").value,created_by:me,title:form.querySelector("#event-title").value.trim(),starts_at:date.toISOString(),location:form.querySelector("#event-location").value.trim(),description:form.querySelector("#event-description").value.trim()});if(error)showMoreNotice(error.message);else await showChatEvents();};
+ const T={
+  create:"Create event",empty:"No events yet. Create an event in one of your conversations.",
+  noChats:"You need a conversation before you can create an event.",upcoming:"Upcoming",past:"Past",
+  all:"All events",title:"Event title",start:"Start date and time",end:"End date and time (optional)",
+  location:"Location (optional)",description:"Description (optional)",conversation:"Share in conversation",
+  save:"Save event",update:"Save changes",cancel:"Cancel",going:"Going",maybe:"Maybe",
+  notGoing:"Can't go",attendees:"Attendees",openChat:"Open chat",details:"Event details",
+  edit:"Edit event",delete:"Delete event",share:"Share event",calendar:"Add to calendar",
+  close:"Close",rsvpSaved:"Your response has been saved.",created:"Event created.",
+  updated:"Event updated.",deleted:"Event deleted.",confirmDelete:"Delete this event? This cannot be undone.",
+  invalidDate:"Choose a valid future start date and an end time after the start.",
+  selectConversation:"Choose a conversation",noAttendees:"No responses yet",
+  creator:"Created by you",eventIn:"In",loading:"Loading events…",failed:"Could not load events: ",
+  goingCount:"going",maybeCount:"maybe",notGoingCount:"can't go",shareFallback:"Event details copied.",
+  event:"Event",date:"Date",time:"Time",place:"Location",descriptionLabel:"Description",
+  invite:"Invite people through the conversation"
  };
+ const dateText=value=>value?new Date(value).toLocaleString([], {dateStyle:"medium",timeStyle:"short"}):"";
+ const localInput=value=>{if(!value)return "";const d=new Date(value);const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());};
+ const ids=[...new Set(conversations.map(c=>c.id))];
+ const names=new Map(conversations.map(c=>[c.id,c.type==="group"?(c.title||homeText("group")):(c.person?.display_name||c.person?.username||"Direct chat")]));
+ const root=openMoreDialog(homeText("moreEvents"),'<div class="events-shell"><div class="events-toolbar"><div><p class="events-eyebrow">SMART CHAT</p><h3>Events</h3><p class="events-subtitle">Plan together. Stay in sync.</p></div><button type="button" class="events-create-button" id="event-new"><span>＋</span> Create</button></div><div class="events-tabs" role="tablist"><button type="button" class="active" data-event-filter="upcoming">Upcoming</button><button type="button" data-event-filter="past">Past</button><button type="button" data-event-filter="all">All</button></div><div id="event-list" class="events-list" aria-live="polite"><p class="events-loading">Loading events…</p></div></div>');
+ const list=root.querySelector("#event-list");
+ let eventRows=[],responseRows=[],filter="upcoming";
+ const eventById=id=>eventRows.find(x=>x.id===id);
+ const counts=id=>{const rows=responseRows.filter(x=>x.event_id===id);return {going:rows.filter(x=>x.response==="going").length,interested:rows.filter(x=>x.response==="interested").length,not_going:rows.filter(x=>x.response==="not_going").length,mine:rows.find(x=>x.user_id===me)?.response||""};};
+ function render(){
+  const now=Date.now();
+  const visible=eventRows.filter(x=>filter==="all"||(filter==="past"?new Date(x.starts_at).getTime()<now:new Date(x.starts_at).getTime()>=now));
+  if(!visible.length){list.innerHTML='<div class="events-empty"><span class="events-empty-icon">✦</span><strong>'+ (filter==="past"?"No past events":T.empty) +'</strong><p>Events you create in chats and groups will appear here.</p></div>';return;}
+  list.innerHTML=visible.map(x=>{
+   const c=counts(x.id),past=new Date(x.starts_at).getTime()<now;
+   const month=new Date(x.starts_at).toLocaleDateString([],{month:"short"}),day=new Date(x.starts_at).toLocaleDateString([],{day:"2-digit"});
+   const response=c.mine==="going"?T.going:c.mine==="interested"?T.maybe:c.mine==="not_going"?T.notGoing:"RSVP";
+   return '<button type="button" class="event-card" data-event-detail="'+esc(x.id)+'"><span class="event-date-tile"><small>'+esc(month)+'</small><strong>'+esc(day)+'</strong></span><span class="event-card-main"><strong>'+esc(x.title)+'</strong><small>'+esc(dateText(x.starts_at))+'</small><small>'+esc(names.get(x.conversation_id)||"Conversation")+'</small><span class="event-card-meta"><span>'+c.going+' going</span><span>'+c.interested+' maybe</span></span></span><span class="event-card-side"><span class="event-rsvp-pill '+(c.mine||"")+'">'+esc(response)+'</span><span class="event-card-chevron">›</span></span></button>';
+  }).join("");
+  list.querySelectorAll("[data-event-detail]").forEach(b=>b.onclick=()=>showDetails(b.dataset.eventDetail));
+ }
+ async function reload(){
+  if(!ids.length){eventRows=[];responseRows=[];list.innerHTML='<div class="events-empty"><span class="events-empty-icon">✦</span><strong>'+T.noChats+'</strong></div>';return;}
+  list.innerHTML='<p class="events-loading">'+T.loading+'</p>';
+  const {data,error}=await sb.from("chat_events").select("id,title,description,location,starts_at,ends_at,conversation_id,created_by,created_at").in("conversation_id",ids).order("starts_at",{ascending:true}).limit(200);
+  if(error){list.textContent=T.failed+error.message;return;}
+  eventRows=data||[];
+  const eventIds=eventRows.map(x=>x.id);
+  if(eventIds.length){const {data:responses,error:re}=await sb.from("chat_event_responses").select("event_id,user_id,response").in("event_id",eventIds);if(re){list.textContent=T.failed+re.message;return;}responseRows=responses||[];}else responseRows=[];
+  render();
+ }
+ async function setResponse(eventId,response,button){
+  if(button)button.disabled=true;
+  const {error}=await sb.from("chat_event_responses").upsert({event_id:eventId,user_id:me,response},{onConflict:"event_id,user_id"});
+  if(error){showMoreNotice(error.message);if(button)button.disabled=false;return;}
+  await reload();showMoreNotice(T.rsvpSaved);
+  if(root.classList.contains("hidden"))return;
+  await showDetails(eventId);
+ }
+ function eventForm(existing){
+  const isEdit=!!existing;
+  const options=conversations.map(c=>'<option value="'+esc(c.id)+'" '+(existing?.conversation_id===c.id?"selected":"")+'>'+esc(names.get(c.id)||"Conversation")+'</option>').join("");
+  const form=openMoreDialog(isEdit?T.edit:T.create,'<form id="event-form" class="event-create-form events-form"><label>'+T.title+'<input id="event-title" maxlength="120" required value="'+esc(existing?.title||"")+'"></label><label>'+T.start+'<input id="event-date" type="datetime-local" required value="'+esc(localInput(existing?.starts_at))+'"></label><label>'+T.end+'<input id="event-end" type="datetime-local" value="'+esc(localInput(existing?.ends_at))+'"></label><label>'+T.location+'<input id="event-location" maxlength="300" value="'+esc(existing?.location||"")+'"></label><label>'+T.description+'<textarea id="event-description" maxlength="2000">'+esc(existing?.description||"")+'</textarea></label><label>'+T.conversation+'<select id="event-conversation" required '+(isEdit?"disabled":"")+'>'+options+'</select></label><button class="primary-button" type="submit">'+(isEdit?T.update:T.save)+'</button><button class="events-secondary-button" type="button" id="event-form-cancel">'+T.cancel+'</button></form>');
+  const formEl=form.querySelector("#event-form");
+  form.querySelector("#event-form-cancel").onclick=()=>showChatEvents();
+  formEl.onsubmit=async e=>{
+   e.preventDefault();const startDate=new Date(form.querySelector("#event-date").value),endRaw=form.querySelector("#event-end").value,endDate=endRaw?new Date(endRaw):null;
+   if(Number.isNaN(startDate.getTime())||startDate<=new Date()||(endDate&&(Number.isNaN(endDate.getTime())||endDate<=startDate))){showMoreNotice(T.invalidDate);return;}
+   const payload={title:form.querySelector("#event-title").value.trim(),starts_at:startDate.toISOString(),ends_at:endDate?endDate.toISOString():null,location:form.querySelector("#event-location").value.trim(),description:form.querySelector("#event-description").value.trim()};
+   const button=form.querySelector('[type="submit"]');button.disabled=true;
+   const result=isEdit?await sb.from("chat_events").update(payload).eq("id",existing.id):await sb.from("chat_events").insert({...payload,conversation_id:form.querySelector("#event-conversation").value,created_by:me});
+   button.disabled=false;
+   if(result.error){showMoreNotice(result.error.message);return;}
+   showMoreNotice(isEdit?T.updated:T.created);await reload();
+   if(isEdit)await showDetails(existing.id);else render();
+  };
+ }
+ async function showDetails(id){
+  const x=eventById(id);if(!x)return;
+  const c=counts(id),canManage=x.created_by===me;
+  const attendees=responseRows.filter(r=>r.event_id===id);
+  let attendeeNames=[];
+  if(attendees.length){const userIds=[...new Set(attendees.map(a=>a.user_id))];const {data:profiles}=await sb.from("public_profiles").select("id,display_name,username,avatar_url").in("id",userIds);const byId=new Map((profiles||[]).map(p=>[p.id,p]));attendeeNames=attendees.map(a=>({response:a.response,profile:byId.get(a.user_id)}));}
+  const body='<div class="event-detail"><div class="event-detail-hero"><span class="event-detail-symbol">✦</span><div><p class="events-eyebrow">SMART CHAT EVENT</p><h3>'+esc(x.title)+'</h3><span>'+esc(names.get(x.conversation_id)||"Conversation")+'</span></div></div><div class="event-detail-facts"><div><span>◷</span><p><small>Starts</small><strong>'+esc(dateText(x.starts_at))+'</strong></p></div>'+(x.ends_at?'<div><span>⌁</span><p><small>Ends</small><strong>'+esc(dateText(x.ends_at))+'</strong></p></div>':"")+(x.location?'<div><span>⌖</span><p><small>Location</small><strong>'+esc(x.location)+'</strong></p></div>':"")+(x.description?'<div><span>≡</span><p><small>Description</small><strong>'+esc(x.description)+'</strong></p></div>':"")+'</div><div class="event-rsvp-section"><strong>Your response</strong><div class="event-rsvp-actions"><button type="button" data-response="going" class="'+(c.mine==="going"?"selected":"")+'">✓ Going</button><button type="button" data-response="interested" class="'+(c.mine==="interested"?"selected":"")+'">Maybe</button><button type="button" data-response="not_going" class="'+(c.mine==="not_going"?"selected":"")+'">Can’t go</button></div></div><div class="event-attendee-summary"><strong>Responses</strong><span>'+c.going+' going · '+c.interested+' maybe · '+c.not_going+' can’t go</span></div><div class="event-attendee-list">'+(attendeeNames.map(a=>'<div><span class="event-attendee-avatar">'+esc((a.profile?.display_name||a.profile?.username||"?").slice(0,1).toUpperCase())+'</span><span><strong>'+esc(a.profile?.display_name||a.profile?.username||"Smart Chat member")+'</strong><small>'+esc(a.response==="going"?"Going":a.response==="interested"?"Maybe":"Can’t go")+'</small></span></div>').join("")||'<p>'+T.noAttendees+'</p>')+'</div><div class="event-detail-actions"><button type="button" data-event-share>↗ '+T.share+'</button><button type="button" data-event-calendar>▣ '+T.calendar+'</button><button type="button" data-event-open>▤ '+T.openChat+'</button>'+(canManage?'<button type="button" data-event-edit>✎ '+T.edit+'</button><button type="button" class="danger" data-event-delete>⌫ '+T.delete+'</button>':"")+'</div></div>';
+  const detail=openMoreDialog(T.details,body);
+  detail.querySelectorAll("[data-response]").forEach(b=>b.onclick=()=>setResponse(id,b.dataset.response,b));
+  detail.querySelector("[data-event-open]").onclick=()=>location.href="./chat.html?id="+encodeURIComponent(x.conversation_id);
+  detail.querySelector("[data-event-edit]")?.addEventListener("click",()=>eventForm(x));
+  detail.querySelector("[data-event-delete]")?.addEventListener("click",async()=>{if(!confirm(T.confirmDelete))return;const {error}=await sb.from("chat_events").delete().eq("id",id);if(error){showMoreNotice(error.message);return;}showMoreNotice(T.deleted);await showChatEvents();});
+  detail.querySelector("[data-event-share]").onclick=async()=>{
+   const shareText=x.title+"\\n"+dateText(x.starts_at)+(x.location?"\\n"+x.location:"")+"\\n"+(x.description||"");
+   try{if(navigator.share)await navigator.share({title:x.title,text:shareText,url:location.origin+"/chat.html?id="+encodeURIComponent(x.conversation_id)});else{await navigator.clipboard.writeText(shareText);showMoreNotice(T.shareFallback);}}catch(err){if(err?.name!=="AbortError")showMoreNotice(err.message||T.shareFallback);}
+  };
+  detail.querySelector("[data-event-calendar]").onclick=()=>{
+   const stamp=v=>new Date(v).toISOString().replace(/[-:]/g,"").replace(/\\.\\d{3}/,"");
+   const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Smart Chat//Events//EN","BEGIN:VEVENT","UID:"+x.id+"@smart-chat","DTSTAMP:"+stamp(new Date()),"DTSTART:"+stamp(x.starts_at),...(x.ends_at?["DTEND:"+stamp(x.ends_at)]:[]),"SUMMARY:"+x.title.replace(/[\\,;\\\\]/g,"\\\\$&"),...(x.location?["LOCATION:"+x.location.replace(/[\\,;\\\\]/g,"\\\\$&")]:[]),...(x.description?["DESCRIPTION:"+x.description.replace(/[\\,;\\\\]/g,"\\\\$&")]:[]),"END:VEVENT","END:VCALENDAR"].join("\\r\\n");
+   const url=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="smart-chat-event.ics";a.click();URL.revokeObjectURL(url);
+  };
+ }
+ root.querySelectorAll("[data-event-filter]").forEach(b=>b.onclick=()=>{filter=b.dataset.eventFilter;root.querySelectorAll("[data-event-filter]").forEach(x=>x.classList.toggle("active",x===b));render();});
+ root.querySelector("#event-new").onclick=()=>{if(!ids.length){showMoreNotice(T.noChats);return;}eventForm(null);};
+ await reload();
 }
 async function showLinkedDevices(){ location.href="./linked-devices.html"; }
 $("#home-more-menu").addEventListener("click",async e=>{
