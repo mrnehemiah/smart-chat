@@ -1,0 +1,58 @@
+# Smart Chat Community Phase 2 — Backend design
+
+**Status:** proposal / draft only. Nothing in this document has been applied to Supabase production.
+
+## Existing architecture verified
+
+The connected Smart Chat project already has:
+- `community_groups`, `community_members`, `community_channels`, join requests, invites, bans, reports, audit logs and channel messages.
+- `conversations` with `type = direct | group`, `conversation_members`, and `messages`.
+- Existing message media fields for image/video/audio/file/location, reply/forward pointers, edited/deleted timestamps, reactions and receipts.
+- RLS enabled on the relevant existing tables.
+
+The important gap is that a Community currently has channel chat but no relational link to a real `conversations.type='group'` conversation.
+
+## Phase 2 scope
+
+1. **Nested Community Groups** — add `community_conversations` to link existing group conversations to a Community and optionally a channel. The first implementation limits group creation to Community owner/admin/moderator. Conversation membership stays separate: Community membership alone does not grant access to the linked group's message history.
+2. **Channel media** — extend channel messages to support text/image/video/audio/file/location/system, captions, reply and forward references. Reuse the existing chat media architecture only after bucket and storage RLS review.
+3. **Channel interactions** — channel message reactions and per-user delivered/read receipts.
+4. **Community events** — create, update, list and delete scheduled events with moderator authorization.
+5. **Realtime** — publish only the tables the client actually subscribes to after verifying the current publication and Realtime RLS behavior.
+
+## Security model
+
+- All new public tables must have RLS enabled.
+- Community link metadata is readable only by active Community members.
+- Linked group message access remains governed by existing `conversation_members` policies.
+- No client-side direct writes to the Community/group link table; create via a checked RPC.
+- RPC validates `auth.uid()`, Community role, group name, and channel ownership. Public execute is revoked from `PUBLIC` and `anon`; only `authenticated` receives execute.
+- Events are readable by active Community members; create/update/delete is restricted to owner/admin/moderator.
+- Reaction inserts require the acting user to be a Community member and the target message to be live.
+- Receipt rows are scoped to the current user.
+- Do not expose service-role credentials to the browser.
+
+## Deliberately not included yet
+
+- Automatic adding of all Community members to every nested group (that would silently expose group message history).
+- Automatic storage bucket creation or broad Storage policies.
+- Changing existing Auth, existing RLS policies, or production settings.
+- Invite revocation UI/RPC until existing invite security helpers are reviewed.
+- Community-wide E2E encryption claims; encryption requires a separate key-management and device protocol design.
+
+## Required test matrix before production
+
+- Non-member cannot list Community group links, read channel messages, or create groups/events.
+- Active member can see Community group metadata but cannot read a linked group's messages unless added to `conversation_members`.
+- Owner/admin/moderator can create a linked group; ordinary member cannot.
+- Direct conversations cannot be linked; a channel from another Community cannot be attached.
+- Removed/banned users lose Community channel/event access immediately.
+- Reactions cannot be inserted for deleted messages or by another user's identity.
+- Users can only read/update their own delivery/read receipts.
+- Media-only message, captioned media, reply, forward, and all allowed message types pass constraints.
+- Existing direct/group conversations, receipts, reactions, calls and Communities continue to work.
+- Verify RLS, function grants, Storage policies, indexes, Realtime publication and Supabase advisors.
+
+## Migration handling
+
+The repository currently has Supabase config but no checked-in migration history directory on the feature branch. The connected database has existing migrations through `20261219034256`. Before implementation, pull/sync the existing migration history, create a new migration using `supabase migration new community_phase2_linked_groups_media_events`, then move the reviewed SQL into that generated file. Do not apply this proposal as-is.
