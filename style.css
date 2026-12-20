@@ -1385,3 +1385,6 @@ body.home-body:has(.chat-shell){
 .home-more-menu .home-account-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#43d89d;box-shadow:0 0 9px rgba(67,216,157,.65)}
 @media(max-width:380px){.home-more-menu{right:12px!important;min-width:246px!important}.home-more-menu .home-more-item{min-height:51px}}
 @media(prefers-reduced-motion:reduce){.home-more-menu .home-more-item{transition:none!important}}
+
+/* Broadcast list rows in the Chats inbox */
+.broadcast-chat-avatar{background:linear-gradient(145deg,#d9f7e7,#a6dfc2)!important;color:#087a53!important;font-weight:900;font-size:20px;border:1px solid #c7ebd5}.broadcast-chat-mark{display:inline-flex;padding:4px 7px;border-radius:99px;background:#e8f6ed;color:#0b8055;font-size:9px;font-weight:800;white-space:nowrap}.broadcast-chat-row .chat-time{display:flex;align-items:center;gap:5px}
