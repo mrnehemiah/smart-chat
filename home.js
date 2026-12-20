@@ -8,6 +8,39 @@ const authStorage={
 };
 const sb=createClient("https://sbgppsuvajxvphuuzgbh.supabase.co","sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy",{auth:{persistSession:true,autoRefreshToken:true,storage:authStorage}});
 const $=s=>document.querySelector(s);let conversations=[],filter="all",searchTerm="",searchTimer=null;
+
+// Never leave the inbox on its initial loading message if startup or a query fails.
+function showHomeStartupError(error){
+  const host=$("#home-content");
+  if(!host) return;
+  const message=String(error?.message||error||"Hitilafu isiyojulikana");
+  const wrap=document.createElement("div");
+  wrap.className="empty-chat";
+  const heading=document.createElement("h2");
+  heading.textContent="Imeshindikana kufungua mazungumzo";
+  const detail=document.createElement("p");
+  detail.textContent=message;
+  const retry=document.createElement("button");
+  retry.className="primary-button";
+  retry.type="button";
+  retry.textContent="Jaribu tena";
+  retry.addEventListener("click",()=>location.reload());
+  wrap.append(heading,detail,retry);
+  host.replaceChildren(wrap);
+}
+window.addEventListener("unhandledrejection",event=>{
+  console.error("Smart Chat startup error:",event.reason);
+  showHomeStartupError(event.reason);
+});
+window.addEventListener("error",event=>{
+  console.error("Smart Chat page error:",event.error||event.message);
+  if($("#home-content")?.querySelector(".loading-state")) showHomeStartupError(event.error||event.message);
+});
+const inboxStartupWatchdog=setTimeout(()=>{
+  if($("#home-content")?.querySelector(".loading-state")){
+    showHomeStartupError(new Error("Ombi limechukua muda mrefu. Angalia intaneti kisha ujaribu tena."));
+  }
+},15000);
 const {data:{session}}=await sb.auth.getSession();if(!session){location.replace("./index.html");throw new Error("No session");}const me=session.user.id;
 document.querySelectorAll(".nav-item").forEach(a=>a.classList.toggle("active",a.dataset.tab===document.body.dataset.tab));
 
