@@ -1,18 +1,59 @@
 <!doctype html>
-<html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1b23"><link rel="stylesheet" href="./style.css?v=34"><link rel="stylesheet" href="./navigation-3d.css?v=2"><link rel="stylesheet" href="./community.css?v=3"><title>Jamii — SmartChat</title><link rel="stylesheet" href="./icon-3d.css?v=1">  <link rel="stylesheet" href="./app-theme.css?v=1">
-<link rel="stylesheet" href="./language.css?v=1"><script src="./language-runtime.js?v=1"></script>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#075e54">
+<link rel="stylesheet" href="./style.css?v=34"><link rel="stylesheet" href="./navigation-3d.css?v=2">
+<link rel="stylesheet" href="./community.css?v=4"><link rel="stylesheet" href="./icon-3d.css?v=1">
+<link rel="stylesheet" href="./app-theme.css?v=1"><link rel="stylesheet" href="./language.css?v=1">
+<script src="./language-runtime.js?v=1"></script>
+<title>Communities — Smart Chat</title>
 </head>
-<body class="home-body" data-tab="communities"><main class="community-shell">
-<header class="page-topbar"><a class="groups-back" href="./home.html" aria-label="Rudi ujumbe">◯</a><h1>Jamii</h1><a href="./profile.html" aria-label="Wasifu">●</a></header>
-<section class="community-hero"><span class="community-kicker">SMARTCHAT • COMMUNITIES</span><h2>Ungana na watu wenye mambo yanayofanana</h2><p>Community moja, channels nyingi. Tofauti na Groups za kawaida, hapa mada na matangazo yanakuwa na sehemu zake.</p></section>
-<section class="community-panel"><h3>Unda Community</h3><form id="community-create" class="community-form"><label>Jina la Community<input id="community-name" maxlength="70" placeholder="Mfano: Teknolojia Tanzania" required></label><label>Maelezo<textarea id="community-description" maxlength="500" placeholder="Eleza kuhusu jamii hii…"></textarea></label><label>Faragha<select id="community-visibility"><option value="public">Public — ionekane kwa watu wote</option><option value="private">Private — kwa mwaliko pekee</option></select></label><label>Kujiunga<select id="community-join"><option value="instant">Kujiunga moja kwa moja</option><option value="approval">Kwa idhini ya Admin</option></select></label><button class="community-primary" id="community-submit" type="submit">Unda Community</button><p id="community-notice" class="community-notice" role="status" aria-live="polite"></p></form></section>
-<section class="community-panel"><h3>Jamii nilizojiunga nazo</h3><div id="community-list" class="community-list"><p class="community-notice">Inapakia Jamii…</p></div></section>
-<section class="community-panel"><h3>Gundua Jamii za umma</h3><div id="community-discover" class="community-list"><p class="community-notice">Inapakia Jamii…</p></div></section>
-<section class="community-panel"><h3>Groups za kawaida</h3><p class="community-muted">Groups zinaendelea kuwa sehemu tofauti yenye mazungumzo moja ya pamoja.</p><a class="community-card" href="./groups.html"><span class="community-avatar">♧</span><span class="community-card-main"><strong>Fungua Groups</strong><small>Unda au fungua vikundi vya kawaida</small></span><span class="community-arrow">›</span></a></section>
-</main><nav class="bottom-nav" aria-label="Smart Chat navigation">
-<a class="nav-item" href="./home.html" data-tab="messages" aria-label="Ujumbe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4z"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg><small>Ujumbe</small></a>
+<body class="home-body" data-tab="communities">
+<main class="community-shell community-home">
+  <header class="community-topbar">
+    <a class="community-brand" href="./home.html" aria-label="Back to chats"><span class="community-brand-mark">S</span><span>Communities</span></a>
+    <div class="community-top-actions">
+      <button id="community-search-toggle" class="community-icon-button" type="button" aria-label="Search communities"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 5 5"/></svg></button>
+      <a class="community-icon-button" href="./profile.html" aria-label="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.6-4 3.1-6 7.5-6s6.9 2 7.5 6"/></svg></a>
+    </div>
+  </header>
+  <section class="community-search-wrap" id="community-search-wrap" hidden>
+    <label class="community-search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 5 5"/></svg><input id="community-search" type="search" placeholder="Search communities" autocomplete="off"></label>
+  </section>
+  <section class="community-home-heading">
+    <div><h1>Communities</h1><p>Connect with people and groups around shared interests.</p></div>
+    <button id="community-create-open" class="community-create-button" type="button" aria-label="Create community"><span>＋</span><span>Create</span></button>
+  </section>
+  <section class="community-section">
+    <div class="community-section-title"><h2>My Communities</h2><span id="community-mine-count" class="community-count">0</span></div>
+    <div id="community-list" class="community-list"><div class="community-loading"><span class="community-spinner"></span><span>Loading your communities…</span></div></div>
+  </section>
+  <section class="community-section community-discover-section">
+    <div class="community-section-title"><div><h2>Discover</h2><p>Explore public communities</p></div><button id="community-refresh" class="community-text-button" type="button">Refresh</button></div>
+    <div id="community-discover" class="community-list"><div class="community-loading"><span class="community-spinner"></span><span>Finding communities…</span></div></div>
+  </section>
+  <p id="community-notice" class="community-notice" role="status" aria-live="polite"></p>
+</main>
+
+<dialog id="community-create-dialog" class="community-dialog">
+  <form id="community-create" class="community-form">
+    <div class="community-dialog-head"><div><span class="community-dialog-kicker">NEW COMMUNITY</span><h2>Create a community</h2></div><button id="community-create-close" class="community-icon-button" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <label>Community name<input id="community-name" maxlength="70" placeholder="e.g. Tanzania Tech Community" required minlength="3"></label>
+    <label>Description<textarea id="community-description" maxlength="500" placeholder="What is this community about?"></textarea></label>
+    <label>Privacy<select id="community-visibility"><option value="public">Public — anyone can discover it</option><option value="private">Private — invite only</option></select></label>
+    <label>Who can join?<select id="community-join"><option value="instant">Anyone can join</option><option value="approval">Admin approval required</option></select></label>
+    <button class="community-primary" id="community-submit" type="submit">Create community</button>
+    <p id="community-create-notice" class="community-notice" role="status" aria-live="polite"></p>
+  </form>
+</dialog>
+
+<nav class="bottom-nav" aria-label="Smart Chat navigation">
+<a class="nav-item" href="./home.html" data-tab="messages" aria-label="Chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4z"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg><small>Chats</small></a>
 <a class="nav-item" href="./status.html" data-tab="status" aria-label="Status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg><small>Status</small></a>
-<a class="nav-item active" href="./communities.html" data-tab="communities" aria-label="Jamii" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16.5 11a3 3 0 1 0-1.1-5.8"/><path d="M2.8 19c.5-3.1 2.7-4.7 6.2-4.7s5.7 1.6 6.2 4.7M15.2 14.7c3.2-.3 5.4 1.1 6 4.3"/></svg><small>Jamii</small></a>
-<a class="nav-item" href="./calls.html" data-tab="calls" aria-label="Simu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.8 10 7.5 8.2 9.4a14 14 0 0 0 6.4 6.4l1.9-1.8 3.7 2.8-.8 3.4c-.2.8-1 1.3-1.8 1.2C10 20.4 3.6 14 2.6 6.4c-.1-.8.4-1.6 1.2-1.8z"/></svg><small>Simu</small></a>
-<a class="nav-item settings-nav-item" href="./settings.html" data-tab="settings" aria-label="Mipangilio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.7 2.8h4.6l.55 2.05c.48.17.93.43 1.34.76l2.02-.56 2.3 3.98-1.48 1.5c.08.5.08 1 0 1.5l1.48 1.5-2.3 3.98-2.02-.56c-.41.33-.86.59-1.34.76l-.55 2.05H9.7l-.55-2.05a6.3 6.3 0 0 1-1.34-.76l-2.02.56-2.3-3.98 1.48-1.5a5 5 0 0 1 0-1.5l-1.48-1.5 2.3-3.98 2.02.56c.41.33.86.59 1.34.76L9.7 2.8Z"/><circle cx="12" cy="11.75" r="3.05"/></svg><small>Mipangilio</small></a>
-</nav><script type="module" src="./communities.js?v=2"></script></body></html>
+<a class="nav-item active" href="./communities.html" data-tab="communities" aria-label="Communities" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16.5 11a3 3 0 1 0-1.1-5.8"/><path d="M2.8 19c.5-3.1 2.7-4.7 6.2-4.7s5.7 1.6 6.2 4.7M15.2 14.7c3.2-.3 5.4 1.1 6 4.3"/></svg><small>Communities</small></a>
+<a class="nav-item" href="./calls.html" data-tab="calls" aria-label="Calls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.8 10 7.5 8.2 9.4a14 14 0 0 0 6.4 6.4l1.9-1.8 3.7 2.8-.8 3.4c-.2.8-1 1.3-1.8 1.2C10 20.4 3.6 14 2.6 6.4c-.1-.8.4-1.6 1.2-1.8z"/></svg><small>Calls</small></a>
+<a class="nav-item settings-nav-item" href="./settings.html" data-tab="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.7 2.8h4.6l.55 2.05c.48.17.93.43 1.34.76l2.02-.56 2.3 3.98-1.48 1.5c.08.5.08 1 0 1.5l1.48 1.5-2.3 3.98-2.02-.56c-.41.33-.86.59-1.34.76l-.55 2.05H9.7l-.55-2.05a6.3 6.3 0 0 1-1.34-.76l-2.02.56-2.3-3.98 1.48-1.5a5 5 0 0 1 0-1.5l-1.48-1.5 2.3-3.98 2.02.56c.41.33.86.59 1.34.76L9.7 2.8Z"/><circle cx="12" cy="11.75" r="3.05"/></svg><small>Settings</small></a>
+</nav>
+<script type="module" src="./communities.js?v=3"></script>
+</body></html>
