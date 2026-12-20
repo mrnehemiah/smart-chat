@@ -1248,3 +1248,36 @@ body.home-body:has(.chat-shell){
 #people-modal .new-chat-group-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
 #people-modal .new-chat-group-link:active,#people-modal .phone-contacts-action:active{background:#f1f8f3}
 #people-modal .new-chat-group-link:focus-visible,#people-modal .phone-contacts-action:focus-visible{outline:3px solid #8bd3ad;outline-offset:-3px;border-radius:14px}
+
+
+/* WhatsApp-style floating New Chat action on the inbox */
+.home-new-chat-fab{
+  position:fixed;
+  z-index:29;
+  right:max(20px,calc((100vw - 620px)/2 + 20px));
+  bottom:calc(82px + env(safe-area-inset-bottom));
+  width:58px;
+  height:58px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(153,255,222,.42);
+  border-radius:20px;
+  color:#06271f;
+  background:linear-gradient(145deg,#70e8c5 0%,#0b9874 100%);
+  box-shadow:0 10px 25px rgba(4,155,113,.3),inset 0 1px 1px rgba(255,255,255,.65),inset 0 -2px 4px rgba(0,70,51,.18);
+  cursor:pointer;
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.home-new-chat-fab svg{
+  width:27px;
+  height:27px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2.1;
+  stroke-linecap:round;
+}
+.home-new-chat-fab:active{transform:scale(.94)}
+.home-new-chat-fab:focus-visible{outline:3px solid #8be8c9;outline-offset:3px}
+@media(min-width:621px){
+  .home-new-chat-fab{right:calc((100vw - 620px)/2 + 20px)}
+}
