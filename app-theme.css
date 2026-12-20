@@ -146,3 +146,8 @@ body.home-body .home-more-menu a:hover,body.home-body .home-more-menu button:hov
 body.home-body .home-more-menu a:focus-visible,body.home-body .home-more-menu button:focus-visible{outline:2px solid #65dfbd;outline-offset:2px}
 :root[dir="rtl"] body.home-body .home-more-menu{right:auto;left:18px}
 :root[dir="rtl"] body.home-body .home-online-indicator{right:auto;left:0}
+
+/* Keep the Home overflow menu above page navigation and ensure it opens as an overlay. */
+body.home-body .home-header{position:relative;z-index:90}
+body.home-body .home-more-menu{z-index:100;pointer-events:auto}
+body.home-body .home-more-menu.hidden{display:none!important}
