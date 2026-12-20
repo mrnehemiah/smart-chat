@@ -1,0 +1,69 @@
+/* Smart Chat unified deep-teal / mint theme — shared across every app section */
+:root{
+ color-scheme:dark;
+ --sc-bg:#09171e;--sc-bg-2:#0d1d26;--sc-surface:#172d38;--sc-surface-2:#1d3742;
+ --sc-border:rgba(151,206,199,.18);--sc-text:#edf8f5;--sc-muted:#9bb1b8;
+ --sc-mint:#65dfbd;--sc-green:#0b9874;--sc-gradient:linear-gradient(110deg,#65dfbd,#0b9874);
+ --sc-shadow:0 8px 24px rgba(0,0,0,.24);
+}
+html{background:var(--sc-bg)!important}
+body,body.home-body{
+ color:var(--sc-text)!important;
+ background:radial-gradient(ellipse at 78% 0%,rgba(20,111,100,.24),transparent 42%),linear-gradient(155deg,#0b1b23 0%,#10232d 52%,#101e2a 100%)!important;
+}
+body :where(h1,h2,h3,h4,strong,b,label,legend){color:var(--sc-text)}
+body :where(p,small,.muted,.subtitle,.description,.helper-text){color:var(--sc-muted)}
+body :where(input,textarea,select){
+ color:var(--sc-text)!important;background:#1b303b!important;
+ border-color:var(--sc-border)!important;
+}
+body :where(input,textarea,select)::placeholder{color:#829ba4!important}
+body :where(button,.button,.btn,[role=button]){
+ border-color:var(--sc-border);
+}
+body :where(.card,.panel,.modal,.sheet,.dialog,.menu,.dropdown,.popover,.settings-card,.profile-card,.status-card,.community-card,.group-card,.call-card,.voice-card,.section-card,.form-card){
+ color:var(--sc-text)!important;
+ background:linear-gradient(155deg,rgba(29,53,64,.97),rgba(15,32,42,.98))!important;
+ border-color:var(--sc-border)!important;
+ box-shadow:var(--sc-shadow);
+}
+body :where(.top-bar,.page-header,.app-header,.section-header,.toolbar,.bottom-nav,.tab-bar,.nav-bar){
+ color:var(--sc-text)!important;
+ background:rgba(13,30,40,.96)!important;
+ border-color:var(--sc-border)!important;
+}
+body :where(.primary-button,.primary-btn,.btn-primary,.submit-button,.send-button,.save-button,.create-button,.continue-button){
+ color:#06271f!important;background:var(--sc-gradient)!important;
+ border:1px solid rgba(153,255,222,.34)!important;
+ box-shadow:0 7px 18px rgba(4,155,113,.22),inset 0 1px 1px rgba(255,255,255,.38)!important;
+}
+body :where(.icon-button,.action-button,.secondary-button,.btn-secondary,.tab-button,.filter-chip){
+ color:var(--sc-mint)!important;
+ background:linear-gradient(145deg,#294650,#172f39)!important;
+ border:1px solid var(--sc-border)!important;
+ box-shadow:0 5px 12px rgba(0,0,0,.2),inset 0 1px 1px rgba(255,255,255,.1)!important;
+}
+body :where(.active,.selected,[aria-selected=true],[aria-pressed=true]){
+ --sc-current:var(--sc-mint);
+}
+body :where(.tab-button.active,.filter-chip.active,.nav-item.active,.selected){
+ color:#06271f!important;background:var(--sc-gradient)!important;
+ border-color:rgba(153,255,222,.48)!important;
+}
+body :where(a){color:var(--sc-mint)}
+body :where(hr,.divider,.separator){border-color:var(--sc-border)!important;background-color:var(--sc-border)!important}
+body :where(.list-item,.setting-row,.profile-row,.contact-row,.call-row,.status-row,.community-row,.group-row){
+ color:var(--sc-text)!important;border-color:var(--sc-border)!important;
+}
+body :where(.badge,.count-badge,.unread-badge,.online-badge){background:var(--sc-gradient)!important;color:#06271f!important}
+body :where(.avatar,.avatar-wrap,.profile-avatar,.contact-avatar){
+ border-color:rgba(137,231,203,.3)!important;
+ box-shadow:0 5px 14px rgba(0,0,0,.22),0 0 0 2px rgba(101,223,189,.08)!important;
+}
+body :where(svg){accent-color:var(--sc-mint)}
+body :where(.empty-state,.empty-message,.loading-state){color:var(--sc-muted)!important}
+body :where(.switch input:checked + span,.toggle input:checked + span,.checkbox:checked){
+ accent-color:#17b98b;
+}
+::selection{color:#06271f;background:#65dfbd}
+@media(prefers-reduced-motion:reduce){body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
