@@ -37,6 +37,7 @@ create table if not exists public.linked_device_pairings (
   platform text not null default '',
   device_fingerprint_hash text not null check (char_length(device_fingerprint_hash) between 32 and 128),
   user_id uuid references auth.users(id) on delete cascade,
+  device_id uuid references public.user_devices(id) on delete set null,
   token_hash text,
   status text not null default 'pending' check (status in ('pending','approved','completed','cancelled','expired')),
   expires_at timestamptz not null,
@@ -110,6 +111,7 @@ begin
 
   update public.linked_device_pairings
   set user_id = p_user_id,
+      device_id = v_device_id,
       token_hash = p_token_hash,
       status = 'approved',
       expires_at = pg_catalog.now() + interval '2 minutes'
@@ -122,7 +124,7 @@ $$;
 create or replace function public.consume_linked_device_pairing(
   p_pair_id uuid,
   p_code_hash text
-) returns table(token_hash text, user_id uuid)
+) returns table(token_hash text, user_id uuid, device_id uuid)
 language plpgsql
 security definer
 set search_path = ''
@@ -130,7 +132,7 @@ as $$
 begin
   return query
   with candidate as (
-    select p.id, p.token_hash as saved_token_hash, p.user_id as saved_user_id
+    select p.id, p.token_hash as saved_token_hash, p.user_id as saved_user_id, p.device_id as saved_device_id
     from public.linked_device_pairings p
     where p.id = p_pair_id
       and p.code_hash = p_code_hash
@@ -143,9 +145,9 @@ begin
     set status = 'completed', token_hash = null, completed_at = pg_catalog.now()
     from candidate c
     where p.id = c.id
-    returning c.saved_token_hash, c.saved_user_id
+    returning c.saved_token_hash, c.saved_user_id, c.saved_device_id
   )
-  select consumed.saved_token_hash, consumed.saved_user_id from consumed;
+  select consumed.saved_token_hash, consumed.saved_user_id, consumed.saved_device_id from consumed;
 end;
 $$;
 
