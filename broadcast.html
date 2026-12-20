@@ -1,1 +1,59 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f3f7f5"><title>Broadcast Lists · Smart Chat</title><link rel="stylesheet" href="./style.css?v=39"><link rel="stylesheet" href="./overflow-features.css?v=1"></head><body class="overflow-page"><main class="of-shell"><header class="of-header"><a class="of-back" href="./home.html" aria-label="Back">‹</a><div><h1>Broadcast Lists</h1><p>Send one message privately to selected people.</p></div></header><section class="of-card"><h2>Create a broadcast list</h2><form id="create-list"><div class="of-field"><label for="list-name">List name</label><input id="list-name" maxlength="60" required placeholder="e.g. Family updates"></div><button class="of-button" type="submit">Create list</button><p id="create-status" aria-live="polite"></p></form></section><section class="of-card"><h2>Your lists</h2><div id="lists"><p class="of-empty">Loading broadcast lists…</p></div></section><section class="of-card" id="manage-card" hidden><div class="of-row" style="justify-content:space-between"><h2 id="manage-title">Manage recipients</h2><button class="of-button secondary" id="close-manage" type="button">Close</button></div><div class="of-field"><label for="contact-search">Find Smart Chat users</label><input id="contact-search" type="search" placeholder="Search by name or username"></div><div id="contact-results"></div><h2 style="margin-top:20px">Recipients</h2><div id="recipients"></div><div class="of-field"><label for="broadcast-message">Message to send</label><textarea id="broadcast-message" maxlength="10000" placeholder="Write your broadcast message…"></textarea></div><button class="of-button" id="send-broadcast" type="button">Send to recipients</button><p id="send-status" aria-live="polite"></p></section></main><script type="module" src="./broadcast.js?v=1"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1b23"><title>Broadcast Lists · Smart Chat</title>
+<link rel="stylesheet" href="./style.css?v=40"><link rel="stylesheet" href="./broadcast.css?v=1">
+</head>
+<body class="broadcast-page">
+<main class="broadcast-shell">
+<header class="broadcast-header">
+<a class="broadcast-back" href="./home.html" aria-label="Back to Chats"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a>
+<div class="broadcast-heading"><span class="broadcast-kicker">SMART CHAT</span><h1>Broadcast lists</h1><p>Send one message privately to multiple people.</p></div>
+<button id="show-create" class="broadcast-new" type="button" aria-label="New broadcast"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+</header>
+<section id="list-view" class="broadcast-view">
+<div class="broadcast-intro"><span class="broadcast-intro-icon"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l9 5V5l-9 5H4Z"/><path d="M7 14l2 6h4l-2-7M19 9a5 5 0 0 1 0 6M21 6a9 9 0 0 1 0 12"/></svg></span><div><strong>Private one-to-many messaging</strong><p>Recipients receive your message in their individual chats. They cannot see other recipients.</p></div></div>
+<div class="broadcast-section-head"><div><h2>Your lists</h2><p id="list-count">Loading your lists…</p></div><button id="empty-create" class="broadcast-text-button" type="button">Create list</button></div>
+<div id="lists" class="broadcast-list-stack"><div class="broadcast-empty">Loading broadcast lists…</div></div>
+</section>
+<section id="create-view" class="broadcast-view" hidden>
+<div class="broadcast-progress"><span class="active" id="step-one-dot">1</span><i></i><span id="step-two-dot">2</span></div>
+<div id="select-step">
+<div class="broadcast-section-head"><div><h2>Select recipients</h2><p>Choose up to 256 Smart Chat users.</p></div><span id="selected-count" class="broadcast-count">0 / 256</span></div>
+<div class="broadcast-search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="contact-search" type="search" placeholder="Search name or username" autocomplete="off"></div>
+<div id="selected-chips" class="broadcast-chips" aria-live="polite"></div>
+<div id="contact-list" class="broadcast-contact-list"><div class="broadcast-empty">Loading contacts…</div></div>
+<div class="broadcast-sticky-action"><button id="continue-create" class="broadcast-primary" type="button" disabled>Next <span>→</span></button></div>
+</div>
+<div id="confirm-step" hidden>
+<div class="broadcast-section-head"><div><h2>Confirm your list</h2><p>Check the recipients before creating it.</p></div><span id="confirm-count" class="broadcast-count">0 recipients</span></div>
+<label class="broadcast-label" for="new-list-name">Broadcast list name</label><input id="new-list-name" class="broadcast-input" maxlength="60" placeholder="e.g. Family updates">
+<div id="confirm-recipients" class="broadcast-confirm-list"></div>
+<div class="broadcast-actions"><button id="back-select" class="broadcast-secondary" type="button">Back</button><button id="create-list" class="broadcast-primary" type="button">Create broadcast list</button></div>
+<p id="create-status" class="broadcast-status" role="status"></p>
+</div>
+</section>
+<section id="detail-view" class="broadcast-view" hidden>
+<div class="broadcast-detail-top"><button id="detail-back" class="broadcast-secondary" type="button">← Lists</button><div class="broadcast-detail-actions"><button id="toggle-pin" class="broadcast-secondary" type="button">Pin</button><button id="toggle-archive" class="broadcast-secondary" type="button">Archive</button><button id="delete-list" class="broadcast-danger" type="button">Delete</button></div></div>
+<div class="broadcast-detail-card">
+<div class="broadcast-megaphone"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l9 5V5l-9 5H4Z"/><path d="M7 14l2 6h4l-2-7"/></svg></div>
+<div class="broadcast-detail-title"><label class="broadcast-label" for="detail-list-name">List name</label><div class="broadcast-name-edit"><input id="detail-list-name" class="broadcast-input" maxlength="60"><button id="save-list-name" class="broadcast-secondary" type="button">Save</button></div><p id="detail-list-meta">0 recipients</p></div>
+</div>
+<div class="broadcast-section-head"><div><h2>Recipients</h2><p>Only you can see this list.</p></div><button id="add-recipient-toggle" class="broadcast-text-button" type="button">+ Add people</button></div>
+<div id="add-recipient-panel" class="broadcast-add-panel" hidden><div class="broadcast-search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="add-contact-search" type="search" placeholder="Search Smart Chat users"></div><div id="add-contact-results"></div></div>
+<div id="detail-recipients" class="broadcast-contact-list"></div>
+<div class="broadcast-section-head history-head"><div><h2>Message history</h2><p>Broadcast activity and delivery summary.</p></div><input id="history-search" class="broadcast-history-search" type="search" placeholder="Search messages"></div>
+<div id="broadcast-history" class="broadcast-history"><div class="broadcast-empty">No messages sent yet.</div></div>
+<div class="broadcast-compose">
+<div class="broadcast-compose-head"><strong>New broadcast message</strong><span>Private delivery</span></div>
+<textarea id="broadcast-body" maxlength="10000" placeholder="Write a message…"></textarea>
+<div class="broadcast-attachment"><label for="broadcast-file" class="broadcast-attach-button"><svg viewBox="0 0 24 24"><path d="m21 11.5-8.8 8.8a5 5 0 0 1-7.1-7.1l9.2-9.1a3.3 3.3 0 0 1 4.7 4.7l-9.2 9.1a1.7 1.7 0 0 1-2.4-2.4l8.5-8.5"/></svg> Attach media</label><input id="broadcast-file" type="file" hidden><span id="file-name">No attachment</span></div>
+<div class="broadcast-schedule"><label for="schedule-at">Schedule for later <span>(optional)</span></label><input id="schedule-at" type="datetime-local"><small class="broadcast-schedule-note">When the server scheduler is not activated yet, keep this screen open around the scheduled time as a fallback.</small></div>
+<div class="broadcast-send-actions"><button id="send-now" class="broadcast-primary" type="button">Send broadcast</button><button id="schedule-send" class="broadcast-secondary" type="button">Schedule</button></div>
+<p id="send-status" class="broadcast-status" role="status"></p>
+</div>
+</section>
+</main>
+<script type="module" src="./broadcast.js?v=2"></script>
+</body></html>
