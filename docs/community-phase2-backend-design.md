@@ -14,7 +14,7 @@ The important gap is that a Community currently has channel chat but no relation
 
 ## Phase 2 scope
 
-1. **Nested Community Groups** — add `community_conversations` to link existing group conversations to a Community and optionally a channel. The first implementation limits group creation to Community owner/admin/moderator. Conversation membership stays separate: Community membership alone does not grant access to the linked group's message history.
+1. **Nested Community Groups** — add `community_conversations` to link existing group conversations to a Community and optionally a standard chat channel (not announcement, Q&A, or news channels). The first implementation limits group creation to Community owner/admin/moderator. Conversation membership stays separate: Community membership alone does not grant access to the linked group's message history.
 2. **Channel media** — extend channel messages to support text/image/video/audio/file/location/system, captions, reply and forward references. Reuse the existing chat media architecture only after bucket and storage RLS review.
 3. **Channel interactions** — channel message reactions and per-user delivered/read receipts.
 4. **Community events** — create, update, list and delete scheduled events with moderator authorization.
@@ -48,7 +48,7 @@ The important gap is that a Community currently has channel chat but no relation
 - Non-member cannot list Community group links, read channel messages, or create groups/events.
 - Active member can see Community group metadata but cannot read a linked group's messages unless added to `conversation_members`.
 - Owner/admin/moderator can create a linked group; ordinary member cannot.
-- Direct conversations cannot be linked; a channel from another Community cannot be attached.
+- Direct conversations cannot be linked; a channel from another Community or a non-chat channel cannot be attached.
 - Removed/banned users lose Community channel/event access immediately.
 - Reactions cannot be inserted for deleted messages or by another user's identity.
 - Users can read/update their own delivery/read receipts; message senders can inspect receipts on their own messages. A read timestamp cannot exist without a delivery timestamp.
@@ -68,6 +68,7 @@ The repository currently has Supabase config but no checked-in migration history
 
 - Read-only inspection confirmed the current `conversations`, `conversation_members`, `community_groups`, `community_members`, `community_channels`, `channel_messages`, and `community_audit_logs` columns and relevant RLS policies.
 - Confirmed the helper signatures `private.has_community_role(uuid,text[])` and `private.is_community_member(uuid)` match the proposal.
+- Confirmed `conversations.type` accepts only `direct` / `group`, group titles are limited to 80 characters, and `conversation_members.role` permits `owner` for the creator.
 - Confirmed the connected database runs PostgreSQL 17.12 and already has a private `chat-media` bucket with own-folder upload restrictions.
 - Confirmed Realtime currently publishes `channel_messages` but not the proposed new Community tables; the draft adds those tables to the publication.
 - Current project advisors report pre-existing warnings for disabled leaked-password protection and four existing public `SECURITY DEFINER` RPCs. These are outside this proposal and have not been changed.
