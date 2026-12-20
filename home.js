@@ -255,14 +255,74 @@ async function markAllChatsRead(){
  for(let i=0;i<missing.length;i+=200){const rows=missing.slice(i,i+200).map(message_id=>({message_id,user_id:me,delivered_at:now,read_at:now}));const {error}=await sb.from("message_receipts").insert(rows);if(error)throw error;}
  await refreshInbox();showMoreNotice("Ujumbe wote umewekwa kuwa umesomwa.");
 }
+function openMoreDialog(title,body){
+ let host=$("#home-feature-dialog");if(!host){host=document.createElement("div");host.id="home-feature-dialog";host.className="modal-backdrop";host.innerHTML='<section class="filter-modal" role="dialog" aria-modal="true"><header><button type="button" class="modal-back-icon" data-close>×</button><div><h2 data-title></h2><p data-subtitle></p></div></header><div data-body></div></section>';document.body.appendChild(host);host.addEventListener("click",e=>{if(e.target===host||e.target.closest("[data-close]"))host.classList.add("hidden");});}
+ host.querySelector("[data-title]").textContent=title;host.querySelector("[data-subtitle]").textContent="Smart Chat";host.querySelector("[data-body]").innerHTML=body;host.classList.remove("hidden");return host;
+}
+async function showBroadcastLists(){
+ const d=openMoreDialog("Broadcast lists",'<button class="primary-button" id="bc-new">+ New broadcast list</button><div id="bc-list" class="filter-chat-list">Loading…</div>');
+ const list=d.querySelector("#bc-list");
+ const {data:rows,error}=await sb.from("broadcast_lists").select("id,name,created_at").eq("owner_id",me).order("updated_at",{ascending:false});
+ if(error){list.textContent=error.message;return;}
+ list.innerHTML=(rows||[]).map(x=>'<button class="person-result" data-bc="'+esc(x.id)+'"><span class="chat-info"><strong>'+esc(x.name)+'</strong></span><span>›</span></button>').join("")||'<p class="search-prompt">No broadcast lists yet.</p>';
+ d.querySelector("#bc-new").onclick=async()=>{
+  const name=prompt("Broadcast list name");if(!name?.trim())return;
+  const {data,error}=await sb.from("broadcast_lists").insert({owner_id:me,name:name.trim()}).select("id").single();
+  if(error){showMoreNotice(error.message);return;}
+  const user=prompt("Enter recipient username (without @)");if(user?.trim()){
+   const {data:p,error:pe}=await sb.from("public_profiles").select("id").eq("username",user.trim().replace(/^@/,"")).neq("id",me).maybeSingle();
+   if(pe||!p){showMoreNotice(pe?.message||"User not found");return;}
+   const {error:ae}=await sb.from("broadcast_list_members").insert({list_id:data.id,recipient_id:p.id});
+   if(ae)showMoreNotice(ae.message);
+  }
+  await showBroadcastLists();
+ };
+ list.querySelectorAll("[data-bc]").forEach(b=>b.onclick=async()=>{
+  const id=b.dataset.bc;const text=prompt("Write broadcast message (text only)");if(!text?.trim())return;
+  const {data,error}=await sb.rpc("send_smartchat_broadcast",{p_list_id:id,p_body:text.trim()});
+  if(error)showMoreNotice(error.message);else showMoreNotice("Broadcast sent to "+data+" recipients.");
+ });
+}
+async function showStarredMessages(){
+ const d=openMoreDialog("Starred",'<div id="starred-list" class="filter-chat-list">Loading…</div>');const host=d.querySelector("#starred-list");
+ const {data,error}=await sb.from("starred_messages").select("message_id,note,created_at,messages(id,body,conversation_id,sender_id,created_at)").eq("user_id",me).order("created_at",{ascending:false}).limit(100);
+ if(error){host.textContent=error.message;return;}
+ host.innerHTML=(data||[]).map(x=>'<div class="person-result"><span class="chat-info"><strong>'+esc(x.messages?.body||"Message")+'</strong><small>'+esc(x.note||"")+'</small></span><button data-unstar="'+esc(x.message_id)+'" aria-label="Remove star">★</button></div>').join("")||'<p class="search-prompt">No starred messages yet.</p>';
+ host.querySelectorAll("[data-unstar]").forEach(b=>b.onclick=async()=>{const {error}=await sb.from("starred_messages").delete().eq("user_id",me).eq("message_id",b.dataset.unstar);if(error)showMoreNotice(error.message);else b.closest(".person-result").remove();});
+}
+async function showChatEvents(){
+ const d=openMoreDialog("Events",'<button class="primary-button" id="event-new">+ Create event</button><div id="event-list" class="filter-chat-list">Loading…</div>');const host=d.querySelector("#event-list");
+ const {data:members,error:meErr}=await sb.from("conversation_members").select("conversation_id").eq("user_id",me);if(meErr){host.textContent=meErr.message;return;}
+ const ids=[...new Set((members||[]).map(x=>x.conversation_id))];if(!ids.length){host.textContent="Join a chat before creating an event.";return;}
+ const {data:events,error}=await sb.from("chat_events").select("id,title,description,location,starts_at,conversation_id,created_by").in("conversation_id",ids).order("starts_at",{ascending:true}).limit(100);
+ if(error){host.textContent=error.message;return;}
+ host.innerHTML=(events||[]).map(x=>'<div class="person-result"><span class="chat-info"><strong>'+esc(x.title)+'</strong><small>'+esc(new Date(x.starts_at).toLocaleString())+' · '+esc(x.location)+'</small></span><button data-event-chat="'+esc(x.conversation_id)+'">Open</button></div>').join("")||'<p class="search-prompt">No events yet.</p>';
+ host.querySelectorAll("[data-event-chat]").forEach(b=>b.onclick=()=>location.href="./chat.html?id="+encodeURIComponent(b.dataset.eventChat));
+ d.querySelector("#event-new").onclick=async()=>{
+  const title=prompt("Event title");if(!title?.trim())return;
+  const date=prompt("Start date/time (ISO format, e.g. 2026-12-25T18:00:00+03:00)");if(!date||Number.isNaN(Date.parse(date))){showMoreNotice("Invalid date/time");return;}
+  const conversation=prompt("Conversation ID (UUID)");if(!conversation)return;
+  const {error}=await sb.from("chat_events").insert({conversation_id:conversation,created_by:me,title:title.trim(),starts_at:new Date(date).toISOString()});
+  if(error)showMoreNotice(error.message);else await showChatEvents();
+ };
+}
+async function showLinkedDevices(){
+ const d=openMoreDialog("Linked devices",'<p class="search-prompt">Registered device records. Secure QR pairing and remote session revocation are not enabled yet.</p><div id="device-list" class="filter-chat-list">Loading…</div>');
+ const host=d.querySelector("#device-list");
+ const {data,error}=await sb.from("user_devices").select("id,device_name,last_seen_at,created_at,revoked_at").eq("user_id",me).order("last_seen_at",{ascending:false}).limit(30);
+ if(error){host.textContent=error.message;return;}
+ host.innerHTML=(data||[]).map(x=>'<div class="person-result"><span class="chat-info"><strong>'+esc(x.device_name)+'</strong><small>'+esc(x.revoked_at?"Revoked":"Last seen "+new Date(x.last_seen_at).toLocaleString())+'</small></span></div>').join("")||'<p class="search-prompt">No linked device records.</p>';
+}
 $("#home-more-menu").addEventListener("click",async e=>{
  const item=e.target.closest("[data-home-more]");const action=item?.dataset.homeMore;if(!action)return;
  $("#home-more-menu").classList.add("hidden");$("#home-more-button").setAttribute("aria-expanded","false");
  try{
   if(action==="read-all"){item.disabled=true;await markAllChatsRead();return;}
   if(action==="switch-account"){const {error}=await sb.auth.signOut();if(error)throw error;location.replace("./index.html");return;}
-  const messages={broadcast:"Broadcast lists bado hayajaunganishwa na database ya Smart Chat.",devices:"Usimamizi wa linked devices bado haujaunganishwa.",starred:"Starred messages bado hazijahifadhiwa kwenye database.",events:"Events bado hazijaunganishwa na huduma ya matukio."};
-  showMoreNotice(messages[action]||"Kipengele hiki bado hakijaunganishwa.");
+  if(action==="broadcast")return await showBroadcastLists();
+  if(action==="starred")return await showStarredMessages();
+  if(action==="events")return await showChatEvents();
+  if(action==="devices")return await showLinkedDevices();
  }catch(error){showMoreNotice("Imeshindikana: "+(error?.message||"Jaribu tena."));}
  finally{if(item)item.disabled=false;}
 });
