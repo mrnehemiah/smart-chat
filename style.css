@@ -1243,3 +1243,8 @@ body.home-body:has(.chat-shell){
 @media(max-width:520px){
   .chat-shell{min-height:100svh}
 }
+
+/* New Chat action icons */
+#people-modal .new-chat-group-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+#people-modal .new-chat-group-link:active,#people-modal .phone-contacts-action:active{background:#f1f8f3}
+#people-modal .new-chat-group-link:focus-visible,#people-modal .phone-contacts-action:focus-visible{outline:3px solid #8bd3ad;outline-offset:-3px;border-radius:14px}
