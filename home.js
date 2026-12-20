@@ -237,9 +237,8 @@ async function markAllChatsRead(){
  const {data:members,error:memberError}=await sb.from("conversation_members").select("conversation_id").eq("user_id",me);
  if(memberError)throw memberError;
  const ids=[...new Set((members||[]).map(x=>x.conversation_id))];if(!ids.length){showMoreNotice("Hakuna ujumbe mpya.");return;}
- const {data:messages,error:messageError}=await sb.from("messages").select("id").in("conversation_id",ids).neq("sender_id",me).is("deleted_at",null);
- if(messageError)throw messageError;
- const messageIds=(messages||[]).map(x=>x.id);if(!messageIds.length){showMoreNotice("Hakuna ujumbe mpya.");return;}
+ const messages=[];for(let offset=0;;offset+=1000){const {data:page,error:messageError}=await sb.from("messages").select("id").in("conversation_id",ids).neq("sender_id",me).is("deleted_at",null).order("created_at",{ascending:false}).range(offset,offset+999);if(messageError)throw messageError;messages.push(...(page||[]));if(!page||page.length<1000)break;}
+ const messageIds=messages.map(x=>x.id);if(!messageIds.length){showMoreNotice("Hakuna ujumbe mpya.");return;}
  const {data:receipts,error:receiptError}=await sb.from("message_receipts").select("message_id,read_at").eq("user_id",me).in("message_id",messageIds);
  if(receiptError)throw receiptError;
  const readSet=new Set((receipts||[]).filter(x=>x.read_at).map(x=>x.message_id));
