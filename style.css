@@ -1366,3 +1366,6 @@ body.home-body:has(.chat-shell){
 .chat-options .danger b{color:#bd5149!important}
 .chat-options .danger small{color:#a98a88!important}
 @media(max-width:380px){.chat-options .chat-menu-more-trigger{min-height:52px!important}}
+
+/* Read receipt color only: orange when the message has been read. */
+.receipt-status.is-read{border-color:#FF8A00;color:#FF8A00}
