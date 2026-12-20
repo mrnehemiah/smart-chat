@@ -207,6 +207,7 @@ async function startSecondaryPairing() {
         const { error } = await sb.auth.setSession({ access_token: completed.access_token, refresh_token: completed.refresh_token });
         if (error) throw error;
         localStorage.setItem("smartchat-linked-device-id", fingerprint);
+        if (completed.device_id) localStorage.setItem("smartchat-linked-device-record-id", completed.device_id);
         $("#pair-status").textContent = "Device connected. Opening Smart Chat…";
         location.replace("./home.html");
       } else if (state.status === "expired" || state.status === "cancelled") {
