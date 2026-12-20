@@ -62,3 +62,13 @@ The important gap is that a Community currently has channel chat but no relation
 ## Migration handling
 
 The repository currently has Supabase config but no checked-in migration history directory on the feature branch. The connected database has existing migrations through `20261219034256`. Before implementation, pull/sync the existing migration history, create a new migration using `supabase migration new community_phase2_linked_groups_media_events`, then move the reviewed SQL into that generated file. Do not apply this proposal as-is.
+
+
+## Validation performed
+
+- Read-only inspection confirmed the current `conversations`, `conversation_members`, `community_groups`, `community_members`, `community_channels`, `channel_messages`, and `community_audit_logs` columns and relevant RLS policies.
+- Confirmed the helper signatures `private.has_community_role(uuid,text[])` and `private.is_community_member(uuid)` match the proposal.
+- Confirmed the connected database runs PostgreSQL 17.12 and already has a private `chat-media` bucket with own-folder upload restrictions.
+- Confirmed Realtime currently publishes `channel_messages` but not the proposed new Community tables; the draft adds those tables to the publication.
+- Current project advisors report pre-existing warnings for disabled leaked-password protection and four existing public `SECURITY DEFINER` RPCs. These are outside this proposal and have not been changed.
+- The SQL has **not** been executed or parsed by a live PostgreSQL test database. Isolated migration testing, Storage/Realtime integration tests, Supabase advisor review after applying to a test database, and client end-to-end tests remain outstanding.
