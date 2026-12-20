@@ -1338,3 +1338,18 @@ body.home-body:has(.chat-shell){
 .status-share{box-shadow:0 8px 20px #078f6850}
 @media(min-width:700px){.status-shell{border:1px solid #e9f1eb;border-radius:28px;overflow:hidden;min-height:calc(100svh - 48px)}}
 @media(max-width:380px){.status-header{padding:0 13px!important}.status-person-row{padding-left:14px!important;padding-right:14px!important}}
+
+/* Refined Chat overflow menu and consistent crisp iconography */
+.chat-options{max-height:min(76svh,680px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:thin!important;padding:10px!important;border-radius:22px!important;background:rgba(255,255,255,.985)!important;box-shadow:0 22px 60px rgba(16,48,32,.22),0 4px 14px rgba(16,48,32,.07)!important}
+.chat-options button{min-height:55px!important;gap:12px!important;padding:8px 10px!important;border-radius:15px!important;transition:background .18s ease,transform .18s ease!important}
+.chat-options button:hover{background:#f1f8f3!important}
+.chat-options button:active{transform:scale(.985)!important;background:#e8f5ed!important}
+.chat-options button>span.menu-symbol{width:39px!important;height:39px!important;border-radius:13px!important;display:grid!important;place-items:center!important;flex:0 0 39px!important;background:linear-gradient(145deg,#f5fcf7,#e5f4ea)!important;color:#07875f!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 7px rgba(20,100,65,.09)!important}
+.chat-options button>span.menu-symbol svg{width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.chat-options button>span:last-child{gap:3px!important}
+.chat-options button b{font-size:13px!important;letter-spacing:-.01em!important}
+.chat-options button small{font-size:10.5px!important;line-height:1.35!important;color:#84968b!important}
+.chat-options button.danger>span.menu-symbol{background:linear-gradient(145deg,#fff6f5,#ffe8e5)!important;color:#c6534a!important}
+.chat-options button.danger:hover{background:#fff7f6!important}
+.chat-menu-divider{margin:6px 9px!important;background:linear-gradient(90deg,transparent,#e5eee8,transparent)!important}
+@media(max-width:380px){.chat-options{right:9px!important;width:min(306px,calc(100vw - 18px))!important;max-height:74svh!important}.chat-options button{min-height:52px!important}.chat-options button>span.menu-symbol{width:36px!important;height:36px!important;flex-basis:36px!important}}
