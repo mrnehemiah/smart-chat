@@ -1,17 +1,1 @@
-(function(){
-  const KEY="smartchat-language";
-  const supported=new Set(["sw","en","ar","fr","es","pt","hi","zh","ur"]);
-  function normalize(value){const code=String(value||"").toLowerCase().split("-")[0];return supported.has(code)?code:"en";}
-  function preference(){try{return localStorage.getItem(KEY)||"auto";}catch{return "auto";}}
-  function apply(){
-    const pref=preference(),language=pref==="auto"?normalize(navigator.language):normalize(pref);
-    const rtl=["ar","ur","fa","he"].includes(language);
-    document.documentElement.lang=language;
-    document.documentElement.dir=rtl?"rtl":"ltr";
-    document.documentElement.dataset.smartchatLanguage=language;
-    document.documentElement.dataset.smartchatLanguageMode=pref;
-    window.SmartChatLanguage={preference:pref,language,direction:rtl?"rtl":"ltr",supported:[...supported],apply};
-  }
-  apply();
-  window.addEventListener("storage",event=>{if(event.key===KEY)apply();});
-})();
+(()=>{const KEY="smartchat-language";function apply(){try{localStorage.setItem(KEY,"en")}catch{}document.documentElement.lang="en";document.documentElement.dir="ltr";document.documentElement.dataset.smartchatLanguage="en";document.documentElement.dataset.smartchatLanguageMode="fixed";window.SmartChatLanguage={preference:"en",language:"en",direction:"ltr",supported:["en"],apply};}apply();window.addEventListener("storage",e=>{if(e.key===KEY)apply()});})();
