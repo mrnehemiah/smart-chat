@@ -1,0 +1,50 @@
+/* Premium multi-step Smart Chat sign-up; isolated from app screens. */
+body.signup-body{min-height:100svh;padding:clamp(18px,4vw,34px) 16px;color:#f2faf6;background:radial-gradient(ellipse at 50% 0%,rgba(54,185,140,.19),transparent 42%),radial-gradient(circle at 8% 82%,rgba(34,115,100,.16),transparent 30%),linear-gradient(145deg,#0b141d 0%,#101e29 52%,#0b171f 100%)}
+.signup-body .page{width:min(100%,460px)}
+.signup-body .brand{margin-bottom:25px}
+.signup-body .wordmark{color:#f2faf6;text-shadow:0 8px 30px rgba(0,0,0,.22)}
+.signup-body .wordmark span+span{color:#64ddb1}
+.signup-body .brand p{color:#9db2bc;letter-spacing:.08em}
+.signup-body .signup-card{padding:clamp(22px,6vw,35px);border:1px solid rgba(171,224,202,.15);border-radius:30px;background:linear-gradient(145deg,rgba(28,43,55,.96),rgba(18,31,42,.96));box-shadow:0 30px 85px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(24px)}
+.signup-topline{display:flex;justify-content:space-between;color:#82a69a;font-size:10px;font-weight:800;letter-spacing:.12em;margin-bottom:10px}
+.signup-progress{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:27px}
+.progress-segment{height:4px;border-radius:99px;background:#30434d}
+.progress-segment.active{background:linear-gradient(90deg,#42c99a,#15966e);box-shadow:0 0 12px rgba(54,185,140,.22)}
+.signup-stage h1{text-align:center;font-size:25px;letter-spacing:-.045em;margin:10px 0 7px;color:#f4fbf7}
+.signup-stage .stage-copy{text-align:center;color:#a7bac5;font-size:13px;line-height:1.55;margin:0 0 22px}
+.signup-icon{width:58px;height:58px;border-radius:20px;background:linear-gradient(145deg,#214b42,#17372f);border:1px solid #326453;color:#71e0b6;display:grid;place-items:center;margin:0 auto 12px;font-size:18px;font-weight:850;box-shadow:inset 0 1px 0 #ffffff12,0 8px 20px #0002}
+.signup-body .auth-form{gap:9px}
+.signup-body .auth-form>label{color:#c4d4d1;font-size:12px;font-weight:700;margin-top:4px}
+.signup-body .field{min-height:55px;background:linear-gradient(145deg,#243743,#1b2c37);border:1px solid #344955;border-radius:15px;box-shadow:inset 0 2px 5px rgba(0,0,0,.12)}
+.signup-body .field:focus-within{background:#203541;border-color:#52c99b;box-shadow:0 0 0 4px rgba(54,185,140,.12)}
+.signup-body .field-icon{color:#64ddb1;font-size:14px;white-space:nowrap}
+.signup-body .field input,.signup-body .field select{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f2faf6;font-size:14px}
+.signup-body .field input::placeholder{color:#8499a4}
+.signup-body .field input[type=date]{color-scheme:dark}
+.signup-body .primary-button{min-height:56px;margin-top:12px;border-radius:15px;background:linear-gradient(115deg,#42c99a,#15966e 58%,#087654);color:#071e18;box-shadow:0 12px 25px rgba(22,173,122,.24),inset 0 1px 0 rgba(255,255,255,.25);font-weight:800}
+.signup-body .primary-button b{display:none}
+.signup-body .primary-button:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.signup-body .primary-button:disabled{opacity:.65;cursor:wait;transform:none}
+.signup-body .back-button{border:0;background:transparent;color:#69dcb0;font-weight:700;padding:0 0 16px;cursor:pointer}
+.signup-body .hint{font-size:11px;color:#9db0ba;line-height:1.5;margin:3px 0 0}
+.signup-body .optional-label{font-weight:500;color:#819ba3}
+.signup-body .password-rules{display:grid;gap:7px;padding:13px 14px;margin-top:7px;border:1px solid #304a50;border-radius:14px;background:#172a35;color:#a8bec1;font-size:11px}
+.signup-body .password-rules strong{color:#d8e9e1;font-size:12px;margin-bottom:2px}
+.signup-body .password-rules span:before{content:"○";color:#6b8d83;margin-right:8px}
+.signup-body .password-rules span.valid:before{content:"✓";color:#55d7a7}
+.signup-body .reveal{border:0;background:transparent;color:#a9c0c5;padding:5px;cursor:pointer}
+.signup-body .verification-email{text-align:center;color:#69dcb0;font-size:13px;font-weight:750;margin:-10px 0 20px;overflow-wrap:anywhere}
+.signup-body .otp-field input{text-align:center;letter-spacing:.35em;font-size:19px;font-weight:750}
+.signup-body .resend{display:block;text-align:center;margin:7px auto 0;color:#69dcb0}
+.signup-body .avatar-picker{display:flex;align-items:center;gap:14px;margin:3px 0 10px}
+.signup-body .avatar-preview{width:66px;height:66px;flex:none;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#214b42,#17372f);border:1px solid #326453;color:#71e0b6;font-size:25px;font-weight:800}
+.signup-body .avatar-preview img{width:100%;height:100%;object-fit:cover}
+.signup-body .upload-label{color:#69dcb0;font-size:13px;font-weight:700;cursor:pointer}
+.signup-body .signup-login{text-align:center;font-size:12px;color:#a7bac5;margin-top:20px}
+.signup-body .signup-login a{color:#69dcb0;font-weight:750;text-decoration:none}
+.signup-body .notice{background:#173b32;border-color:#285c4c;color:#aaf0cf}
+.signup-body .notice.error{background:#422b2c;border-color:#704144;color:#ffd0ca}
+.signup-body footer{color:#8196a0}
+.signup-body footer span:first-child{color:#64ddb1}
+@media(max-width:380px){body.signup-body{padding:17px 12px}.signup-body .brand{margin-bottom:19px}.signup-body .signup-card{padding:22px 18px;border-radius:25px}.signup-stage h1{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.signup-body .primary-button{transition:none}}
