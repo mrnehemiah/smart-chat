@@ -246,7 +246,7 @@ async function markAllChatsRead(){
  const unreadIds=messageIds.filter(id=>!readSet.has(id));if(!unreadIds.length){showMoreNotice("Ujumbe wote tayari umesomwa.");return;}
  const existing=new Set((receipts||[]).map(x=>x.message_id)),existingUnread=unreadIds.filter(id=>existing.has(id)),missing=unreadIds.filter(id=>!existing.has(id)),now=new Date().toISOString();
  if(existingUnread.length){const {error}=await sb.from("message_receipts").update({delivered_at:now,read_at:now}).eq("user_id",me).in("message_id",existingUnread);if(error)throw error;}
- for(let i=0;i<missing.length;i+=200){const rows=missing.slice(i,i+200).map(message_id=>({message_id,user_id:me,delivered_at:now,read_at:now}));const {error}=await sb.from("message_receipts").upsert(rows,{onConflict:"message_id,user_id"});if(error)throw error;}
+ for(let i=0;i<missing.length;i+=200){const rows=missing.slice(i,i+200).map(message_id=>({message_id,user_id:me,delivered_at:now,read_at:now}));const {error}=await sb.from("message_receipts").insert(rows);if(error)throw error;}
  await refreshInbox();showMoreNotice("Ujumbe wote umewekwa kuwa umesomwa.");
 }
 $("#home-more-menu").addEventListener("click",async e=>{
