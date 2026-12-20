@@ -23,6 +23,9 @@ create index if not exists community_conversations_channel_idx
   on public.community_conversations(channel_id) where channel_id is not null;
 
 alter table public.community_conversations enable row level security;
+revoke all on public.community_conversations from public, anon;
+grant select on public.community_conversations to authenticated;
+
 drop policy if exists community_conversations_read_members on public.community_conversations;
 create policy community_conversations_read_members
   on public.community_conversations for select to authenticated
@@ -202,6 +205,8 @@ create index if not exists channel_message_receipts_user_idx
 
 alter table public.channel_message_reactions enable row level security;
 alter table public.channel_message_receipts enable row level security;
+revoke all on public.channel_message_reactions from public, anon;
+revoke all on public.channel_message_receipts from public, anon;
 
 drop policy if exists channel_reactions_read_community_members on public.channel_message_reactions;
 create policy channel_reactions_read_community_members
@@ -253,8 +258,24 @@ create policy channel_receipts_insert_self
 drop policy if exists channel_receipts_update_self on public.channel_message_receipts;
 create policy channel_receipts_update_self
   on public.channel_message_receipts for update to authenticated
-  using (user_id = (select auth.uid()))
-  with check (user_id = (select auth.uid()));
+  using (
+    user_id = (select auth.uid())
+    and exists (
+      select 1 from public.channel_messages m
+      join public.community_channels ch on ch.id = m.channel_id
+      where m.id = message_id and m.sender_id <> (select auth.uid())
+        and (select private.is_community_member(ch.community_id))
+    )
+  )
+  with check (
+    user_id = (select auth.uid())
+    and exists (
+      select 1 from public.channel_messages m
+      join public.community_channels ch on ch.id = m.channel_id
+      where m.id = message_id and m.sender_id <> (select auth.uid())
+        and (select private.is_community_member(ch.community_id))
+    )
+  );
 
 -- 5) Community events / meetups.
 create table if not exists public.community_events (
@@ -273,6 +294,7 @@ create table if not exists public.community_events (
 create index if not exists community_events_upcoming_idx
   on public.community_events(community_id, starts_at);
 alter table public.community_events enable row level security;
+revoke all on public.community_events from public, anon;
 
 drop policy if exists community_events_read_members on public.community_events;
 create policy community_events_read_members
