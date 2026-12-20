@@ -14,3 +14,5 @@
 @media(prefers-reduced-motion:reduce){.broadcast-view{animation:none}}
 
 .broadcast-schedule-note{font-size:10px;line-height:1.45;color:var(--bc-muted)}
+
+.broadcast-scheduled-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.broadcast-scheduled-actions input{min-width:0;flex:1;border:1px solid var(--bc-line);border-radius:9px;padding:8px;font:inherit;font-size:10px}.broadcast-scheduled-actions button{border:1px solid var(--bc-line);border-radius:9px;background:#f5faf6;color:#176b4a;padding:8px 10px;font-size:10px;font-weight:800}
