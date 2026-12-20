@@ -187,6 +187,35 @@ alter table public.channel_messages
   foreign key (channel_id, forwarded_from_id)
   references public.channel_messages(channel_id, id) on delete set null (forwarded_from_id);
 
+-- Only moderators may emit system notices; ordinary members cannot forge them.
+create or replace function private.guard_community_system_message()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_community_id uuid;
+begin
+  if new.message_type = 'system' then
+    select ch.community_id into v_community_id
+    from public.community_channels ch
+    where ch.id = new.channel_id;
+    if not private.has_community_role(
+      v_community_id, array['owner','admin','moderator']::text[]
+    ) then
+      raise exception 'Only Community moderators can create system messages';
+    end if;
+  end if;
+  return new;
+end;
+$;
+revoke all on function private.guard_community_system_message() from public, anon, authenticated;
+drop trigger if exists channel_messages_guard_system_type on public.channel_messages;
+create trigger channel_messages_guard_system_type
+before insert or update of message_type on public.channel_messages
+for each row execute function private.guard_community_system_message();
+
 -- 4) Per-channel message reactions and delivery/read receipts.
 create table if not exists public.channel_message_reactions (
   message_id uuid not null references public.channel_messages(id) on delete cascade,
@@ -245,7 +274,15 @@ create policy channel_reactions_delete_self
 drop policy if exists channel_receipts_read_self on public.channel_message_receipts;
 create policy channel_receipts_read_self
   on public.channel_message_receipts for select to authenticated
-  using (user_id = (select auth.uid()));
+  using (
+    user_id = (select auth.uid())
+    or exists (
+      select 1 from public.channel_messages m
+      join public.community_channels ch on ch.id = m.channel_id
+      where m.id = message_id and m.sender_id = (select auth.uid())
+        and (select private.is_community_member(ch.community_id))
+    )
+  );
 
 drop policy if exists channel_receipts_insert_self on public.channel_message_receipts;
 create policy channel_receipts_insert_self
@@ -257,6 +294,7 @@ create policy channel_receipts_insert_self
       join public.community_channels ch on ch.id = m.channel_id
       where m.id = message_id
         and m.sender_id <> (select auth.uid())
+        and m.deleted_at is null
         and (select private.is_community_member(ch.community_id))
     )
   );
