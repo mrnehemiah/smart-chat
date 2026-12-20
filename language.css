@@ -1,0 +1,18 @@
+:root[dir="rtl"]{--smartchat-reading-direction:rtl}
+:root[dir="rtl"] body{direction:rtl}
+:root[dir="rtl"] input,:root[dir="rtl"] textarea,:root[dir="rtl"] select{direction:rtl;text-align:start}
+:root[dir="rtl"] .message-bubble,:root[dir="rtl"] .chat-info,:root[dir="rtl"] .settings-info-tile{text-align:start}
+:root[dir="rtl"] .message-line{direction:rtl}
+:root[dir="rtl"] .message-meta{direction:ltr}
+.message-translation{margin-top:9px;padding:9px 10px;border-radius:11px;background:rgba(20,145,105,.09);border-inline-start:3px solid #15966c;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.message-translation-label{display:block;margin-bottom:4px;font-size:10px;font-weight:700;letter-spacing:.04em;color:#15966c}
+.message-translate-button{border:0;background:transparent;color:#168b68;font:600 11px/1.4 inherit;padding:5px 7px;border-radius:8px;cursor:pointer}
+.message-translate-button:disabled{opacity:.55;cursor:wait}
+.message-translate-status{display:block;margin-top:6px;font-size:11px;color:var(--muted,#718078)}
+:root[dir="rtl"] .message-translation{border-inline-start:0;border-inline-end:3px solid #15966c}
+.language-choice-list{display:grid;gap:8px;margin:14px 0}
+.language-choice{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid rgba(120,150,140,.22);border-radius:14px;background:var(--surface,#fff)}
+.language-choice input{accent-color:#15966c}
+.language-choice span{display:grid;gap:3px}
+.language-choice small{color:var(--muted,#718078);font-size:11px}
+.language-choice .language-native{margin-inline-start:auto;font-size:13px;font-weight:700}
