@@ -54,6 +54,10 @@ begin
     raise exception 'Group description must be 500 characters or fewer' using errcode = '22023';
   end if;
 
+  if cardinality(v_participant_ids) < 1 then
+    raise exception 'Choose at least one other participant' using errcode = '22023';
+  end if;
+
   if cardinality(v_participant_ids) > 1023 then
     raise exception 'A group can contain at most 1024 members including its creator' using errcode = '22023';
   end if;
@@ -78,16 +82,16 @@ begin
     raise exception 'One or more selected participants do not exist' using errcode = '22023';
   end if;
 
-  if p_visibility not in ('private','public')
-     or p_join_policy not in ('instant','approval')
-     or p_history_visibility not in ('all','new_only')
-     or p_message_policy not in ('everyone','admins_only')
-     or p_info_edit_policy not in ('everyone','admins_only')
-     or p_roster_visibility not in ('members','public')
-     or p_encryption_mode not in ('server','e2ee')
-     or p_call_initiation not in ('everyone','admins_only')
-     or p_call_mode not in ('interactive','live_stage','both')
-     or p_recording_policy not in ('disabled','host_consent','admin_consent') then
+  if p_visibility is null or p_visibility not in ('private','public')
+     or p_join_policy is null or p_join_policy not in ('instant','approval')
+     or p_history_visibility is null or p_history_visibility not in ('all','new_only')
+     or p_message_policy is null or p_message_policy not in ('everyone','admins_only')
+     or p_info_edit_policy is null or p_info_edit_policy not in ('everyone','admins_only')
+     or p_roster_visibility is null or p_roster_visibility not in ('members','public')
+     or p_encryption_mode is null or p_encryption_mode not in ('server','e2ee')
+     or p_call_initiation is null or p_call_initiation not in ('everyone','admins_only')
+     or p_call_mode is null or p_call_mode not in ('interactive','live_stage','both')
+     or p_recording_policy is null or p_recording_policy not in ('disabled','host_consent','admin_consent') then
     raise exception 'Invalid group settings' using errcode = '22023';
   end if;
 
