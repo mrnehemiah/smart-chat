@@ -1,131 +1,16 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-
-// Match the auth storage strategy used by Home and Chat so sessions
-// created with "Remember Me" disabled remain available on this page.
-const authStorage = {
-  getItem(key) {
-    return localStorage.getItem(key) ?? sessionStorage.getItem(key);
-  },
-  setItem(key, value) {
-    const target = sessionStorage.getItem(key) && !localStorage.getItem(key)
-      ? sessionStorage
-      : localStorage;
-    target.setItem(key, value);
-  },
-  removeItem(key) {
-    localStorage.removeItem(key);
-    sessionStorage.removeItem(key);
-  }
-};
-
-const sb = createClient(
-  "https://sbgppsuvajxvphuuzgbh.supabase.co",
-  "sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy",
-  {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      storage: authStorage
-    }
-  }
-);
-const $ = (selector) => document.querySelector(selector);
-const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-}[char]));
-
-const { data: { session } } = await sb.auth.getSession();
-if (!session) {
-  location.replace("./index.html");
-  throw new Error("No session");
-}
-document.querySelectorAll(".nav-item").forEach((item) => {
-  item.classList.toggle("active", item.dataset.tab === "messages");
-});
-
-const formButton = $("#create-group");
-const notice = $("#notice");
-const groupList = $("#groups");
-const groupCount = $("#group-count");
-
-async function loadGroups() {
-  groupList.innerHTML = '<p class="hint">Inapakia Groups zako…</p>';
-  const { data: memberships, error: memberError } = await sb
-    .from("conversation_members")
-    .select("conversation_id")
-    .eq("user_id", session.user.id);
-  if (memberError) throw memberError;
-
-  const ids = [...new Set((memberships || []).map((row) => row.conversation_id))];
-  if (!ids.length) {
-    groupCount.textContent = "0";
-    groupList.innerHTML = '<div class="groups-empty"><span>👥</span><strong>Bado huna Group</strong><p>Tengeneza Group kupitia Chat mpya ili uanze mazungumzo ya pamoja.</p></div>';
-    return;
-  }
-
-  const { data: rows, error } = await sb
-    .from("conversations")
-    .select("id,title,last_message_at")
-    .eq("type", "group")
-    .in("id", ids)
-    .order("last_message_at", { ascending: false, nullsFirst: false });
-  if (error) throw error;
-
-  groupCount.textContent = String(rows?.length || 0);
-  groupList.innerHTML = rows?.length
-    ? rows.map((group) => `
-      <a class="groups-row" href="./chat.html?id=${encodeURIComponent(group.id)}">
-        <span class="groups-avatar" aria-hidden="true">👥</span>
-        <span class="groups-row-main">
-          <strong>${esc(group.title || "Group")}</strong>
-          <small>Fungua mazungumzo ya Group</small>
-        </span>
-        <span class="groups-open" aria-hidden="true">›</span>
-      </a>`).join("")
-    : '<div class="groups-empty"><span>👥</span><strong>Bado huna Group</strong><p>Tengeneza Group kupitia Chat mpya ili uanze mazungumzo ya pamoja.</p></div>';
-}
-
-formButton.addEventListener("click", async (event) => {
-  event.preventDefault();
-  const title = $("#group-name").value.trim();
-  if (title.length < 2) {
-    notice.textContent = "Jina la Group liwe na angalau herufi 2.";
-    $("#group-name").focus();
-    return;
-  }
-
-  formButton.disabled = true;
-  formButton.textContent = "Inatengeneza Group…";
-  notice.textContent = "";
-  const args = {
-    p_title: title,
-    p_visibility: $("#group-visibility").value,
-    p_join_policy: $("#group-join").value,
-    p_history_visibility: $("#group-history").value,
-    p_message_policy: $("#group-messages").value,
-    p_roster_visibility: $("#group-roster").value,
-    p_encryption_mode: $("#group-encryption").value,
-    p_call_initiation: $("#group-call-init").value,
-    p_call_mode: $("#group-call-mode").value,
-    p_recording_policy: $("#group-recording").value
-  };
-
-  try {
-    const { data, error } = await sb.rpc("create_smartchat_group", args);
-    if (error) throw error;
-    const conversationId = Array.isArray(data) ? data[0] : data;
-    if (!conversationId) throw new Error("Group imetengenezwa bila kupata kitambulisho cha mazungumzo.");
-    location.href = "./chat.html?id=" + encodeURIComponent(conversationId);
-  } catch (error) {
-    notice.textContent = error?.message || "Imeshindikana kutengeneza Group. Jaribu tena.";
-    formButton.disabled = false;
-    formButton.textContent = "Tengeneza Group";
-  }
-});
-
-try {
-  await loadGroups();
-} catch (error) {
-  groupCount.textContent = "—";
-  groupList.innerHTML = '<p class="hint" role="alert">' + esc(error?.message || "Imeshindikana kupakia Groups.") + '</p>';
-}
+const authStorage={getItem:k=>localStorage.getItem(k)??sessionStorage.getItem(k),setItem(k,v){(sessionStorage.getItem(k)&&!localStorage.getItem(k)?sessionStorage:localStorage).setItem(k,v)},removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)}};
+const sb=createClient("https://sbgppsuvajxvphuuzgbh.supabase.co","sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy",{auth:{persistSession:true,autoRefreshToken:true,storage:authStorage}});
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const {data:{session}}=await sb.auth.getSession();if(!session){location.replace("./index.html");throw Error("Authentication required");}
+const me=session.user.id,selected=new Map();let contacts=[],photo=null;
+function step(n){document.querySelectorAll(".group-step").forEach(x=>x.hidden=Number(x.dataset.step)!==n);document.querySelectorAll("[data-step-indicator]").forEach(x=>x.classList.toggle("active",Number(x.dataset.stepIndicator)===n));}
+function selectedUI(){document.querySelector("#selected-contacts").innerHTML=Array.from(selected.values()).map(p=>"<button type=\"button\" class=\"selected-contact\" data-remove=\""+p.id+"\">"+esc(p.display_name||p.username)+" ×</button>").join("");document.querySelector("#selection-count").textContent=selected.size+" selected";document.querySelector("#group-next-1").disabled=!selected.size;}
+function contactUI(){const q=document.querySelector("#contact-search").value.toLowerCase().trim(),rows=contacts.filter(p=>!selected.has(p.id)&&(!q||(p.display_name||"").toLowerCase().includes(q)||(p.username||"").toLowerCase().includes(q)));document.querySelector("#contact-results").innerHTML=rows.map(p=>"<button type=\"button\" class=\"contact-option\" data-add=\""+p.id+"\"><span class=\"contact-avatar\">"+esc((p.display_name||p.username||"?").slice(0,1))+"</span><span><b>"+esc(p.display_name||p.username||"Smart Chat user")+"</b><small>@"+esc(p.username||"user")+"</small></span><span>＋</span></button>").join("")||"<p class=\"hint\">No matching contacts found.</p>";}
+document.querySelector("#contact-results").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const p=contacts.find(x=>x.id===b.dataset.add);if(p)selected.set(p.id,p);selectedUI();contactUI();});
+document.querySelector("#selected-contacts").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(b){selected.delete(b.dataset.remove);selectedUI();contactUI();}});document.querySelector("#contact-search").addEventListener("input",contactUI);
+document.querySelector("#group-photo").addEventListener("change",e=>{photo=e.target.files[0]||null;const host=document.querySelector("#group-photo-preview");host.replaceChildren();if(photo){if(!photo.type.startsWith("image/")||photo.size>5242880){photo=null;e.target.value="";document.querySelector("#notice").textContent="Image must be smaller than 5 MB.";return;}const img=document.createElement("img");img.src=URL.createObjectURL(photo);img.alt="Group photo";host.append(img);}});
+document.querySelector("#group-next-1").onclick=()=>step(2);document.querySelector("#group-back-2").onclick=()=>step(1);document.querySelector("#group-next-2").onclick=()=>{if(document.querySelector("#group-name").value.trim().length<2){document.querySelector("#notice").textContent="Enter a group name with at least 2 characters.";return;}step(3);};document.querySelector("#group-back-3").onclick=()=>step(2);
+async function loadGroups(){const {data:m,error}=await sb.from("conversation_members").select("conversation_id").eq("user_id",me);if(error)throw error;const ids=[...new Set((m||[]).map(x=>x.conversation_id))];if(!ids.length){document.querySelector("#group-count").textContent="0";document.querySelector("#groups").innerHTML="<p>No groups yet.</p>";return;}const {data,error:e}=await sb.from("conversations").select("id,title,last_message_at").eq("type","group").in("id",ids).order("last_message_at",{ascending:false,nullsFirst:false});if(e)throw e;document.querySelector("#group-count").textContent=String(data.length);document.querySelector("#groups").innerHTML=data.map(g=>"<a class=\"groups-row\" href=\"./chat.html?id="+encodeURIComponent(g.id)+"\"><span class=\"groups-avatar\">👥</span><span class=\"groups-row-main\"><strong>"+esc(g.title||"Group")+"</strong><small>Open group chat</small></span></a>").join("")||"<p>No groups yet.</p>";}
+document.querySelector("#create-group").onclick=async()=>{const button=document.querySelector("#create-group"),notice=document.querySelector("#notice"),title=document.querySelector("#group-name").value.trim();if(title.length<2||title.length>70){notice.textContent="Group name must contain 2 to 70 characters.";step(2);return;}button.disabled=true;button.textContent="Creating…";notice.textContent="";let id=null;try{const args={p_title:title,p_visibility:"private",p_join_policy:document.querySelector("#group-join").value,p_history_visibility:document.querySelector("#group-history").value,p_message_policy:document.querySelector("#group-messages").value,p_roster_visibility:"members",p_encryption_mode:"server",p_call_initiation:document.querySelector("#group-call-init").value,p_call_mode:document.querySelector("#group-call-mode").value,p_recording_policy:document.querySelector("#group-recording").value};const r=await sb.rpc("create_smartchat_group",args);if(r.error)throw r.error;id=Array.isArray(r.data)?r.data[0]:r.data;if(!id)throw Error("No group ID returned.");const members=[...selected.keys()].map(user_id=>({conversation_id:id,user_id,role:"member",added_by:me}));if(members.length){const x=await sb.from("conversation_members").insert(members);if(x.error)throw Error("Group created but participants could not be added: "+x.error.message);}if(photo){const ext=(photo.name.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,"")||"jpg",path="groups/"+id+"/avatar-"+Date.now()+"."+ext;const up=await sb.storage.from("chat-media").upload(path,photo,{contentType:photo.type});if(up.error)throw Error("Group created but photo upload failed: "+up.error.message);const url=sb.storage.from("chat-media").getPublicUrl(path).data.publicUrl;const saved=await sb.from("conversations").update({photo_url:url}).eq("id",id);if(saved.error)throw Error("Group created but photo could not be saved: "+saved.error.message);}const desc=document.querySelector("#group-description").value.trim();if(desc)sessionStorage.setItem("smartchat-group-description-"+id,desc);location.href="./chat.html?id="+encodeURIComponent(id);}catch(err){notice.textContent=err.message||"Unable to create group.";button.disabled=false;button.textContent="Create group";}};
+try{const profiles=await sb.from("public_profiles").select("id,username,display_name").neq("id",me).order("display_name").limit(200);if(profiles.error)throw profiles.error;contacts=profiles.data||[];contactUI();await loadGroups();}catch(err){document.querySelector("#notice").textContent=err.message||"Unable to load group data.";document.querySelector("#contact-results").textContent="Contacts could not be loaded. Check profile visibility.";}
