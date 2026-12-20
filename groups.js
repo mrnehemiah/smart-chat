@@ -1,9 +1,33 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
+// Match the auth storage strategy used by Home and Chat so sessions
+// created with "Remember Me" disabled remain available on this page.
+const authStorage = {
+  getItem(key) {
+    return localStorage.getItem(key) ?? sessionStorage.getItem(key);
+  },
+  setItem(key, value) {
+    const target = sessionStorage.getItem(key) && !localStorage.getItem(key)
+      ? sessionStorage
+      : localStorage;
+    target.setItem(key, value);
+  },
+  removeItem(key) {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  }
+};
+
 const sb = createClient(
   "https://sbgppsuvajxvphuuzgbh.supabase.co",
   "sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy",
-  { auth: { persistSession: true, autoRefreshToken: true } }
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      storage: authStorage
+    }
+  }
 );
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
