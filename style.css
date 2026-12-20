@@ -1295,3 +1295,13 @@ body.home-body:has(.chat-shell){
 .chat-avatar{flex:0 0 48px;border-radius:50%!important;box-shadow:none!important}
 .home-new-chat-fab{box-shadow:0 8px 20px rgba(27,143,79,.22)}
 .bottom-nav{width:100%!important;max-width:none!important;border-radius:0!important;box-shadow:0 -4px 18px rgba(20,55,38,.06)!important}
+
+/* Circular SmartChat delivery and read indicators */
+.receipt-status{width:17px;height:17px;display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:-4px;margin-left:2px;color:#87939b}
+.receipt-status svg{display:block;width:17px;height:17px;overflow:visible}
+.receipt-status circle{fill:rgba(135,147,155,.08);stroke:currentColor;stroke-width:1.35}
+.receipt-status path{fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.receipt-status.is-delivered{color:#929ba3}
+.receipt-status.is-delivered circle{fill:rgba(146,155,163,.13)}
+.receipt-status.is-read{color:#168de2}
+.receipt-status.is-read circle{fill:rgba(22,141,226,.12)}
