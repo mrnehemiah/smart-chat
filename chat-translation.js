@@ -53,9 +53,9 @@ document.addEventListener("click",async event=>{
   const source=[...bubble?.children||[]].find(node=>node.tagName==="DIV"&&!node.classList.contains("message-meta")&&!node.classList.contains("reply-quote"));
   const text=source?.textContent?.trim();
   if(!text)return;
+  if(button.dataset.showOriginal==="true"){line.querySelector(".message-translation")?.remove();button.textContent="Translate";button.dataset.showOriginal="";return;}
   const cached=localStorage.getItem(cacheKey(id,target));
   if(cached){showTranslation(line,cached,target);button.textContent="See Original";button.dataset.showOriginal="true";return;}
-  if(button.dataset.showOriginal==="true"){line.querySelector(".message-translation")?.remove();button.textContent="Translate";button.dataset.showOriginal="";return;}
   button.disabled=true;button.textContent="Translating…";
   let status=line.querySelector(".message-translate-status");
   if(!status){status=document.createElement("small");status.className="message-translate-status";bubble.append(status);}
