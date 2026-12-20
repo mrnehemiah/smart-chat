@@ -10,8 +10,8 @@
     document.documentElement.dir=rtl?"rtl":"ltr";
     document.documentElement.dataset.smartchatLanguage=language;
     document.documentElement.dataset.smartchatLanguageMode=pref;
-    window.SmartChatLanguage={preference:pref,language,direction:rtl?"rtl":"ltr",supported:[...supported],apply};
+    window.SmartChatLanguage={preference:pref,language,direction:rtl?"rtl":"ltr",supported:[...supported],apply};window.dispatchEvent(new Event("smartchatlanguagechange"));
   }
   apply();
-  window.addEventListener("storage",event=>{if(event.key===KEY)apply();});
+  window.addEventListener("storage",event=>{if(event.key===KEY)apply();});\n  window.addEventListener("languagechange",apply);
 })();
