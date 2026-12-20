@@ -13,5 +13,6 @@
     window.SmartChatLanguage={preference:pref,language,direction:rtl?"rtl":"ltr",supported:[...supported],apply};window.dispatchEvent(new Event("smartchatlanguagechange"));
   }
   apply();
-  window.addEventListener("storage",event=>{if(event.key===KEY)apply();});\n  window.addEventListener("languagechange",apply);
+  window.addEventListener("storage",event=>{if(event.key===KEY)apply();});
+  window.addEventListener("languagechange",apply);
 })();
