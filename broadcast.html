@@ -41,19 +41,26 @@
 <div class="broadcast-detail-title"><label class="broadcast-label" for="detail-list-name">List name</label><div class="broadcast-name-edit"><input id="detail-list-name" class="broadcast-input" maxlength="60"><button id="save-list-name" class="broadcast-secondary" type="button">Save</button></div><p id="detail-list-meta">0 recipients</p></div>
 </div>
 <div class="broadcast-section-head"><div><h2>Recipients</h2><p>Only you can see this list.</p></div><button id="add-recipient-toggle" class="broadcast-text-button" type="button">+ Add people</button></div>
+<div class="broadcast-detail-actions" aria-label="Broadcast notification settings">
+<button id="toggle-mute" class="broadcast-secondary" type="button">Mute notifications</button>
+<button id="toggle-notifications" class="broadcast-secondary" type="button">Notifications on</button>
+</div>
 <div id="add-recipient-panel" class="broadcast-add-panel" hidden><div class="broadcast-search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="add-contact-search" type="search" placeholder="Search Smart Chat users"></div><div id="add-contact-results"></div></div>
 <div id="detail-recipients" class="broadcast-contact-list"></div>
-<div class="broadcast-section-head history-head"><div><h2>Message history</h2><p>Broadcast activity and delivery summary.</p></div><input id="history-search" class="broadcast-history-search" type="search" placeholder="Search messages"></div>
+<div class="broadcast-section-head history-head"><div><h2>Message history</h2><p>Broadcast activity and delivery summary.</p></div><div class="broadcast-history-tools">
+<select id="history-kind" class="broadcast-history-search" aria-label="Filter message history"><option value="all">All messages</option><option value="media">Media</option><option value="links">Links</option></select>
+<input id="history-search" class="broadcast-history-search" type="search" placeholder="Search messages, media or links">
+</div></div>
 <div id="broadcast-history" class="broadcast-history"><div class="broadcast-empty">No messages sent yet.</div></div>
 <div class="broadcast-compose">
 <div class="broadcast-compose-head"><strong>New broadcast message</strong><span>Private delivery</span></div>
 <textarea id="broadcast-body" maxlength="10000" placeholder="Write a message…"></textarea>
 <div class="broadcast-attachment"><label for="broadcast-file" class="broadcast-attach-button"><svg viewBox="0 0 24 24"><path d="m21 11.5-8.8 8.8a5 5 0 0 1-7.1-7.1l9.2-9.1a3.3 3.3 0 0 1 4.7 4.7l-9.2 9.1a1.7 1.7 0 0 1-2.4-2.4l8.5-8.5"/></svg> Attach media</label><input id="broadcast-file" type="file" hidden><span id="file-name">No attachment</span></div>
-<div class="broadcast-schedule"><label for="schedule-at">Schedule for later <span>(optional)</span></label><input id="schedule-at" type="datetime-local"><small class="broadcast-schedule-note">When the server scheduler is not activated yet, keep this screen open around the scheduled time as a fallback.</small></div>
+<div class="broadcast-schedule"><label for="schedule-at">Schedule for later <span>(optional)</span></label><input id="schedule-at" type="datetime-local"><small class="broadcast-schedule-note">Scheduled messages are sent automatically by the Smart Chat server.</small></div>
 <div class="broadcast-send-actions"><button id="send-now" class="broadcast-primary" type="button">Send broadcast</button><button id="schedule-send" class="broadcast-secondary" type="button">Schedule</button></div>
 <p id="send-status" class="broadcast-status" role="status"></p>
 </div>
 </section>
 </main>
-<script type="module" src="./broadcast.js?v=2"></script>
+<script type="module" src="./broadcast.js?v=3"></script>
 </body></html>
