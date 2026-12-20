@@ -1,0 +1,83 @@
+/* Smart Chat premium emerald login — isolated to the sign-in page */
+body:not(.home-body):has(#email-form){
+  --login-ink:#f2faf6;--login-muted:#a7bac5;--login-green:#36b98c;
+  min-height:100svh;padding:clamp(18px,4vw,34px) 16px;
+  color:var(--login-ink);
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(54,185,140,.19),transparent 42%),
+    radial-gradient(circle at 8% 82%,rgba(34,115,100,.16),transparent 30%),
+    linear-gradient(145deg,#0b141d 0%,#101e29 52%,#0b171f 100%);
+}
+body:not(.home-body):has(#email-form) .page{width:min(100%,460px)}
+body:not(.home-body):has(#email-form) .brand{margin-bottom:25px}
+body:not(.home-body):has(#email-form) .wordmark{color:#f2faf6;text-shadow:0 8px 30px rgba(0,0,0,.22)}
+body:not(.home-body):has(#email-form) .wordmark span+span{color:#64ddb1}
+body:not(.home-body):has(#email-form) .brand p{color:#9db2bc;letter-spacing:.08em}
+body:not(.home-body):has(#email-form) .auth-card{
+  padding:clamp(23px,6vw,35px);
+  border:1px solid rgba(171,224,202,.15);border-radius:30px;
+  background:linear-gradient(145deg,rgba(28,43,55,.96),rgba(18,31,42,.96));
+  box-shadow:0 30px 85px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.07);
+  backdrop-filter:blur(24px)
+}
+body:not(.home-body):has(#email-form) .card-glow{
+  width:260px;height:260px;right:-130px;top:-160px;
+  background:#36b98c;opacity:.23;filter:blur(48px)
+}
+body:not(.home-body):has(#email-form) .card-head h1{color:#f4fbf7;font-size:26px}
+body:not(.home-body):has(#email-form) .card-head p{color:#a7bac5}
+body:not(.home-body):has(#email-form) .method-tabs{background:#142430;border-color:#2a3d49}
+body:not(.home-body):has(#email-form) .method-tab{color:#9db0ba}
+body:not(.home-body):has(#email-form) .method-tab.active{
+  color:#78e2b8;background:linear-gradient(145deg,#263c47,#1d303b);
+  box-shadow:0 4px 13px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.07)
+}
+body:not(.home-body):has(#email-form) .auth-form>label{color:#c4d4d1}
+body:not(.home-body):has(#email-form) .field{
+  min-height:56px;background:linear-gradient(145deg,#243743,#1b2c37);
+  border:1px solid #344955;border-radius:15px;box-shadow:inset 0 2px 5px rgba(0,0,0,.12)
+}
+body:not(.home-body):has(#email-form) .field:focus-within{
+  background:#203541;border-color:#52c99b;box-shadow:0 0 0 4px rgba(54,185,140,.12)
+}
+body:not(.home-body):has(#email-form) .field-icon{color:#64ddb1}
+body:not(.home-body):has(#email-form) .field input{color:#f2faf6}
+body:not(.home-body):has(#email-form) .field input::placeholder{color:#8499a4}
+body:not(.home-body):has(#email-form) .reveal{color:#a9c0c5}
+body:not(.home-body):has(#email-form) .remember{color:#a9bbc0}
+body:not(.home-body):has(#email-form) .remember input{accent-color:#36b98c}
+body:not(.home-body):has(#email-form) .text-button{color:#69dcb0}
+body:not(.home-body):has(#email-form) .primary-button{
+  min-height:56px;border-radius:15px;
+  background:linear-gradient(115deg,#42c99a,#15966e 58%,#087654);
+  color:#071e18;box-shadow:0 12px 25px rgba(22,173,122,.24),inset 0 1px 0 rgba(255,255,255,.25);
+  font-weight:800;transition:transform .2s,filter .2s,box-shadow .2s
+}
+body:not(.home-body):has(#email-form) .primary-button:hover{
+  transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 16px 30px rgba(22,173,122,.3)
+}
+body:not(.home-body):has(#email-form) .primary-button:active{transform:translateY(1px) scale(.99)}
+body:not(.home-body):has(#email-form) .separator span{background:#30434d}
+body:not(.home-body):has(#email-form) .separator small{color:#8499a4}
+body:not(.home-body):has(#email-form) .social-button{
+  height:53px;border:1px solid #344955;border-radius:15px;
+  background:linear-gradient(145deg,#263a46,#1b2d38);color:#edf7f3;
+  box-shadow:0 5px 14px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.05)
+}
+body:not(.home-body):has(#email-form) .social-button:hover{border-color:#527768;background:#2a414b}
+body:not(.home-body):has(#email-form) .signup-line{color:#a7bac5}
+body:not(.home-body):has(#email-form) .notice{
+  background:#173b32;border-color:#285c4c;color:#aaf0cf
+}
+body:not(.home-body):has(#email-form) .notice.error{background:#422b2c;border-color:#704144;color:#ffd0ca}
+body:not(.home-body):has(#email-form) .hint{color:#9db0ba}
+body:not(.home-body):has(#email-form) footer{color:#8196a0}
+body:not(.home-body):has(#email-form) footer span:first-child{color:#64ddb1}
+@media(max-width:380px){
+ body:not(.home-body):has(#email-form){padding:17px 12px}
+ body:not(.home-body):has(#email-form) .brand{margin-bottom:19px}
+ body:not(.home-body):has(#email-form) .auth-card{padding:22px 18px;border-radius:25px}
+}
+@media(prefers-reduced-motion:reduce){
+ body:not(.home-body):has(#email-form) .primary-button{transition:none}
+}
