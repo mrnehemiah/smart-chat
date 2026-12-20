@@ -348,13 +348,7 @@ async function showChatEvents(){
   form.querySelector("#event-form").onsubmit=async e=>{e.preventDefault();const date=new Date(form.querySelector("#event-date").value);if(Number.isNaN(date.getTime())||date<=new Date()){showMoreNotice(homeText("eventDateInvalid"));return;}const {error}=await sb.from("chat_events").insert({conversation_id:form.querySelector("#event-conversation").value,created_by:me,title:form.querySelector("#event-title").value.trim(),starts_at:date.toISOString(),location:form.querySelector("#event-location").value.trim(),description:form.querySelector("#event-description").value.trim()});if(error)showMoreNotice(error.message);else await showChatEvents();};
  };
 }
-async function showLinkedDevices(){
- const d=openMoreDialog(homeText("moreDevices"),'<p class="search-prompt">'+esc(homeText("devicePairingPending"))+'</p><div id="device-list" class="filter-chat-list">…</div>');
- const host=d.querySelector("#device-list");
- const {data,error}=await sb.from("user_devices").select("id,device_name,last_seen_at,created_at,revoked_at").eq("user_id",me).order("last_seen_at",{ascending:false}).limit(30);
- if(error){host.textContent=error.message;return;}
- host.innerHTML=(data||[]).map(x=>'<div class="person-result"><span class="chat-info"><strong>'+esc(x.device_name)+'</strong><small>'+esc(x.revoked_at?homeText("deviceRevoked"):homeText("deviceLastSeen")+" "+new Date(x.last_seen_at).toLocaleString())+'</small></span></div>').join("")||'<p class="search-prompt">'+esc(homeText("noLinkedDevices"))+'</p>';
-}
+async function showLinkedDevices(){ location.href="./linked-devices.html"; }
 $("#home-more-menu").addEventListener("click",async e=>{
  const item=e.target.closest("[data-home-more]");const action=item?.dataset.homeMore;if(!action)return;
  $("#home-more-menu").classList.add("hidden");$("#home-more-button").setAttribute("aria-expanded","false");
