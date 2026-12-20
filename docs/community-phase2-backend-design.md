@@ -53,10 +53,11 @@ The important gap is that a Community currently has channel chat but no relation
 - Reactions cannot be inserted for deleted messages or by another user's identity.
 - Users can read/update their own delivery/read receipts; message senders can inspect receipts on their own messages. A read timestamp cannot exist without a delivery timestamp.
 - Ordinary members cannot forge system messages or moderation notices.
+- Community channel media uses the existing private bucket; only active Community members can read objects attached to live channel messages, while upload remains own-folder only.
 - Reply/forward references cannot point across channels; event ownership fields cannot be reassigned by moderators.
 - Media-only message, captioned media, reply, forward, and all allowed message types pass constraints.
 - Existing direct/group conversations, receipts, reactions, calls and Communities continue to work.
-- Verify RLS, function grants, Storage policies, indexes, Realtime publication and Supabase advisors.
+- Verify RLS, function grants, Storage policies, indexes, Realtime publication and Supabase advisors. The current private `chat-media` bucket has an own-folder upload policy; the new Community media read policy and sender-path trigger must be exercised with real uploads before release.
 
 ## Migration handling
 
