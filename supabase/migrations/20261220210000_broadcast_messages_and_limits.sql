@@ -128,10 +128,12 @@ language plpgsql
 set search_path = ''
 as $$
 begin
-  update public.broadcast_lists
-  set updated_at = now()
-  where id = coalesce(new.list_id, old.list_id);
-  return coalesce(new, old);
+  if tg_op = 'DELETE' then
+    update public.broadcast_lists set updated_at = now() where id = old.list_id;
+    return old;
+  end if;
+  update public.broadcast_lists set updated_at = now() where id = new.list_id;
+  return new;
 end;
 $$;
 
@@ -178,8 +180,8 @@ begin
       and bm.message_type = 'text'
       and bm.scheduled_for <= now()
     order by bm.scheduled_for asc
-    for update of bm skip locked
     limit greatest(1, least(coalesce(p_limit, 20), 100))
+    for update of bm skip locked
   loop
     update public.broadcast_messages
     set status = 'sending', updated_at = now()
