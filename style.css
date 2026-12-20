@@ -1295,3 +1295,10 @@ body.home-body:has(.chat-shell){
 .chat-avatar{flex:0 0 48px;border-radius:50%!important;box-shadow:none!important}
 .home-new-chat-fab{box-shadow:0 8px 20px rgba(27,143,79,.22)}
 .bottom-nav{width:100%!important;max-width:none!important;border-radius:0!important;box-shadow:0 -4px 18px rgba(20,55,38,.06)!important}
+
+
+/* Compact, horizontally scrollable WhatsApp-style inbox filters */
+.home-filter{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;padding:2px 18px 12px!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important}
+.home-filter::-webkit-scrollbar{display:none!important}
+.home-filter .filter-chip{flex:0 0 auto!important;min-height:34px!important;padding:7px 14px!important;border-radius:18px!important;font-size:13px!important}
+.home-filter .filter-chip.active{color:#fff!important;background:#1B8F4F!important;border-color:#1B8F4F!important}
