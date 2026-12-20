@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1b23">
+<title>Switch Account — Smart Chat</title>
+<link rel="stylesheet" href="./style.css?v=40">
+<link rel="stylesheet" href="./app-theme.css?v=1">
+<link rel="stylesheet" href="./icon-3d.css?v=1">
+<link rel="stylesheet" href="./switch-account.css?v=1">
+</head>
+<body class="switch-account-page">
+<main class="sa-shell">
+  <header class="sa-header">
+    <a class="sa-back" href="./home.html" aria-label="Back to chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11"/></svg></a>
+    <div><p class="sa-eyebrow">SMART CHAT</p><h1>Switch account</h1><p class="sa-subtitle">Manage the accounts signed in on this device.</p></div>
+  </header>
+  <section class="sa-current-card" aria-labelledby="sa-current-title">
+    <div class="sa-section-heading"><div><span class="sa-kicker">ACTIVE SESSION</span><h2 id="sa-current-title">Current account</h2></div><span class="sa-active-pill"><i></i> Active</span></div>
+    <div id="sa-current" class="sa-account-row"><span class="sa-avatar">S</span><span class="sa-account-copy"><strong>Loading account…</strong><small>Checking your secure session</small></span></div>
+  </section>
+  <section class="sa-list-section" aria-labelledby="sa-other-title">
+    <div class="sa-section-heading"><div><span class="sa-kicker">ON THIS DEVICE</span><h2 id="sa-other-title">Other accounts</h2></div><span id="sa-count" class="sa-count">0</span></div>
+    <div id="sa-list" class="sa-account-list"><div class="sa-empty">Loading saved accounts…</div></div>
+    <p class="sa-footnote">Only one account is active at a time. Switching signs in to the selected account and ends the previous account's active session on this device. Account data stays separate.</p>
+  </section>
+  <button id="sa-add" class="sa-add-button" type="button"><span class="sa-add-icon">＋</span><span><strong>Add account</strong><small>Sign in with another phone number</small></span><b>›</b></button>
+  <div class="sa-security-note"><span class="sa-lock">⌑</span><span><strong>Your sessions stay private</strong><small>Smart Chat stores account labels on this device only. Passwords and authentication tokens are never saved in the account list.</small></span></div>
+  <p id="sa-notice" class="sa-notice" role="status" aria-live="polite"></p>
+</main>
+<div id="sa-modal" class="sa-modal hidden" aria-hidden="true">
+ <section class="sa-dialog" role="dialog" aria-modal="true" aria-labelledby="sa-dialog-title">
+  <button id="sa-close" class="sa-close" type="button" aria-label="Close">×</button>
+  <div class="sa-dialog-icon">＋</div>
+  <p class="sa-kicker">SECURE SIGN-IN</p><h2 id="sa-dialog-title">Add an account</h2>
+  <p id="sa-dialog-copy" class="sa-dialog-copy">Enter the phone number linked to your existing Smart Chat account. We’ll send a one-time code by SMS.</p>
+  <form id="sa-phone-form">
+   <label for="sa-phone">Phone number</label>
+   <input id="sa-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+255 7XX XXX XXX" required>
+   <div id="sa-otp-wrap" class="hidden"><label for="sa-otp">Verification code</label><input id="sa-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit code"></div>
+   <button id="sa-submit" class="sa-primary" type="submit">Send verification code <span>→</span></button>
+  </form>
+  <button id="sa-resend" class="sa-resend hidden" type="button">Resend code</button>
+  <p id="sa-form-message" class="sa-form-message" role="status" aria-live="polite"></p>
+  <p class="sa-dialog-foot">SMS verification must be enabled for this project in Supabase Auth.</p>
+ </section>
+</div>
+<script type="module" src="./switch-account.js?v=1"></script>
+</body></html>
