@@ -177,11 +177,15 @@ alter table public.channel_messages
   add constraint channel_messages_media_size_check
   check (media_size_bytes is null or media_size_bytes >= 0);
 alter table public.channel_messages
-  add constraint channel_messages_reply_to_fkey
-  foreign key (reply_to_id) references public.channel_messages(id) on delete set null;
+  add constraint channel_messages_channel_id_id_key unique (channel_id, id);
 alter table public.channel_messages
-  add constraint channel_messages_forwarded_from_fkey
-  foreign key (forwarded_from_id) references public.channel_messages(id) on delete set null;
+  add constraint channel_messages_reply_same_channel_fkey
+  foreign key (channel_id, reply_to_id)
+  references public.channel_messages(channel_id, id) on delete set null (reply_to_id);
+alter table public.channel_messages
+  add constraint channel_messages_forward_same_channel_fkey
+  foreign key (channel_id, forwarded_from_id)
+  references public.channel_messages(channel_id, id) on delete set null (forwarded_from_id);
 
 -- 4) Per-channel message reactions and delivery/read receipts.
 create table if not exists public.channel_message_reactions (
@@ -196,7 +200,9 @@ create table if not exists public.channel_message_receipts (
   user_id uuid not null references auth.users(id) on delete cascade,
   delivered_at timestamptz,
   read_at timestamptz,
-  primary key (message_id, user_id)
+  primary key (message_id, user_id),
+  constraint channel_message_receipts_read_requires_delivery
+    check (read_at is null or delivered_at is not null)
 );
 create index if not exists channel_message_reactions_user_idx
   on public.channel_message_reactions(user_id, created_at desc);
@@ -293,6 +299,30 @@ create table if not exists public.community_events (
 );
 create index if not exists community_events_upcoming_idx
   on public.community_events(community_id, starts_at);
+
+-- Keep event ownership/community stable and maintain updated_at server-side.
+create or replace function private.guard_community_event_update()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  if new.community_id is distinct from old.community_id
+     or new.created_by is distinct from old.created_by
+     or new.created_at is distinct from old.created_at then
+    raise exception 'Community event ownership and creation fields are immutable';
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$;
+
+revoke all on function private.guard_community_event_update() from public, anon, authenticated;
+drop trigger if exists community_events_guard_update on public.community_events;
+create trigger community_events_guard_update
+before update on public.community_events
+for each row execute function private.guard_community_event_update();
+
 alter table public.community_events enable row level security;
 revoke all on public.community_events from public, anon;
 
