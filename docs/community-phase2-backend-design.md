@@ -29,7 +29,9 @@ The important gap is that a Community currently has channel chat but no relation
 - RPC validates `auth.uid()`, Community role, group name, and channel ownership. Public execute is revoked from `PUBLIC` and `anon`; only `authenticated` receives execute.
 - Events are readable by active Community members; create/update/delete is restricted to owner/admin/moderator.
 - Reaction inserts require the acting user to be a Community member and the target message to be live.
-- Receipt rows are scoped to the current user.
+- Receipt rows are scoped to the current user; a read receipt must also have a delivery timestamp.
+- Reply and forward references are constrained to messages in the same channel, preventing cross-channel references.
+- Event community/creator/creation fields are immutable after insert, and `updated_at` is maintained by a database trigger.
 - Do not expose service-role credentials to the browser.
 
 ## Deliberately not included yet
@@ -48,7 +50,8 @@ The important gap is that a Community currently has channel chat but no relation
 - Direct conversations cannot be linked; a channel from another Community cannot be attached.
 - Removed/banned users lose Community channel/event access immediately.
 - Reactions cannot be inserted for deleted messages or by another user's identity.
-- Users can only read/update their own delivery/read receipts.
+- Users can only read/update their own delivery/read receipts; a read timestamp cannot exist without a delivery timestamp.
+- Reply/forward references cannot point across channels; event ownership fields cannot be reassigned by moderators.
 - Media-only message, captioned media, reply, forward, and all allowed message types pass constraints.
 - Existing direct/group conversations, receipts, reactions, calls and Communities continue to work.
 - Verify RLS, function grants, Storage policies, indexes, Realtime publication and Supabase advisors.
