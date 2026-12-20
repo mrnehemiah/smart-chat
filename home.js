@@ -13,12 +13,6 @@ document.querySelectorAll(".nav-item").forEach(a=>a.classList.toggle("active",a.
 
 const {data:myProfile}=await sb.from("public_profiles").select("display_name,avatar_url,avatar_path").eq("id",me).maybeSingle();if(myProfile?.avatar_path){const{data:avatar}=await sb.storage.from("chat-media").createSignedUrl(myProfile.avatar_path,3600);if(avatar)myProfile.avatar_url=avatar.signedUrl;}
 $("#welcome-user").textContent=myProfile?.display_name?("Habari, "+myProfile.display_name):"Karibu SmartChat";
-const profileButton=$("#profile-button");
-const profileInitial=esc((myProfile?.display_name||"S").trim().slice(0,1).toUpperCase());
-profileButton.innerHTML=myProfile?.avatar_url
-  ? '<img src="'+esc(myProfile.avatar_url)+'" alt="Picha ya wasifu">'
-  : '<span class="profile-button-initial">'+profileInitial+'</span>';
-profileButton.setAttribute("aria-label",myProfile?.display_name?("Wasifu wa "+myProfile.display_name):"Wasifu");
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function initials(s){return esc((s||"?").trim().slice(0,1).toUpperCase());}
 function time(v){if(!v)return "";const d=new Date(v),now=new Date();return d.toDateString()===now.toDateString()?d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString([],{day:"numeric",month:"short"});}
@@ -91,6 +85,6 @@ if(!cId)throw new Error("Database haikurudisha kitambulisho cha mazungumzo.");
 location.href="./chat.html?id="+cId;}catch(e){$("#people-results").insertAdjacentHTML("afterbegin",'<p class="inline-error">'+esc(e.message)+'</p>');results.forEach(b=>b.disabled=false);}}
 $("#search").addEventListener("input",e=>{searchTerm=e.target.value.toLowerCase().trim();render();});
 document.querySelectorAll(".filter-chip").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filter-chip").forEach(x=>x.classList.toggle("active",x===b));filter=b.dataset.filter;render();}));
-$("#profile-button").addEventListener("click",()=>location.href="./profile.html");
+
 const channel=sb.channel("smartchat-home-"+me).on("postgres_changes",{event:"*",schema:"public",table:"messages"},()=>loadChats()).on("postgres_changes",{event:"*",schema:"public",table:"conversations"},()=>loadChats()).subscribe();
 try{await loadChats();}catch(e){$("#home-content").innerHTML='<div class="empty-chat"><h2>Imeshindikana kupakia ujumbe</h2><p>'+esc(e.message)+'</p><button class="primary-button" onclick="location.reload()">Jaribu tena</button></div>';}
