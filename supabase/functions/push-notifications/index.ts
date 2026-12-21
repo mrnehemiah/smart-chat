@@ -116,7 +116,7 @@ Deno.serve(async req => {
         const global = globalByUser.get(member.user_id) || {};
         const push = global.push || {};
         const custom = overrideByUser.get(member.user_id) || {};
-        if (push.enabled === false || (conversation.type === "group" ? push.groups === false : push.messages === false)) continue;
+        if (push.enabled === false || (conversation.type === "group" ? (push.groups === false || global.groups?.enabled === false || global.groups?.mode === "off") : (push.messages === false || global.messages?.enabled === false))) continue;
         if (custom.enabled === false || custom.muted === true) continue;
         const privateMode = push.privacy !== "full" || custom.preview === false;
         const senderOnly = push.privacy === "sender" || custom.preview === false;
