@@ -121,6 +121,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     bubble.setAttribute("aria-label", participantName + " ametuma reaction");
     reactionFloats.append(bubble);
     bubble.addEventListener("animationend", () => bubble.remove(), { once: true });
+    window.setTimeout(() => bubble.remove(), 2300);
   }
   async function sendCallReaction(emoji) {
     if (!room || !allowedCallReactions.has(emoji)) return;
@@ -418,6 +419,9 @@ export function initCalling({ supabase, conversationId, userId }) {
     incomingSession = null;
     activeType = null;
     activeSpeakerIdentity = "";
+    reactionPanel?.classList.add("hidden");
+    reactionToggle?.setAttribute("aria-expanded", "false");
+    reactionFloats?.replaceChildren();
     if (remoteMedia) { delete remoteMedia.dataset.speakerFocus; delete remoteMedia.dataset.activeSpeaker; }
     setNetworkQuality("unknown");
     micEnabled = true;
