@@ -101,7 +101,7 @@ function ensurePrivacyStyles(){
  .privacy-screen>header button:first-child{width:43px;height:43px;flex:none;border:1px solid #fff;border-radius:15px;background:linear-gradient(145deg,#fff,#dff6e9);color:#078b68;box-shadow:0 5px 14px #174a3218;font-size:25px}
  .privacy-screen>header h2{font-size:25px;letter-spacing:-.6px;font-weight:850;color:#193b30}
  .privacy-screen>header small{font-size:12px;color:#71867c}
- .privacy-screen>header .privacy-header-search{margin-left:auto;width:43px;height:43px;border:0;border-radius:15px;background:linear-gradient(145deg,#e9fff3,#b9ead3);color:#078b68;box-shadow:inset 0 2px 3px #fff,0 7px 17px #164b321c;font-size:0}
+ .privacy-screen>header .privacy-header-search{display:grid;position:relative;place-items:center;margin-left:auto;width:43px;height:43px;border:0;border-radius:15px;background:linear-gradient(145deg,#e9fff3,#b9ead3);color:#078b68;box-shadow:inset 0 2px 3px #fff,0 7px 17px #164b321c;font-size:0}
  .privacy-screen>header .privacy-header-search:before{content:"";display:block;width:13px;height:13px;border:2px solid currentColor;border-radius:50%;margin:auto;transform:translate(-2px,-2px)}
  .privacy-screen>header .privacy-header-search:after{content:"";position:absolute;width:8px;height:2px;background:currentColor;transform:translate(7px,5px) rotate(45deg);border-radius:2px}
  .privacy-page-intro{border:1px solid #fff;border-radius:22px;background:linear-gradient(130deg,#fff 0%,#f4fff8 100%);box-shadow:0 8px 22px #174a3210}
