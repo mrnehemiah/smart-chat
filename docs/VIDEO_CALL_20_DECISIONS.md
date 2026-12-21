@@ -59,6 +59,9 @@ Implemented in this branch (code committed; runtime/device validation still pend
 - Microphone capture options request echo cancellation, noise suppression and automatic gain control; a control toggles browser noise suppression when supported.
 - Microphone activity indicator driven by LiveKit active-speaker events.
 - Speaker-focused remote video stage with smaller peer tiles.
+- Real-time floating emoji reactions broadcast over the existing LiveKit data channel.
+- Sticky notes added to the shared whiteboard operation model and drawing renderer.
+- Cache-busting versions updated for the call CSS and calling module so clients fetch the new code.
 
 Not yet implemented/verified:
 - Advanced participant/host moderation and waiting room.
