@@ -1,0 +1,49 @@
+name: Chats Settings validation
+on:
+  pull_request:
+    paths:
+      - 'chats-settings.*'
+      - 'chats-settings-runtime.js'
+      - 'chat.js'
+      - 'chat.html'
+      - 'chat-screen.css'
+      - 'home.js'
+      - 'supabase/proposals/chats_settings_backend.sql'
+      - '.github/workflows/chats-settings-validation.yml'
+  push:
+    branches:
+      - feature/chats-settings-hybrid
+jobs:
+  syntax-and-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check chats-settings.js
+          node --check chats-settings-runtime.js
+          node --check chat.js
+          node --check home.js
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check signed backup Edge Function
+        run: deno check supabase/functions/chat-backup/index.ts
+      - name: Check settings page contracts
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const html = readFileSync('chats-settings.html', 'utf8');
+          const js = readFileSync('chats-settings.js', 'utf8');
+          const ids = ['theme','wallpaper','backup','history','media','font','enter','archived','disappearing','organization'];
+          for (const id of ids) {
+            if (!html.includes('data-panel="' + id + '"')) throw new Error('Missing settings card: ' + id);
+            if (!js.includes(id + ':')) throw new Error('Missing settings panel handler: ' + id);
+          }
+          if (!html.includes('chats-settings.js')) throw new Error('Settings script is not loaded');
+          if (!html.includes('id="cs-panel"')) throw new Error('Settings panel container is missing');
+          console.log('All ten Chats Settings panels are present.');
+          NODE
