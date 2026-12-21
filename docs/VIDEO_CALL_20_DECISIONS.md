@@ -61,6 +61,7 @@ Implemented in this branch (code committed; runtime/device validation still pend
 - Speaker-focused remote video stage with smaller peer tiles.
 - Real-time floating emoji reactions broadcast over the existing LiveKit data channel.
 - Sticky notes added to the shared whiteboard operation model and drawing renderer.
+- In-call chat panel reads the current conversation messages, sends text with reply references, and supports image/video/audio/file attachments through the existing `chat-media` bucket with signed playback URLs. It also supports a heart reaction through the existing `message_reactions` table.
 - Cache-busting versions updated for the call CSS and calling module so clients fetch the new code.
 
 CI validation: PASS on GitHub Actions run `50767672098` for the PR head. The E2EE lab build and repository `Validate files` step passed, including `node --input-type=module --check < calling.js`. This validates the syntax/build checks only; it is not a live device or production deployment test.
