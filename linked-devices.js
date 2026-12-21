@@ -231,6 +231,13 @@ async function init() {
   }
   await loadDevices();
 }
+$("#close-device-details").addEventListener("click", () => { $("#device-details-modal").hidden = true; });
+$("#device-details-modal").addEventListener("click", event => {
+  if (event.target === $("#device-details-modal")) $("#device-details-modal").hidden = true;
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && $("#device-details-modal") && !$("#device-details-modal").hidden) $("#device-details-modal").hidden = true;
+});
 $("#link-device").addEventListener("click", () => { location.href = "./scan-link-device.html"; });
 $("#refresh-devices").addEventListener("click", loadDevices);
 $("#logout-all").addEventListener("click", revokeAll);
