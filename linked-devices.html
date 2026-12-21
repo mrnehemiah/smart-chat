@@ -46,29 +46,6 @@
   </section>
 </main>
 
-<div class="ld-modal-backdrop" id="link-modal" hidden>
-  <section class="ld-modal" role="dialog" aria-modal="true" aria-labelledby="link-modal-title">
-    <button class="ld-modal-close" id="close-link-modal" type="button" aria-label="Close">×</button>
-    <div class="ld-modal-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v6h-2zM14 18h2v2h-2z"/></svg></div>
-    <h2 id="link-modal-title">Link a device</h2>
-    <p>To link a desktop, browser or tablet:</p>
-    <ol><li>Open Smart Chat on the device you want to link.</li><li>Keep the QR code visible on that device.</li><li>Scan the QR code with this phone.</li></ol>
-    <p class="ld-camera-explain">Camera access is used only to scan the one-time linking QR code.</p>
-    <button id="scan-qr" class="ld-primary" type="button">Scan QR Code</button>
-    <button id="show-code-entry" class="ld-text-button" type="button">Enter linking code instead</button>
-    <div id="code-entry" class="ld-code-entry" hidden>
-      <label for="manual-code">6-digit linking code</label>
-      <input id="manual-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
-      <button id="submit-code" class="ld-primary" type="button">Continue</button>
-    </div>
-    <div id="scanner-wrap" class="ld-scanner-wrap" hidden>
-      <video id="qr-video" muted playsinline></video>
-      <p id="scanner-message" role="status">Point your camera at the QR code.</p>
-      <button id="stop-scanner" class="ld-text-button" type="button">Stop scanning</button>
-    </div>
-    <p id="link-error" class="ld-error" role="alert"></p>
-  </section>
-</div>
 <div id="ld-toast" class="ld-toast" role="status" aria-live="polite"></div>
 <script type="module" src="./linked-device-heartbeat.js?v=1"></script>
 <script type="module" src="./linked-devices.js?v=1"></script>
