@@ -4,7 +4,8 @@ on:
     branches:
       - feature/chat-bubble-premium-studio-v3
     paths:
-      - 'chat.js'\n      - 'sw.js'
+      - 'chat.js'
+      - 'sw.js'
       - 'chat.html'
       - 'chat-bubbles.*'
       - 'chat-bubble-studio.*'
@@ -15,6 +16,7 @@ on:
   pull_request:
     paths:
       - 'chat.js'
+      - 'sw.js'
       - 'chat.html'
       - 'chat-bubbles.*'
       - 'chat-bubble-studio.*'
@@ -32,7 +34,8 @@ jobs:
           node-version: '22'
       - name: Check JavaScript syntax
         run: |
-          node --check chat.js\n          node --check sw.js
+          node --check chat.js
+          node --check sw.js
           node --check chat-bubbles.js
           node --check chat-bubble-studio.js
       - name: Verify page integrations
