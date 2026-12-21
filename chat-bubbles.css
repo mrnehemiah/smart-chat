@@ -57,3 +57,12 @@
 .sc-bubble-toast{position:fixed;z-index:10030;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,10px);opacity:0;pointer-events:none;padding:10px 15px;border:1px solid rgba(151,206,199,.2);border-radius:12px;background:#17343d;color:#effaf6;font-size:12px;box-shadow:0 8px 25px #0005;transition:opacity .18s,transform .18s}
 .sc-bubble-toast.show{opacity:1;transform:translate(-50%,0)}
 body.sc-bubble-no-animation .message-line{animation:none!important}
+
+/* WhatsApp-inspired, consistent action icon system */
+.sc-bubble-actions button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;padding:8px 5px;font-family:inherit;line-height:1.2}
+.sc-bubble-actions .sc-menu-icon{width:18px;height:18px;flex:0 0 18px;display:inline-grid;place-items:center;color:currentColor}
+.sc-bubble-actions .sc-menu-icon svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sc-bubble-actions .sc-menu-label{min-width:0;overflow-wrap:anywhere}
+.sc-bubble-actions button.danger .sc-menu-icon{color:#ff858b}
+.sc-bubble-actions button:focus-visible,.sc-bubble-reactions button:focus-visible{outline:2px solid #65dfbd;outline-offset:2px}
+@media(max-width:420px){.sc-bubble-actions button{flex-direction:column;gap:4px;min-height:58px;padding:6px 3px}.sc-bubble-actions .sc-menu-icon,.sc-bubble-actions .sc-menu-icon svg{width:20px;height:20px}.sc-bubble-actions .sc-menu-icon{flex-basis:20px}.sc-bubble-actions .sc-menu-label{font-size:10px;text-align:center}}
