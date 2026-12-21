@@ -1,0 +1,15 @@
+/* Shared premium overflow menu for Smart Chat sign-in and sign-up. */
+.auth-overflow{position:relative;z-index:20;display:flex;justify-content:flex-end;margin:0 0 5px}
+.auth-overflow>summary{list-style:none;display:grid;place-items:center;width:43px;height:43px;border:1px solid rgba(171,224,202,.2);border-radius:15px;background:linear-gradient(145deg,#29414b,#172b36);color:#e9fff5;box-shadow:0 6px 15px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12);cursor:pointer;user-select:none}
+.auth-overflow>summary::-webkit-details-marker{display:none}
+.auth-overflow>summary span{font-size:27px;line-height:1;transform:translateY(-2px)}
+.auth-overflow>summary:focus-visible{outline:2px solid #64ddb1;outline-offset:3px}
+.auth-overflow-menu{position:absolute;right:0;top:calc(100% + 9px);width:min(290px,calc(100vw - 36px));padding:7px;border:1px solid rgba(171,224,202,.18);border-radius:17px;background:linear-gradient(145deg,#263d48,#172b36);box-shadow:0 18px 42px rgba(0,0,0,.38);animation:auth-menu-in .16s ease-out}
+.auth-overflow-menu a{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;color:#effaf5;text-decoration:none}
+.auth-overflow-menu a:hover,.auth-overflow-menu a:focus-visible{background:rgba(100,221,177,.1);outline:0}
+.auth-menu-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#e3fff3,#58c99a);color:#07543c;font-size:20px;box-shadow:0 3px 8px #0003,inset 0 1px 1px #fff}
+.auth-overflow-menu a>span:last-child{display:grid;gap:4px;min-width:0}
+.auth-overflow-menu strong{font-size:13px;font-weight:750}
+.auth-overflow-menu small{font-size:11px;color:#a9c1bd;line-height:1.35}
+@keyframes auth-menu-in{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.auth-overflow-menu{animation:none}}
