@@ -1,165 +1,110 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-  auth: { autoRefreshToken: false, persistSession: false }
-});
-const anon = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: { autoRefreshToken: false, persistSession: false }
-});
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json"
-};
+const url = Deno.env.get("SUPABASE_URL")!;
+const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+const anon = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
 const hash = async (value: string) => {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
 };
-const randomCode = () => {
-  const bytes = crypto.getRandomValues(new Uint8Array(12));
-  return [...bytes].map(byte => String(byte % 10)).join("");
-};
-async function signedInUser(request: Request) {
-  const token = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
-  if (!token || token === SUPABASE_ANON_KEY) throw new Error("Sign in on your primary phone to approve this device.");
-  const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    global: { headers: { Authorization: "Bearer " + token } },
-    auth: { autoRefreshToken: false, persistSession: false }
-  });
-  const { data, error } = await client.auth.getUser(token);
-  if (error || !data.user) throw new Error("Your Smart Chat session is no longer valid. Sign in again.");
-  return { user: data.user, token };
+const randomCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => String(b % 10)).join("");
+const isHash = (value: unknown) => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+async function signedInUser(req: Request) {
+  const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token || token === anonKey) return null;
+  const { data, error } = await anon.auth.getUser(token);
+  return error ? null : data.user;
 }
-Deno.serve(async request => {
-  if (request.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+Deno.serve(async req => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   try {
-    const body = await request.json();
+    const body = await req.json();
     const action = String(body.action || "");
+    const user = await signedInUser(req);
+
     if (action === "start") {
-      await admin.rpc("cleanup_linked_device_pairings");
+      if (!isHash(body.device_fingerprint_hash) || !isHash(body.pairing_secret_hash)) return json({ error: "Invalid device pairing proof." }, 400);
       const code = randomCode();
-      const pairId = crypto.randomUUID();
-      const device = {
-        device_name: String(body.device_name || "Desktop").slice(0, 100),
-        device_type: ["Desktop", "Web browser", "Tablet"].includes(body.device_type) ? body.device_type : "Desktop",
+      const { data, error } = await admin.from("device_pairing_requests").insert({
+        code_hash: await hash(code), secret_hash: body.pairing_secret_hash,
+        device_fingerprint_hash: body.device_fingerprint_hash,
+        device_name: String(body.device_name || "Web browser").slice(0, 100),
+        device_type: body.device_type === "Tablet" ? "Tablet" : "Desktop",
         browser: String(body.browser || "").slice(0, 80),
         platform: String(body.platform || "").slice(0, 80),
-        device_fingerprint_hash: String(body.device_fingerprint_hash || "")
-      };
-      if (!/^[a-f0-9]{64,128}$/i.test(device.device_fingerprint_hash)) throw new Error("Invalid device identity.");
-      const { error } = await admin.from("linked_device_pairings").insert({
-        id: pairId, code_hash: await hash(code), ...device,
-        status: "pending", expires_at: new Date(Date.now() + 60000).toISOString()
-      });
+        expires_at: new Date(Date.now() + 60_000).toISOString()
+      }).select("id").single();
       if (error) throw error;
-      return json({ pair_id: pairId, code, expires_in: 60 });
+      return json({ pair_id: data.id, code, expires_in: 60 });
     }
 
-    if (action === "poll") {
-      const codeHash = await hash(String(body.code || ""));
-      const { data, error } = await admin.from("linked_device_pairings")
-        .select("status,expires_at").eq("id", body.pair_id).eq("code_hash", codeHash).maybeSingle();
+    if (action === "poll" || action === "complete") {
+      if (!body.pair_id || !/^\d{12}$/.test(String(body.code || "")) || !isHash(body.pairing_secret_hash)) return json({ error: "Invalid pairing proof." }, 400);
+      const { data: pairing, error } = await admin.from("device_pairing_requests").select("*").eq("id", body.pair_id).maybeSingle();
       if (error) throw error;
-      if (!data) throw new Error("Linking request not found.");
-      if (new Date(data.expires_at).getTime() <= Date.now() && data.status === "pending") {
-        await admin.from("linked_device_pairings").update({ status: "expired" }).eq("id", body.pair_id);
-        return json({ status: "expired" });
-      }
-      return json({ status: data.status });
-    }
-
-    if (action === "approve") {
-      const { user } = await signedInUser(request);
-      if (!user.email) throw new Error("This account needs a verified email address to link a device.");
-      const code = String(body.code || "").replace(/\D/g, "");
-      if (code.length !== 12) throw new Error("Enter the 12-digit linking code.");
-      const codeHash = await hash(code);
-      const { data: pairing, error: pairingError } = await admin.from("linked_device_pairings")
-        .select("id,device_name,status,expires_at").eq("code_hash", codeHash).maybeSingle();
-      if (pairingError) throw pairingError;
-      if (!pairing || pairing.status !== "pending" || new Date(pairing.expires_at).getTime() <= Date.now()) {
-        throw new Error("Linking code is invalid or has expired.");
-      }
-      const { data: link, error: linkError } = await admin.auth.admin.generateLink({
-        type: "magiclink",
-        email: user.email
-      });
-      if (linkError) throw linkError;
-      const tokenHash = link.properties?.hashed_token;
-      if (!tokenHash) throw new Error("Could not create a secure one-time device session.");
-      const { data: deviceId, error: approveError } = await admin.rpc("approve_linked_device_pairing", {
-        p_pair_id: pairing.id,
-        p_code_hash: codeHash,
-        p_user_id: user.id,
-        p_token_hash: tokenHash
-      });
-      if (approveError) throw approveError;
-      return json({ approved: true, device_id: deviceId, device_name: pairing.device_name });
-    }
-
-    if (action === "complete") {
-      const codeHash = await hash(String(body.code || ""));
-      const { data, error } = await admin.rpc("consume_linked_device_pairing", {
-        p_pair_id: body.pair_id,
-        p_code_hash: codeHash
-      });
-      if (error) throw error;
-      const row = Array.isArray(data) ? data[0] : data;
-      if (!row?.token_hash) throw new Error("This linking approval has expired or has already been used.");
-      const { data: verified, error: verifyError } = await anon.auth.verifyOtp({
-        token_hash: row.token_hash,
-        type: "email"
-      });
-      if (verifyError || !verified.session) throw verifyError || new Error("Could not establish the linked device session.");
-      return json({
-        access_token: verified.session.access_token,
-        refresh_token: verified.session.refresh_token,
-        expires_at: verified.session.expires_at,
-        device_id: row.device_id
-      });
-    }
-
-    if (action === "touch") {
-      const { user } = await signedInUser(request);
-      const deviceId = String(body.device_id || "");
-      if (!deviceId) throw new Error("Missing linked device identity.");
-      const { data: device, error: deviceError } = await admin.from("user_devices")
-        .select("id,revoked_at").eq("id", deviceId).eq("user_id", user.id).maybeSingle();
+      if (!pairing || pairing.expires_at <= new Date().toISOString() || pairing.code_hash !== await hash(String(body.code)) || pairing.secret_hash !== body.pairing_secret_hash) return json({ error: "Pairing request expired or invalid." }, 410);
+      if (action === "poll") return json({ status: pairing.status });
+      if (pairing.status !== "approved" || !pairing.approved_by) return json({ error: "This device has not been approved." }, 409);
+      const { data: claimed, error: claimError } = await admin.from("device_pairing_requests").update({ status: "completed", completed_at: new Date().toISOString() }).eq("id", pairing.id).eq("status", "approved").select("*").maybeSingle();
+      if (claimError) throw claimError;
+      if (!claimed) return json({ error: "This pairing request has already been used." }, 409);
+      const { data: account, error: accountError } = await admin.auth.admin.getUserById(claimed.approved_by);
+      if (accountError || !account.user?.email) throw new Error("Approved account could not be loaded.");
+      const { data: link, error: linkError } = await admin.auth.admin.generateLink({ type: "magiclink", email: account.user.email });
+      if (linkError || !link.properties?.hashed_token) throw new Error("Could not create a secure linked-device session.");
+      const { data: verified, error: verifyError } = await anon.auth.verifyOtp({ token_hash: link.properties.hashed_token, type: "magiclink" });
+      if (verifyError || !verified.session) throw new Error("Could not establish the linked-device session.");
+      const { data: device, error: deviceError } = await admin.from("linked_devices").upsert({
+        user_id: claimed.approved_by, device_fingerprint_hash: claimed.device_fingerprint_hash,
+        device_name: claimed.device_name, device_type: claimed.device_type,
+        browser: claimed.browser, platform: claimed.platform, last_seen_at: new Date().toISOString(), revoked_at: null
+      }, { onConflict: "user_id,device_fingerprint_hash" }).select("id").single();
       if (deviceError) throw deviceError;
-      if (!device || device.revoked_at) return json({ revoked: true });
-      const { error: touchError } = await admin.from("user_devices")
-        .update({ last_seen_at: new Date().toISOString() })
-        .eq("id", deviceId).eq("user_id", user.id).is("revoked_at", null);
-      if (touchError) throw touchError;
-      return json({ revoked: false });
+      await admin.from("device_pairing_requests").update({ device_id: device.id }).eq("id", claimed.id);
+      return json({ device_id: device.id, access_token: verified.session.access_token, refresh_token: verified.session.refresh_token, device_name: claimed.device_name });
     }
 
-    if (action === "list" || action === "revoke" || action === "revoke_all") {
-      const { user } = await signedInUser(request);
-      if (action === "list") {
-        await admin.rpc("cleanup_linked_device_pairings");
-        const { data, error } = await admin.from("user_devices")
-          .select("id,device_name,device_type,browser,platform,last_seen_at,created_at,revoked_at")
-          .eq("user_id", user.id).order("last_seen_at", { ascending: false }).limit(20);
-        if (error) throw error;
-        return json({ devices: data || [] });
-      }
-      const update = { revoked_at: new Date().toISOString() };
-      let query = admin.from("user_devices").update(update).eq("user_id", user.id).is("revoked_at", null);
-      if (action === "revoke") query = query.eq("id", body.device_id);
-      const { data, error } = await query.select("id");
+    if (!user) return json({ error: "Sign in is required." }, 401);
+    if (action === "approve") {
+      if (!/^\d{12}$/.test(String(body.code || ""))) return json({ error: "Enter the 12-digit linking code." }, 400);
+      const { data: pairing, error } = await admin.from("device_pairing_requests").select("id,device_name,status,expires_at").eq("code_hash", await hash(String(body.code))).eq("status", "pending").gt("expires_at", new Date().toISOString()).maybeSingle();
       if (error) throw error;
-      return json({ revoked: data?.length || 0 });
+      if (!pairing) return json({ error: "Pairing code is invalid or expired." }, 410);
+      const { count, error: countError } = await admin.from("linked_devices").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("revoked_at", null);
+      if (countError) throw countError;
+      if ((count || 0) >= 4) return json({ error: "You already have four linked devices." }, 409);
+      const { data: approved, error: approveError } = await admin.from("device_pairing_requests").update({ status: "approved", approved_by: user.id, approved_at: new Date().toISOString() }).eq("id", pairing.id).eq("status", "pending").select("id,device_name").maybeSingle();
+      if (approveError) throw approveError;
+      if (!approved) return json({ error: "This pairing request has already been used." }, 409);
+      return json({ status: "approved", device_name: approved.device_name });
     }
-
-    throw new Error("Unsupported linked-device action.");
+    if (action === "list") {
+      const { data, error } = await admin.from("linked_devices").select("id,device_name,device_type,browser,platform,created_at,last_seen_at,revoked_at").eq("user_id", user.id).is("revoked_at", null).order("last_seen_at", { ascending: false });
+      if (error) throw error;
+      return json({ devices: data || [] });
+    }
+    if (action === "touch" || action === "revoke") {
+      if (!body.device_id) return json({ error: "Device ID is required." }, 400);
+      const patch = action === "touch" ? { last_seen_at: new Date().toISOString() } : { revoked_at: new Date().toISOString() };
+      const { data, error } = await admin.from("linked_devices").update(patch).eq("id", body.device_id).eq("user_id", user.id).is("revoked_at", null).select("id").maybeSingle();
+      if (error) throw error;
+      return json({ revoked: !data });
+    }
+    if (action === "revoke_all") {
+      const { error } = await admin.from("linked_devices").update({ revoked_at: new Date().toISOString() }).eq("user_id", user.id).is("revoked_at", null);
+      if (error) throw error;
+      return json({ ok: true });
+    }
+    return json({ error: "Unknown action." }, 400);
   } catch (error) {
-    return json({ error: error instanceof Error ? error.message : "Unexpected linked-device error." }, 400);
+    console.error("linked-device-pair error", error);
+    return json({ error: "The linked-device request could not be completed." }, 500);
   }
 });
