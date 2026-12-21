@@ -62,3 +62,18 @@
 @media(max-width:390px){.premium-identity{gap:9px!important;padding-left:13px!important;padding-right:13px!important}.premium-avatar-wrap{width:88px!important;height:88px!important;margin-top:-44px!important}.premium-avatar{width:88px!important;height:88px!important}.premium-name-line h2{font-size:18px}.premium-edit-profile{height:36px;padding:0 10px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.premium-avatar,.premium-cover:before{animation:none!important}.premium-profile *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media(prefers-color-scheme:light){.premium-profile-body{color-scheme:dark}}
+
+/* Branded 3D QR and live-presence treatments */
+.smart-qr-wrap{padding:4px 0 8px}.smart-qr-wrap>p{color:#a9c4bd!important}
+.smart-qr-frame{width:284px;max-width:100%;aspect-ratio:1;position:relative;display:grid;place-items:center;padding:10px;border-radius:27px;background:linear-gradient(145deg,#9af0d3,#315d64 38%,#132d39 75%);box-shadow:0 16px 34px rgba(0,0,0,.38),0 0 26px rgba(94,231,190,.18),inset 0 2px 2px rgba(255,255,255,.6);animation:sc-qr-float 5s ease-in-out infinite}
+.smart-qr-image{width:100%!important;height:100%;display:block;object-fit:contain;border:7px solid #fff;border-radius:17px;box-shadow:0 5px 16px rgba(0,0,0,.2)}
+.smart-qr-avatar{position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%);padding:4px;border-radius:15px;background:linear-gradient(145deg,#a4f5d9,#167e69);box-shadow:0 4px 14px rgba(0,0,0,.3),0 0 0 4px #fff}
+.smart-qr-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:11px}
+.profile-qr-wrap code{background:#102a35!important;color:#b5e8d7!important;border:1px solid rgba(151,206,199,.16)}
+.privacy-setting-row{border-color:rgba(151,206,199,.15)!important}
+.privacy-setting-row label{color:#e1f4ec!important}
+.privacy-setting-row select{color:#b7efda!important;background:linear-gradient(145deg,#294b55,#183642)!important;border:1px solid rgba(151,206,199,.24)!important;border-radius:11px!important}
+.online-indicator:not([hidden]){animation:sc-online-pulse 2.2s ease-in-out infinite}
+@keyframes sc-online-pulse{0%,100%{box-shadow:0 0 0 3px rgba(67,237,168,.14),0 0 8px rgba(67,237,168,.55)}50%{box-shadow:0 0 0 7px rgba(67,237,168,.04),0 0 17px rgba(67,237,168,.92)}}
+@keyframes sc-qr-float{0%,100%{transform:translateY(0) rotateX(0)}50%{transform:translateY(-5px) rotateX(1deg)}}
+@media(prefers-reduced-motion:reduce){.smart-qr-frame,.online-indicator:not([hidden]){animation:none}}
