@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1b23">
+  <title>E2EE Lab — Smart Chat</title>
+</head>
+<body>
+  <main class="shell">
+    <header><a href="../e2ee.html">← Encryption &amp; Security</a><span class="tag">ISOLATED TEST LAB</span></header>
+    <h1>Two-device encryption test</h1>
+    <p class="lead">A disposable browser proof-of-concept using the OpenE2EE Sandbox relay. It does not connect to Smart Chat conversations.</p>
+    <section class="warning"><strong>Test environment only</strong><p>Bob's identity is memory-only and disappears when this page closes. Do not enter personal or real conversation data. The Sandbox relay is operated by the SDK vendor.</p></section>
+    <section class="panel">
+      <h2>Protocol clients</h2>
+      <div class="clients"><article><b>Device A · Alice</b><span id="alice-state">Not initialized</span><small>IndexedDB-backed test identity</small><code id="alice-id">—</code></article><article><b>Device B · Bob</b><span id="bob-state">Not initialized</span><small>Memory-only test identity</small><code id="bob-id">—</code></article></div>
+      <button id="initialize">Initialize test identities</button>
+      <p id="status" role="status">Waiting for Sandbox relay configuration.</p>
+    </section>
+    <section class="panel">
+      <h2>Encrypted message round trip</h2>
+      <label for="message">Test message</label>
+      <textarea id="message" rows="3" maxlength="500" placeholder="Write a non-sensitive test message…" disabled></textarea>
+      <button id="send" disabled>Encrypt and send Alice → Bob</button>
+      <div class="result"><div><h3>Relay response metadata</h3><pre id="relay-output">No message sent.</pre></div><div><h3>Bob's decrypted message</h3><pre id="decrypted-output">No message received.</pre></div></div>
+      <p class="footnote">The relay response is shown separately from Bob's decrypted plaintext. This prototype does not yet prove production identity binding, independent-account operation, ciphertext-at-rest policy, or Smart Chat integration.</p>
+    </section>
+    <section class="panel">
+      <h2>Test boundaries</h2>
+      <ul><li>Uses a pinned SDK version: 15.2.0.</li><li>Uses the vendor Sandbox identity helper, not Smart Chat account authentication.</li><li>Alice persists in IndexedDB; Bob is intentionally ephemeral.</li><li>No Supabase schema, RLS, Auth, Storage, Edge Function, or production setting is changed.</li><li>Not suitable for real messages or production deployment.</li></ul>
+    </section>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
