@@ -1,0 +1,46 @@
+name: Chat Bubble validation
+on:
+  push:
+    branches:
+      - feature/chat-bubble-premium-studio-v3
+    paths:
+      - 'chat.js'
+      - 'sw.js'
+      - 'chat.html'
+      - 'chat-bubbles.*'
+      - 'chat-bubble-studio.*'
+      - 'chats-settings.html'
+      - 'chats-settings.js'
+      - 'supabase/proposals/chat_bubble_studio_backend.sql'
+      - '.github/workflows/chat-bubbles-validation.yml'
+  pull_request:
+    paths:
+      - 'chat.js'
+      - 'sw.js'
+      - 'chat.html'
+      - 'chat-bubbles.*'
+      - 'chat-bubble-studio.*'
+      - 'chats-settings.html'
+      - 'chats-settings.js'
+      - 'supabase/proposals/chat_bubble_studio_backend.sql'
+      - '.github/workflows/chat-bubbles-validation.yml'
+jobs:
+  syntax-and-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check chat.js
+          node --check sw.js
+          node --check chat-bubbles.js
+          node --check chat-bubble-studio.js
+      - name: Verify page integrations
+        run: |
+          grep -q 'chat-bubbles.css' chat.html
+          grep -q 'chat-bubbles.js' chat.html
+          grep -q 'chat-bubble-studio.html' chats-settings.html
+          grep -q 'settings.chatBubble' chat-bubble-studio.js

@@ -58,17 +58,25 @@ $("#emoji").addEventListener("click",()=>{const opening=emojiPanel.classList.con
 $("#emoji-categories").addEventListener("click",e=>{const b=e.target.closest("[data-emoji-category]");if(!b)return;emojiCategory=b.dataset.emojiCategory;$("#emoji-categories").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));$("#emoji-search").value="";renderEmojiGrid();});
 $("#emoji-search").addEventListener("input",renderEmojiGrid);
 $("#emoji-grid").addEventListener("click",e=>{const b=e.target.closest("[data-insert-emoji]");if(!b)return;const input=$("#message-input"),start=input.selectionStart,end=input.selectionEnd,value=b.dataset.insertEmoji;input.setRangeText(value,start,end,"end");input.focus();input.dispatchEvent(new Event("input",{bubbles:true}));});
+function showFailedTextMessage(body,messageId,replyToId,error){
+ const line=document.createElement("div");line.className="message-line mine sc-message-failed";line.dataset.pendingMessageId=messageId;line.dataset.pendingBody=body;line.dataset.replyToId=replyToId||"";
+ const bubble=document.createElement("div");bubble.className="message-bubble";
+ const text=document.createElement("div");text.className="message-rich-text";text.textContent=body;
+ const meta=document.createElement("div");meta.className="message-meta";meta.textContent=stamp(new Date().toISOString());
+ const failure=document.createElement("div");failure.className="sc-message-failure";failure.innerHTML='<span>Haikutumwa · '+esc(error||"Kuna hitilafu ya mtandao")+'</span><button type="button" data-retry-text>Retry</button>';
+ bubble.append(text,meta,failure);line.append(bubble);$("#messages").append(line);scrollBottom();
+}
 async function sendTextMessage(){
- const input=$("#message-input"),button=$("#send-message"),body=input.value.trim();
+ const input=$("#message-input"),button=$("#send-message"),body=input.value.trim(),messageId=crypto.randomUUID(),replyToId=replyTarget?.id||null;
  if(!body||sending)return;if(!me){alert("Tafadhali subiri akaunti yako ithibitishwe au ingia tena.");return;}
  sending=true;button.disabled=true;button.classList.add("is-sending");
  try{
-  const{data:sentMessage,error}=await sb.from("messages").insert({conversation_id:id,sender_id:me,message_type:"text",body,reply_to_id:replyTarget?.id||null}).select("id").single();
+  const{data:sentMessage,error}=await sb.from("messages").insert({id:messageId,conversation_id:id,sender_id:me,message_type:"text",body,reply_to_id:replyToId}).select("id").single();
   if(error)throw error;
   sb.functions.invoke("push-notifications",{body:{action:"message",conversation_id:id,message_id:sentMessage.id}}).then(({error:pushError})=>{if(pushError)console.warn("Push notification dispatch unavailable:",pushError.message)}).catch(e=>console.warn("Push notification dispatch unavailable:",e));
   replyTarget=null;$("#reply-preview").classList.add("hidden");$("#reply-preview").textContent="";
   input.value="";input.style.height="auto";syncComposer();await loadMessages();
- }catch(err){alert("Ujumbe haukutumwa: "+(err?.message||"Hitilafu isiyojulikana"));}
+ }catch(err){showFailedTextMessage(body,messageId,replyToId,err?.message||"Hitilafu isiyojulikana");}
  finally{sending=false;button.disabled=false;button.classList.remove("is-sending");syncComposer();input.focus();}
 }
 $("#message-input").addEventListener("keydown",e=>{
