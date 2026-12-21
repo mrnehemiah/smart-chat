@@ -91,3 +91,13 @@ body.home-body:has(.chat-shell){padding:0!important;align-items:stretch!importan
 /* Composer layout for the rebuilt 3D voice recorder. */
 .chat-shell .composer-wrap{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;max-height:min(58svh,520px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;box-sizing:border-box!important}
 .chat-shell #composer{order:2;flex:0 0 auto!important;width:100%;min-width:0}
+
+/* Sent voice-note bubble */
+.voice-message-card{display:grid;gap:5px;min-width:min(64vw,250px);padding:5px 2px 2px}
+.voice-message-wave{height:30px;display:flex;align-items:center;justify-content:space-between;gap:3px;padding:0 2px}
+.voice-message-wave i{display:block;flex:1;max-width:5px;height:var(--h);border-radius:99px;background:linear-gradient(180deg,#b8ffe7,#34b98f);opacity:.9}
+.theirs .voice-message-wave i{background:linear-gradient(180deg,#9cebd1,#4d9f8a)}
+.voice-message-controls{display:flex;align-items:center;gap:7px}
+.voice-message-controls audio{width:100%;min-width:0;height:34px;flex:1}
+.voice-speed{flex:none;min-width:37px;height:30px;border:1px solid rgba(151,206,199,.25);border-radius:10px;background:linear-gradient(145deg,#315b61,#193a43);color:#a8f5d8;font-size:11px;font-weight:800;box-shadow:0 3px 7px rgba(0,0,0,.2),inset 0 1px 1px rgba(255,255,255,.18)}
+.mine .voice-speed{background:rgba(255,255,255,.42);color:#07533e;border-color:rgba(7,80,56,.16)}
