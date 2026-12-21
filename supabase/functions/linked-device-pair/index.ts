@@ -142,9 +142,10 @@ Deno.serve(async req => {
       const digest = await crypto.subtle.digest("SHA-256", keyBytes);
       const fingerprint = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase().match(/.{1,4}/g)!.join(" ");
       const { data: device, error: deviceError } = await admin.from("linked_devices")
-        .select("id").eq("id", deviceId).eq("user_id", user.id).is("revoked_at", null).maybeSingle();
+        .select("id,e2ee_fingerprint").eq("id", deviceId).eq("user_id", user.id).is("revoked_at", null).maybeSingle();
       if (deviceError) throw deviceError;
       if (!device) return json(req, { error: "Active linked device was not found for this account." }, 404);
+      if (device.e2ee_fingerprint && device.e2ee_fingerprint !== fingerprint) return json(req, { error: "This device already has a different registered identity key. Key changes require a separate verified recovery process." }, 409);
       const { error: updateError } = await admin.from("linked_devices").update({
         e2ee_public_key: publicKey,
         e2ee_fingerprint: fingerprint,
