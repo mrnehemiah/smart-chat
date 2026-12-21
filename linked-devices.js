@@ -107,11 +107,53 @@ async function loadDevices() {
         '<small>' + escapeHtml(detail || device.device_type || "Linked device") + '</small>' +
         '<small>Linked ' + escapeHtml(new Date(device.created_at).toLocaleDateString()) + ' · Last active ' + escapeHtml(relativeTime(device.last_seen_at)) + '</small>' +
         '<span class="ld-device-status ' + (online ? "online" : "") + '">' + (online ? "Online" : "Offline") + '</span></span>' +
-        '<span class="ld-device-actions"><button class="ld-device-logout" type="button" data-revoke="' + escapeHtml(device.id) + '">Log out</button></span></article>';
+        '<span class="ld-device-actions"><button class="ld-device-details" type="button" data-details="' + escapeHtml(device.id) + '">Details</button><button class="ld-device-logout" type="button" data-revoke="' + escapeHtml(device.id) + '">Log out</button></span></article>';
     }).join("") || '<div class="ld-empty"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="14" height="12" rx="2"/><path d="M7 20h6m-3-4v4m9-12h2v12h-7v-2"/></svg>No linked devices yet.<br>Choose Link a Device to connect a desktop, browser or tablet.</div>';
     $("#logout-all").hidden = active.length === 0;
     $("#link-device").disabled = active.length >= 5;
     $("#link-device").textContent = active.length >= 5 ? "5 devices linked" : "Link a Device";
+  } catch (error) {
+    host.innerHTML = '<p class="ld-empty">' + escapeHtml(error.message) + '</p>';
+  }
+}
+async function openDeviceDetails(id) {
+  const host = $("#device-details-content");
+  $("#device-details-modal").hidden = false;
+  host.innerHTML = '<div class="ld-loading"><span></span>Loading device details…</div>';
+  try {
+    const result = await callPair({ action: "details", device_id: id });
+    const device = result.device;
+    const events = result.events || [];
+    const title = device.device_name || device.device_type || "Linked device";
+    const keyStatus = device.e2ee_fingerprint
+      ? '<span class="ld-detail-pill good">Key registered</span><code>' + escapeHtml(device.e2ee_fingerprint) + '</code>'
+      : '<span class="ld-detail-pill neutral">No device key registered</span>';
+    host.innerHTML = '<div class="ld-detail-heading"><span class="ld-device-icon">' + deviceIcon(device.device_type) + '</span><div><span class="ld-detail-kicker">DEVICE DETAILS</span><h2 id="device-details-title">' + escapeHtml(title) + '</h2><p>' + escapeHtml([device.device_type, device.browser, device.platform].filter(Boolean).join(" · ")) + '</p></div></div>' +
+      '<form id="rename-device-form" class="ld-rename-form"><label for="device-name-input">Device name</label><div><input id="device-name-input" maxlength="40" minlength="2" value="' + escapeHtml(title) + '" required><button class="ld-primary" type="submit">Save</button></div></form>' +
+      '<div class="ld-detail-grid">' +
+      '<div><span>Connection</span><strong class="' + (Date.now() - new Date(device.last_seen_at).getTime() < 300000 ? "ld-online-text" : "") + '">' + (Date.now() - new Date(device.last_seen_at).getTime() < 300000 ? "Online" : "Offline") + '</strong></div>' +
+      '<div><span>Session</span><strong>Active</strong></div>' +
+      '<div><span>Linked on</span><strong>' + escapeHtml(new Date(device.created_at).toLocaleString()) + '</strong></div>' +
+      '<div><span>Last active</span><strong>' + escapeHtml(new Date(device.last_seen_at).toLocaleString()) + '</strong></div>' +
+      '<div class="wide"><span>Device ID</span><code>' + escapeHtml(device.id) + '</code></div>' +
+      '<div class="wide"><span>Encryption identity</span>' + keyStatus + '</div></div>' +
+      '<section class="ld-activity"><h3>Security activity</h3>' +
+      (events.length ? events.map(item => '<div class="ld-activity-item"><span class="ld-activity-dot"></span><div><strong>' + escapeHtml(item.summary || item.event_type) + '</strong><small>' + escapeHtml(new Date(item.created_at).toLocaleString()) + '</small></div></div>').join("") : '<p class="ld-activity-empty">No recorded security events for this device yet. New device-management actions will appear here.</p>') +
+      '</section><p class="ld-detail-footnote">Location and network address are not collected on this screen.</p>';
+    $("#rename-device-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const input = $("#device-name-input");
+      const name = input.value.trim();
+      if (name.length < 2 || name.length > 40) { toast("Device name must be 2–40 characters."); return; }
+      const button = $("#rename-device-form button");
+      button.disabled = true;
+      try {
+        await callPair({ action: "rename", device_id: id, device_name: name });
+        toast("Device name updated.");
+        await loadDevices();
+        await openDeviceDetails(id);
+      } catch (error) { toast(error.message); button.disabled = false; }
+    });
   } catch (error) {
     host.innerHTML = '<p class="ld-empty">' + escapeHtml(error.message) + '</p>';
   }
@@ -257,8 +299,14 @@ $("#manual-code").addEventListener("input", () => { $("#manual-code").value = $(
 $("#refresh-devices").addEventListener("click", loadDevices);
 $("#logout-all").addEventListener("click", revokeAll);
 $("#devices-list").addEventListener("click", event => {
+  const details = event.target.closest("[data-details]");
+  if (details) { openDeviceDetails(details.dataset.details); return; }
   const button = event.target.closest("[data-revoke]");
   if (button) revokeDevice(button.dataset.revoke);
+});
+$("#close-device-details").addEventListener("click", () => { $("#device-details-modal").hidden = true; });
+$("#device-details-modal").addEventListener("click", event => {
+  if (event.target === $("#device-details-modal")) $("#device-details-modal").hidden = true;
 });
 $("#cancel-pair").addEventListener("click", () => { clearInterval(pairTimer); location.replace("./index.html"); });
 window.addEventListener("pagehide", stopScanner);
