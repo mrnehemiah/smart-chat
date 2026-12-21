@@ -34,6 +34,17 @@ export function initCalling({ supabase, conversationId, userId }) {
   const reactionToggle = $("#call-reaction-toggle");
   const reactionPanel = $("#call-reaction-panel");
   const reactionFloats = $("#call-reaction-floats");
+  const callChatToggle = $("#call-chat-toggle");
+  const callChatPanel = $("#call-chat-panel");
+  const callChatClose = $("#call-chat-close");
+  const callChatMessages = $("#call-chat-messages");
+  const callChatForm = $("#call-chat-form");
+  const callChatInput = $("#call-chat-input");
+  const callChatAttach = $("#call-chat-attach");
+  const callChatFile = $("#call-chat-file");
+  const callChatReply = $("#call-chat-reply");
+  const callChatReplyText = $("#call-chat-reply-text");
+  const callChatReplyCancel = $("#call-chat-reply-cancel");
   const micActivity = $("#call-mic-activity");
 
   let room = null;
@@ -52,6 +63,8 @@ export function initCalling({ supabase, conversationId, userId }) {
   const boardId = conversationId;
   let busy = false;
   let subscription = null;
+  let callChatChannel = null;
+  let callChatReplyTo = null;
 
   function syncCallAvatar() {
     const image = $("#call-avatar-image");
@@ -132,10 +145,171 @@ export function initCalling({ supabase, conversationId, userId }) {
       );
       showCallReaction(emoji, "Wewe");
       reactionPanel?.classList.add("hidden");
+    closeCallChat();
+    setCallChatReply(null);
+    if (callChatChannel) { supabase.removeChannel(callChatChannel); callChatChannel = null; }
       reactionToggle?.setAttribute("aria-expanded", "false");
     } catch (error) {
       setStatus("Reaction haikutumwa. Angalia muunganisho.");
       console.warn("Call reaction failed:", error);
+    }
+  }
+  function setCallChatReply(message) {
+    callChatReplyTo = message || null;
+    if (callChatReply) callChatReply.classList.toggle("hidden", !message);
+    if (callChatReplyText) callChatReplyText.textContent = message ? "Unajibu: " + (message.body || message.media_name || "Media") : "";
+  }
+  async function renderCallChat() {
+    if (!callChatMessages) return;
+    const { data: rows, error } = await supabase.from("messages")
+      .select("id,sender_id,body,message_type,media_path,media_name,media_mime_type,created_at,reply_to_id,deleted_at")
+      .eq("conversation_id", conversationId).is("deleted_at", null)
+      .order("created_at", { ascending: true }).limit(50);
+    if (error) { callChatMessages.textContent = "Chat haipatikani: " + error.message; return; }
+    callChatMessages.replaceChildren();
+    if (!rows?.length) {
+      const empty = document.createElement("p");
+      empty.className = "call-chat-empty";
+      empty.textContent = "Hakuna ujumbe bado. Anza mazungumzo hapa.";
+      callChatMessages.append(empty);
+      return;
+    }
+    for (const message of rows) {
+      const row = document.createElement("article");
+      row.className = "call-chat-message " + (message.sender_id === userId ? "mine" : "theirs");
+      const content = document.createElement("div");
+      content.className = "call-chat-message-content";
+      if (message.message_type === "text") {
+        content.textContent = message.body || "";
+      } else if (message.media_path) {
+        const { data: signed, error: signedError } = await supabase.storage.from("chat-media").createSignedUrl(message.media_path, 3600);
+        if (!signedError && signed?.signedUrl) {
+          if (message.message_type === "image") {
+            const image = document.createElement("img");
+            image.src = signed.signedUrl;
+            image.alt = message.media_name || "Picha iliyoshirikiwa";
+            image.loading = "lazy";
+            content.append(image);
+          } else if (message.message_type === "video") {
+            const video = document.createElement("video");
+            video.src = signed.signedUrl;
+            video.controls = true;
+            video.playsInline = true;
+            content.append(video);
+          } else if (message.message_type === "audio") {
+            const audio = document.createElement("audio");
+            audio.src = signed.signedUrl;
+            audio.controls = true;
+            content.append(audio);
+          } else {
+            const link = document.createElement("a");
+            link.href = signed.signedUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = message.media_name || "Fungua faili";
+            content.append(link);
+          }
+        } else content.textContent = "Media haipatikani kwa sasa.";
+      }
+      const meta = document.createElement("small");
+      meta.textContent = new Date(message.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const actions = document.createElement("div");
+      actions.className = "call-chat-message-actions";
+      const reply = document.createElement("button");
+      reply.type = "button";
+      reply.textContent = "↩";
+      reply.title = "Jibu ujumbe";
+      reply.addEventListener("click", () => { setCallChatReply(message); callChatInput?.focus(); });
+      const react = document.createElement("button");
+      react.type = "button";
+      react.textContent = "♡";
+      react.title = "Tuma heart reaction";
+      react.addEventListener("click", async () => {
+        const { data: existing } = await supabase.from("message_reactions").select("message_id")
+          .eq("message_id", message.id).eq("user_id", userId).eq("emoji", "❤️").maybeSingle();
+        const result = existing
+          ? await supabase.from("message_reactions").delete().eq("message_id", message.id).eq("user_id", userId).eq("emoji", "❤️")
+          : await supabase.from("message_reactions").insert({ message_id: message.id, user_id: userId, emoji: "❤️" });
+        if (result.error) setStatus("Reaction haikuweza kuhifadhiwa.");
+      });
+      actions.append(reply, react);
+      row.append(content, meta, actions);
+      callChatMessages.append(row);
+    }
+    callChatMessages.scrollTop = callChatMessages.scrollHeight;
+  }
+  async function openCallChat() {
+    if (!callChatPanel) return;
+    callChatPanel.classList.remove("hidden");
+    callChatToggle?.setAttribute("aria-expanded", "true");
+    await renderCallChat();
+    if (!callChatChannel) {
+      callChatChannel = supabase.channel("smartchat-call-chat-" + conversationId)
+        .on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: "conversation_id=eq." + conversationId }, () => renderCallChat())
+        .subscribe();
+    }
+  }
+  function closeCallChat() {
+    callChatPanel?.classList.add("hidden");
+    callChatToggle?.setAttribute("aria-expanded", "false");
+  }
+  async function sendCallChatMessage(event) {
+    event?.preventDefault();
+    const body = callChatInput?.value?.trim();
+    if (!body) return;
+    const { error } = await supabase.from("messages").insert({
+      conversation_id: conversationId,
+      sender_id: userId,
+      message_type: "text",
+      body,
+      reply_to_id: callChatReplyTo?.id || null
+    });
+    if (error) { setStatus("Ujumbe haukutumwa: " + error.message); return; }
+    callChatInput.value = "";
+    setCallChatReply(null);
+    await renderCallChat();
+  }
+  async function sendCallChatFile() {
+    const file = callChatFile?.files?.[0];
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      setStatus("Faili ya Call Chat imezidi kikomo cha MB 25.");
+      callChatFile.value = "";
+      return;
+    }
+    const ext = (file.name.split(".").pop() || "bin").replace(/[^a-z0-9]/gi, "").slice(0, 10) || "bin";
+    const path = userId + "/" + conversationId + "/" + crypto.randomUUID() + "." + ext;
+    try {
+      callChatAttach.disabled = true;
+      const { error: uploadError } = await supabase.storage.from("chat-media").upload(path, file, {
+        contentType: file.type || "application/octet-stream",
+        upsert: false
+      });
+      if (uploadError) throw uploadError;
+      const messageType = file.type.startsWith("image/") ? "image"
+        : file.type.startsWith("video/") ? "video"
+        : file.type.startsWith("audio/") ? "audio" : "file";
+      const { error: messageError } = await supabase.from("messages").insert({
+        conversation_id: conversationId,
+        sender_id: userId,
+        message_type: messageType,
+        media_path: path,
+        media_name: file.name,
+        media_mime_type: file.type || "application/octet-stream",
+        media_size_bytes: file.size,
+        reply_to_id: callChatReplyTo?.id || null
+      });
+      if (messageError) {
+        await supabase.storage.from("chat-media").remove([path]);
+        throw messageError;
+      }
+      setCallChatReply(null);
+      await renderCallChat();
+    } catch (error) {
+      setStatus("Faili haikutumwa: " + (error?.message || "Hitilafu"));
+    } finally {
+      callChatAttach.disabled = false;
+      callChatFile.value = "";
     }
   }
   function setStatus(message) { if (status) status.textContent = message; }
@@ -518,6 +692,12 @@ export function initCalling({ supabase, conversationId, userId }) {
   declineButton?.addEventListener("click", declineIncoming);
   hangupButton?.addEventListener("click", () => cleanup(true));
   noiseCancelButton?.addEventListener("click", toggleNoiseCancellation);
+  callChatToggle?.addEventListener("click", openCallChat);
+  callChatClose?.addEventListener("click", closeCallChat);
+  callChatForm?.addEventListener("submit", sendCallChatMessage);
+  callChatAttach?.addEventListener("click", () => callChatFile?.click());
+  callChatFile?.addEventListener("change", sendCallChatFile);
+  callChatReplyCancel?.addEventListener("click", () => setCallChatReply(null));
   reactionToggle?.addEventListener("click", () => {
     const open = reactionPanel?.classList.toggle("hidden") === false;
     reactionToggle?.setAttribute("aria-expanded", String(open));
