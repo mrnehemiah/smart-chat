@@ -31,6 +31,9 @@ export function initCalling({ supabase, conversationId, userId }) {
   const networkHud = $("#call-network-hud");
   const networkLabel = $("#call-network-label");
   const noiseCancelButton = $("#call-noise-cancel");
+  const reactionToggle = $("#call-reaction-toggle");
+  const reactionPanel = $("#call-reaction-panel");
+  const reactionFloats = $("#call-reaction-floats");
   const micActivity = $("#call-mic-activity");
 
   let room = null;
@@ -106,6 +109,32 @@ export function initCalling({ supabase, conversationId, userId }) {
       syncNoiseCancellationButton();
       setStatus("Imeshindikana kubadilisha noise cancellation.");
       console.warn("Noise cancellation toggle failed:", error);
+    }
+  }
+  const allowedCallReactions = new Set(["❤️", "👍", "😂", "👏", "🔥", "🎉"]);
+  function showCallReaction(emoji, participantName = "Mshiriki") {
+    if (!allowedCallReactions.has(emoji) || !reactionFloats) return;
+    const bubble = document.createElement("span");
+    bubble.className = "call-reaction-bubble";
+    bubble.textContent = emoji;
+    bubble.setAttribute("role", "img");
+    bubble.setAttribute("aria-label", participantName + " ametuma reaction");
+    reactionFloats.append(bubble);
+    bubble.addEventListener("animationend", () => bubble.remove(), { once: true });
+  }
+  async function sendCallReaction(emoji) {
+    if (!room || !allowedCallReactions.has(emoji)) return;
+    try {
+      await room.localParticipant.publishData(
+        new TextEncoder().encode(JSON.stringify({ app: "smartchat-call-reaction", emoji })),
+        { reliable: true }
+      );
+      showCallReaction(emoji, "Wewe");
+      reactionPanel?.classList.add("hidden");
+      reactionToggle?.setAttribute("aria-expanded", "false");
+    } catch (error) {
+      setStatus("Reaction haikutumwa. Angalia muunganisho.");
+      console.warn("Call reaction failed:", error);
     }
   }
   function setStatus(message) { if (status) status.textContent = message; }
@@ -268,7 +297,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     room.on(RoomEvent.ConnectionQualityChanged, (quality, participant) => {
       if (participant?.identity === room?.localParticipant?.identity) setNetworkQuality(quality);
     });
-    room.on(RoomEvent.DataReceived, (payload) => { try { const packet=JSON.parse(new TextDecoder().decode(payload)); if(packet.app==="zune-whiteboard-packet"){applyBoardEvent(JSON.parse(packet.json));return;} if(packet.app==="zune-whiteboard-chunk"&&packet.transferId&&Number.isInteger(packet.index)&&Number.isInteger(packet.total)){let transfer=boardTransfers.get(packet.transferId);if(!transfer){transfer={parts:new Array(packet.total),received:0};boardTransfers.set(packet.transferId,transfer);}if(!transfer.parts[packet.index]){transfer.parts[packet.index]=packet.chunk;transfer.received++;}if(transfer.received===transfer.parts.length){boardTransfers.delete(packet.transferId);applyBoardEvent(JSON.parse(transfer.parts.join("")));}} } catch (error) { console.warn("Invalid whiteboard event:", error); } });
+    room.on(RoomEvent.DataReceived, (payload, participant) => { try { const packet=JSON.parse(new TextDecoder().decode(payload)); if(packet.app==="smartchat-call-reaction"){showCallReaction(packet.emoji, participant?.name || "Mshiriki");return;} if(packet.app==="zune-whiteboard-packet"){applyBoardEvent(JSON.parse(packet.json));return;} if(packet.app==="zune-whiteboard-chunk"&&packet.transferId&&Number.isInteger(packet.index)&&Number.isInteger(packet.total)){let transfer=boardTransfers.get(packet.transferId);if(!transfer){transfer={parts:new Array(packet.total),received:0};boardTransfers.set(packet.transferId,transfer);}if(!transfer.parts[packet.index]){transfer.parts[packet.index]=packet.chunk;transfer.received++;}if(transfer.received===transfer.parts.length){boardTransfers.delete(packet.transferId);applyBoardEvent(JSON.parse(transfer.parts.join("")));}} } catch (error) { console.warn("Invalid call data event:", error); } });
     room.on(RoomEvent.ParticipantConnected, (participant) => { publishBoardEvent({type:"snapshot",operations:boardOperations},participant.identity); });
     room.on(RoomEvent.Reconnected, () => { publishBoardEvent({type:"snapshot",operations:boardOperations}); });
     room.on(RoomEvent.TrackUnsubscribed, (track) => track.detach().forEach((element) => element.remove()));
@@ -485,6 +514,13 @@ export function initCalling({ supabase, conversationId, userId }) {
   declineButton?.addEventListener("click", declineIncoming);
   hangupButton?.addEventListener("click", () => cleanup(true));
   noiseCancelButton?.addEventListener("click", toggleNoiseCancellation);
+  reactionToggle?.addEventListener("click", () => {
+    const open = reactionPanel?.classList.toggle("hidden") === false;
+    reactionToggle?.setAttribute("aria-expanded", String(open));
+  });
+  reactionPanel?.querySelectorAll("[data-call-reaction]").forEach(button => {
+    button.addEventListener("click", () => sendCallReaction(button.dataset.callReaction));
+  });
   syncNoiseCancellationButton();
   micButton?.addEventListener("click", async () => {
     if (!room) return;
