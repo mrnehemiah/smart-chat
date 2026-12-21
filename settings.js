@@ -60,8 +60,63 @@ function account(){
  $("#account-delete").onclick=()=>open("Delete account","Review the secure account deletion process.",'<div class="settings-info-tile"><strong>Secure deletion is not enabled yet</strong><p class="settings-help-copy">Deletion must revoke sessions and remove or anonymize related data through a protected server-side function. It cannot safely run from this public app page.</p></div>');
 }
 if(document.body.dataset.page==="account")account();
-const privacyFields=[["profile_photo","Profile Picture"],["cover_photo","Cover Photo"],["about","About"],["phone","Phone Number"],["joined_date","Joined Date"],["last_seen","Last Seen"],["online_status","Online Status"],["activity_status","Activity Status"],["profile_music","Profile Music"],["profile_background","Profile Background"]];
-function privacy(){const p=profile.profile_privacy||{};open("Privacy",labels.privacy,'<p class="settings-help-copy">Chagua nani anaweza kuona taarifa za wasifu wako. Contacts-only itapatikana baada ya Contacts system kujengwa.</p>'+privacyFields.map(([k,l])=>'<label class="settings-choice-row"><span>'+l+'<small>Who can see this</small></span><select data-privacy="'+k+'"><option value="everyone">Everyone</option><option value="nobody">Nobody</option></select></label>').join("")+'<button class="settings-primary" id="privacy-save">Hifadhi mabadiliko</button>'+errorLine());privacyFields.forEach(([k])=>{const el=document.querySelector('[data-privacy="'+k+'"]');el.value=p[k]||((k==="phone")?"nobody":"everyone")});$("#privacy-save").onclick=async()=>{const b=$("#privacy-save");b.disabled=true;try{const next={...p};privacyFields.forEach(([k])=>next[k]=document.querySelector('[data-privacy="'+k+'"]').value);await save({profile_privacy:next,joined_date_visible:next.joined_date!=="nobody"});msg("Mipangilio ya faragha imehifadhiwa.");$("#settings-error").textContent="Imehifadhiwa kwenye akaunti yako."}catch(e){$("#settings-error").textContent=e.message}finally{b.disabled=false}}}
+const privacyFields=[
+ ["last_seen","Last Seen","WHO CAN SEE MY PERSONAL INFORMATION","Control when people can see the last time you were active.","everyone"],
+ ["online_status","Online Status","WHO CAN SEE MY PERSONAL INFORMATION","Choose who can see when you are online.","everyone"],
+ ["profile_photo","Profile Photo","WHO CAN SEE MY PERSONAL INFORMATION","Control who can view your profile picture.","everyone"],
+ ["about","About","WHO CAN SEE MY PERSONAL INFORMATION","Choose who can read your About information.","everyone"],
+ ["phone","Phone Number","WHO CAN SEE MY PERSONAL INFORMATION","Control who can see your phone number.","nobody"],
+ ["joined_date","Joined Date","WHO CAN SEE MY PERSONAL INFORMATION","Choose who can see when you joined Smart Chat.","everyone"],
+ ["activity_status","Activity Status","WHO CAN SEE MY PERSONAL INFORMATION","Control visibility of your activity status.","everyone"],
+ ["profile_music","Profile Music","WHO CAN SEE MY PERSONAL INFORMATION","Choose who can see the music on your profile.","everyone"],
+ ["profile_background","Profile Background","WHO CAN SEE MY PERSONAL INFORMATION","Control who can view your profile background.","everyone"],
+ ["read_receipts","Read Receipts","MESSAGING & CONNECTIONS","Choose whether people can see when you have read their messages.","everyone"],
+ ["groups_invitations","Groups & Invitations","MESSAGING & CONNECTIONS","Control who can add you to groups and send group invitations.","everyone"]
+];
+const privacyChoices=[["everyone","Everyone"],["my_contacts","My Contacts"],["contacts_except","My Contacts Except…"],["nobody","Nobody"]];
+const privacyNames=Object.fromEntries(privacyChoices);
+function privacy(){
+ const p=profile.profile_privacy||{};
+ const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ const groups=["WHO CAN SEE MY PERSONAL INFORMATION","MESSAGING & CONNECTIONS"];
+ const summary=k=>privacyNames[p[k]||privacyFields.find(x=>x[0]===k)?.[4]||"everyone"]||"Everyone";
+ const row=([k,label,group,desc,def])=>'<button type="button" class="privacy-setting-row" data-privacy-open="'+k+'"><span class="privacy-setting-copy"><b>'+label+'</b><small>'+desc+'</small></span><span class="privacy-setting-value">'+esc(summary(k))+'</span><span class="privacy-setting-chevron" aria-hidden="true">›</span></button>';
+ open("Privacy",labels.privacy,
+ '<div class="privacy-page-intro"><div class="privacy-shield">✦</div><div><strong>Your privacy, your choice</strong><p>Chagua nani anaweza kuona taarifa zako na kuwasiliana nawe.</p></div></div>'+
+ groups.map(g=>'<section class="privacy-settings-section"><h3>'+g+'</h3>'+privacyFields.filter(x=>x[2]===g).map(row).join("")+'</section>').join("")+
+ '<section class="privacy-settings-section"><h3>MESSAGING & CONNECTIONS</h3>'+
+ '<button type="button" class="privacy-setting-row" data-privacy-open="blocked_contacts"><span class="privacy-setting-copy"><b>Blocked Contacts</b><small>Manage people you have blocked.</small></span><span class="privacy-setting-value">Manage</span><span class="privacy-setting-chevron">›</span></button></section>'+
+ '<p class="settings-help-copy privacy-footnote">Your choices are saved to your Smart Chat account. Some audience options need the Contacts feature to be fully connected.</p>'+errorLine());
+ document.querySelectorAll("[data-privacy-open]").forEach(b=>b.onclick=()=>privacyDetail(b.dataset.privacyOpen));
+}
+function privacyDetail(key){
+ if(key==="blocked_contacts"){
+  open("Blocked Contacts","People you have blocked",
+   '<div class="privacy-detail-icon">⊘</div><div class="settings-info-tile"><strong>Blocked contacts management</strong><p class="settings-help-copy">Your blocked contacts list will appear here when the blocking service is connected. Blocking and unblocking must be enforced by the messaging service, not only by this screen.</p></div>');
+  return;
+ }
+ const item=privacyFields.find(x=>x[0]===key);if(!item)return;
+ const [k,label,group,desc,def]=item, p=profile.profile_privacy||{};
+ const current=p[k]||def;
+ open(label,desc,
+ '<div class="privacy-detail-icon">✦</div><p class="settings-help-copy">Who can see '+label.toLowerCase()+'?</p>'+
+ '<div class="privacy-choice-list">'+privacyChoices.map(([v,l])=>'<label class="privacy-choice-row"><span class="privacy-choice-radio"><input type="radio" name="privacy-choice" value="'+v+'" '+(current===v?"checked":"")+'><i></i></span><span><b>'+l+'</b><small>'+({everyone:"Anyone on Smart Chat",my_contacts:"People in your contacts",contacts_except:"Choose contacts to exclude",nobody:"No one"}[v])+'</small></span></label>').join("")+'</div>'+
+ (key==="read_receipts"?'<p class="settings-help-copy">When read receipts are off, you will not see read receipts from other people in one-to-one chats.</p>':"")+
+ (key==="groups_invitations"?'<p class="settings-help-copy">Group invitation enforcement will apply when the Groups service is connected.</p>':"")+
+ '<button class="settings-primary" id="privacy-option-save">Save choice</button>'+errorLine());
+ $("#privacy-option-save").onclick=async()=>{
+  const selected=document.querySelector('input[name="privacy-choice"]:checked')?.value;
+  if(!selected)return;
+  const b=$("#privacy-option-save");b.disabled=true;
+  try{
+   const next={...(profile.profile_privacy||{}),[k]:selected};
+   await save({profile_privacy:next,...(k==="joined_date"?{joined_date_visible:selected!=="nobody"}:{})});
+   msg(label+" privacy setting saved.");
+   privacy();
+  }catch(e){$("#settings-error").textContent=e.message}
+  finally{b.disabled=false}
+ };
+}
 const themes=[["emerald","Emerald"],["ocean","Ocean"],["sunset","Sunset"],["lavender","Lavender"],["dark","Dark"]];
 function appearance(){const t=profile.profile_theme||{background_type:"gradient",background_value:"emerald"};open("Appearance",labels.appearance,'<p class="settings-help-copy">Chagua mandhari ya Profile yako. Mabadiliko yanahifadhiwa kwenye akaunti yako.</p><div class="settings-theme-grid">'+themes.map(([v,l])=>'<label class="theme-choice"><input type="radio" name="theme" value="'+v+'" '+((t.background_value||"emerald")===v?"checked":"")+'><span class="theme-swatch theme-'+v+'"></span><b>'+l+'</b></label>').join("")+'</div>'+field("Profile background photo (optional)","background-photo","","file")+'<button class="settings-primary" id="theme-save">Hifadhi Muonekano</button>'+errorLine());$("#theme-save").onclick=async()=>{const b=$("#theme-save"),file=$("#background-photo").files[0];b.disabled=true;try{const value=document.querySelector('input[name="theme"]:checked')?.value||"emerald";let patch={profile_theme:{background_type:"gradient",background_value:value}};if(file){if(!file.type.startsWith("image/")||file.size>5*1024*1024)throw Error("Picha lazima iwe chini ya MB 5.");const ext=(file.name.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,"");const path=user.id+"/profile/background-"+Date.now()+"."+ext;const{error}=await sb.storage.from("chat-media").upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;patch.profile_background_path=path;patch.profile_theme={background_type:"photo",background_value:"photo"}}await save(patch);msg("Muonekano umehifadhiwa.");$("#settings-error").textContent="Mabadiliko yamehifadhiwa."}catch(e){$("#settings-error").textContent=e.message}finally{b.disabled=false}}}
 function notifications(){const defs=[["messages","Ujumbe mpya"],["calls","Simu zinazoingia"],["status","Status mpya"],["groups","Shughuli za Jamii"]],prefs=JSON.parse(localStorage.getItem("smartchat-notification-settings")||"{}");open("Notifications",labels.notifications,'<p class="settings-help-copy">Mapendeleo haya yanahifadhiwa kwenye kifaa hiki. Upokeaji wa push notifications utategemea huduma ya arifa ya SmartChat.</p>'+defs.map(([k,l])=>'<label class="settings-toggle-row"><span>'+l+'</span><input type="checkbox" data-notify="'+k+'" '+(prefs[k]===false?"":"checked")+'><i></i></label>').join("")+'<button class="settings-primary" id="notify-save">Hifadhi Arifa</button>');$("#notify-save").onclick=()=>{const next={};defs.forEach(([k])=>next[k]=document.querySelector('[data-notify="'+k+'"]').checked);localStorage.setItem("smartchat-notification-settings",JSON.stringify(next));msg("Mapendeleo ya arifa yamehifadhiwa kwenye kifaa hiki.")}}
