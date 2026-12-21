@@ -8,7 +8,7 @@
 <title>Chat — SmartChat</title>
 <link rel="stylesheet" href="./icon-3d.css?v=1">  <link rel="stylesheet" href="./app-theme.css?v=1">
 <link rel="stylesheet" href="./chat-screen.css?v=22">
-<link rel="stylesheet" href="./voice-notes.css?v=3">
+<link rel="stylesheet" href="./voice-notes.css?v=4">
 <link rel="stylesheet" href="./language.css?v=2"><script src="./language-runtime.js?v=2"></script>
 </head>
 <body class="home-body" data-tab="messages">
@@ -78,7 +78,10 @@
    <button type="button" id="voice-play-toggle" class="voice-play-toggle" aria-label="Cheza rekodi"><svg viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg></button>
    <div class="voice-preview-track"><div class="voice-preview-wave" aria-hidden="true"><i style="--h:8px"></i><i style="--h:25px"></i><i style="--h:20px"></i><i style="--h:15px"></i><i style="--h:10px"></i><i style="--h:27px"></i><i style="--h:22px"></i><i style="--h:17px"></i><i style="--h:12px"></i><i style="--h:29px"></i><i style="--h:24px"></i><i style="--h:19px"></i><i style="--h:14px"></i><i style="--h:9px"></i><i style="--h:26px"></i><i style="--h:21px"></i><i style="--h:16px"></i><i style="--h:11px"></i><i style="--h:28px"></i><i style="--h:23px"></i><i style="--h:18px"></i><i style="--h:13px"></i><i style="--h:8px"></i><i style="--h:25px"></i><i style="--h:20px"></i><i style="--h:15px"></i><i style="--h:10px"></i><i style="--h:27px"></i><i style="--h:22px"></i><i style="--h:17px"></i><i style="--h:12px"></i><i style="--h:29px"></i><i style="--h:24px"></i><i style="--h:19px"></i></div><input id="voice-seek" type="range" min="0" max="1000" value="0" aria-label="Nafasi ya kusikiliza rekodi"><div class="voice-preview-times"><span id="voice-current-time">00:00</span><span id="voice-total-time">00:00</span></div></div>
   </div>
-  <div class="voice-preview-actions"><button type="button" id="voice-discard" class="voice-discard">Futa</button><button type="button" id="voice-send" class="voice-send">Tuma sauti</button></div>
+  <div class="voice-preview-actions">
+   <button type="button" id="voice-discard" class="voice-discard" aria-label="Futa rekodi" title="Futa"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m3 4v5m6-5v5"/></svg></button>
+   <button type="button" id="voice-send" class="voice-send" aria-label="Tuma sauti" title="Tuma sauti"><svg viewBox="0 0 24 24"><path d="m4 4 17 8-17 8 3-8zM7 12h14"/></svg></button>
+  </div>
  </div>
  <small id="voice-recorder-hint">Shikilia kipaza sauti; telezesha juu kufunga kurekodi.</small>
 </section>
