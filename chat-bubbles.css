@@ -9,7 +9,7 @@
 .message-line{max-width:100%;animation:scBubbleScaleFade .18s cubic-bezier(.2,.75,.25,1) both}
 .message-bubble{max-width:min(var(--sc-bubble-max),460px)!important;border-radius:var(--sc-bubble-radius)!important;padding:10px 12px 7px!important;font-size:var(--sc-bubble-font)!important;line-height:1.48!important;box-shadow:var(--sc-bubble-shadow)!important;overflow:hidden;transition:box-shadow .18s ease,transform .18s ease,filter .18s ease}
 .mine .message-bubble{color:var(--sc-bubble-out-text)!important;background:linear-gradient(145deg,var(--sc-bubble-out-a),var(--sc-bubble-out-b))!important;border:1px solid rgba(255,255,255,.35)!important;border-bottom-right-radius:7px!important}
-.theirs .message-bubble{color:var(--sc-bubble-in-text)!important;background:var(--sc-bubble-in)!important;border:1px solid rgba(151,206,199,.2)!important;border-bottom-left-radius:7px!important}
+.theirs .message-bubble{color:var(--sc-bubble-in-text)!important;background:color-mix(in srgb,var(--sc-bubble-in) 88%,transparent)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(151,206,199,.2)!important;border-bottom-left-radius:7px!important}
 .message-line.sc-group-first .message-bubble{border-top-left-radius:var(--sc-bubble-radius)!important;border-top-right-radius:var(--sc-bubble-radius)!important}
 .message-line.sc-group-middle .message-bubble{border-top-left-radius:7px!important;border-top-right-radius:7px!important}
 .message-line.sc-group-last.mine .message-bubble{border-bottom-right-radius:7px!important;border-bottom-left-radius:var(--sc-bubble-radius)!important}
