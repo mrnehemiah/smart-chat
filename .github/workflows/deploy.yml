@@ -19,6 +19,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Node.js for isolated E2EE lab
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Build isolated E2EE lab
+        working-directory: e2ee-prototype
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
       - name: Validate files
         run: |
           test -s index.html
