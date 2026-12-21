@@ -97,7 +97,7 @@
     <div id="call-remote-media" class="call-remote-media"></div>
     <div class="call-screen-top">
       <div class="call-panel-top"><span class="call-live-indicator"></span><span>SMART CHAT · CALL</span></div>
-      <div class="call-hud-right"><span class="call-network-hud" id="call-network-hud" data-quality="unknown" role="status" aria-live="polite"><span class="call-network-dot"></span><span id="call-network-label">Mtandao: unasubiri</span></span><span class="call-security-label"><span class="call-security-dot"></span> Muunganisho wa simu</span></div>
+      <div class="call-hud-right"><span class="call-network-hud" id="call-network-hud" data-quality="unknown" role="status" aria-live="polite"><span class="call-network-dot"></span><span id="call-network-label">Mtandao: unasubiri</span></span><span class="call-mic-activity" id="call-mic-activity" data-speaking="false"><span></span> Mic tayari</span><span class="call-security-label"><span class="call-security-dot"></span> Muunganisho wa simu</span></div>
     </div>
     <div class="call-stage-center">
       <div class="call-avatar-orb" aria-hidden="true"><img id="call-avatar-image" class="call-avatar-image" alt=""><span id="call-avatar-initial">S</span></div>
@@ -114,6 +114,7 @@
       </div>
       <div id="call-active-actions" class="call-actions hidden">
         <button id="call-mic" class="call-control" type="button" aria-label="Nyamazisha kipaza sauti" aria-pressed="false" title="Microphone">🎙</button>
+        <button id="call-noise-cancel" class="call-control call-utility-control" type="button" aria-label="Washa au zima noise cancellation" aria-pressed="true" title="Noise cancellation">NR</button>
         <button id="call-camera" class="call-control" type="button" aria-label="Washa au zima kamera" title="Camera">📷</button>
         <button id="call-camera-switch" class="call-control call-utility-control" type="button" aria-label="Badilisha kamera ya mbele au nyuma" title="Badilisha kamera">↻</button>
         <button id="call-screen-share" class="call-control hidden" type="button" aria-label="Shiriki skrini" aria-pressed="false" title="Shiriki skrini">▣</button>
