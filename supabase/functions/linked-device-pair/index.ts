@@ -125,6 +125,32 @@ Deno.serve(async req => {
       if (!approved) return json(req, { error: "Pairing code is invalid, expired, or already used." }, 410);
       return json(req, { status: "approved", device_name: approved.device_name });
     }
+    if (action === "register_e2ee_key") {
+      const deviceId = String(body.device_id || "");
+      const publicKey = String(body.public_key_spki || "");
+      if (!/^[0-9a-f-]{36}$/i.test(deviceId) || publicKey.length < 80 || publicKey.length > 2048 || !/^[A-Za-z0-9+/]+={0,2}$/.test(publicKey) || publicKey.length % 4 !== 0) {
+        return json(req, { error: "Invalid device key registration payload." }, 400);
+      }
+      let keyBytes: Uint8Array;
+      try {
+        const binary = atob(publicKey);
+        keyBytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+        await crypto.subtle.importKey("spki", keyBytes, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+      } catch {
+        return json(req, { error: "Public key is not a valid ECDSA P-256 SPKI key." }, 400);
+      }
+      const digest = await crypto.subtle.digest("SHA-256", keyBytes);
+      const fingerprint = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase().match(/.{1,4}/g)!.join(" ");
+      const { data: registered, error: registerError } = await admin.rpc("register_linked_device_e2ee_key", {
+        p_device_id: deviceId,
+        p_user_id: user.id,
+        p_public_key: publicKey,
+        p_fingerprint: fingerprint
+      });
+      if (registerError) throw registerError;
+      if (registered !== true) return json(req, { error: "Device is not active for this account, or its identity key is already different. Key changes require a separate verified recovery process." }, 409);
+      return json(req, { registered: true, device_id: deviceId, fingerprint, algorithm: "ECDSA-P256" });
+    }
     if (action === "list") {
       const { data, error } = await admin.from("linked_devices").select("id,device_name,device_type,browser,platform,created_at,last_seen_at,revoked_at").eq("user_id", user.id).is("revoked_at", null).order("last_seen_at", { ascending: false });
       if (error) throw error;

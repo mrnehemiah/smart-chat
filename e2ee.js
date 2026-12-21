@@ -1,3 +1,17 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+const SUPABASE_URL = "https://sbgppsuvajxvphuuzgbh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy";
+const e2eeSupabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    storage: {
+      getItem: key => localStorage.getItem(key) ?? sessionStorage.getItem(key),
+      setItem: (key, value) => (sessionStorage.getItem(key) && !localStorage.getItem(key) ? sessionStorage : localStorage).setItem(key, value),
+      removeItem: key => { localStorage.removeItem(key); sessionStorage.removeItem(key); }
+    }
+  }
+});
 const DB_NAME="smartchat-e2ee-local",STORE="identity",TRUST_STORE="trusted",KEY_ID="device-identity-v1";const $=s=>document.querySelector(s);let fingerprintValue="",pendingPeer=null;
 function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,2);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE);if(!db.objectStoreNames.contains(TRUST_STORE))db.createObjectStore(TRUST_STORE,{keyPath:"fingerprint"});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 async function readIdentity(){const db=await openDb();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readonly"),req=tx.objectStore(STORE).get(KEY_ID);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);tx.oncomplete=()=>db.close();});}
@@ -7,11 +21,44 @@ function fromBase64(value){const clean=String(value).replace(/\s+/g,"");if(!/^[A
 async function formatFingerprint(spki){const hash=await crypto.subtle.digest("SHA-256",spki);return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase().match(/.{1,4}/g).join(" ");}
 async function fingerprint(publicKey){return formatFingerprint(await crypto.subtle.exportKey("spki",publicKey));}
 async function verifyPair(identity){const challenge=crypto.getRandomValues(new Uint8Array(32));const signature=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},identity.privateKey,challenge);return crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},identity.publicKey,signature,challenge);}
+
+async function registerLinkedDeviceKey(identity) {
+  const status = $("#server-key-status");
+  const deviceId = localStorage.getItem("smartchat-linked-device-record-id");
+  if (!deviceId) {
+    status.textContent = "This browser has a local identity. Link this device to your account before registering its public key.";
+    return;
+  }
+  try {
+    const { data, error } = await e2eeSupabase.auth.getSession();
+    if (error) throw error;
+    if (!data.session?.access_token) {
+      status.textContent = "Sign in again to register this device's public key.";
+      return;
+    }
+    const spki = await crypto.subtle.exportKey("spki", identity.publicKey);
+    const publicKey = toBase64(spki);
+    const response = await fetch(SUPABASE_URL + "/functions/v1/linked-device-pair", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + data.session.access_token
+      },
+      body: JSON.stringify({ action: "register_e2ee_key", device_id: deviceId, public_key_spki: publicKey })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Public key registration failed.");
+    status.textContent = "Public key registered to this linked device. Fingerprint: " + result.fingerprint;
+  } catch (error) {
+    status.textContent = "Public key remains local; server registration failed: " + error.message;
+  }
+}
 function render(identity){if(!identity){$("#device-state").textContent="No device identity on this browser." ;$("#key-status").textContent="Not created";$("#key-status").classList.remove("ready");$("#fingerprint").textContent="Not created";$("#create-identity").disabled=false;$("#copy-fingerprint").disabled=true;$("#copy-public-key").disabled=true;return;}fingerprintValue=identity.fingerprint;$("#device-state").textContent="Local signing key stored. Signature self-test passed." ;$("#key-status").textContent="Local key ready";$("#key-status").classList.add("ready");$("#fingerprint").textContent=identity.fingerprint;$("#create-identity").textContent="Identity already created";$("#create-identity").disabled=true;$("#copy-fingerprint").disabled=false;$("#copy-public-key").disabled=false;}
 async function listTrusted(){const db=await openDb();const items=await new Promise((resolve,reject)=>{const tx=db.transaction(TRUST_STORE,"readonly"),req=tx.objectStore(TRUST_STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);tx.oncomplete=()=>db.close();});const host=$("#trusted-keys");host.innerHTML=items.length?items.map(item=>'<article class="e2ee-trusted-item"><div><b>'+escapeHtml(item.label)+'</b><small>'+escapeHtml(item.fingerprint)+'</small><small>Verified '+new Date(item.verifiedAt).toLocaleString()+'</small></div><button type="button" data-remove-trust="'+escapeHtml(item.fingerprint)+'">Remove</button></article>').join(""):'<p class="e2ee-note">No contact keys have been verified on this device.</p>';}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function init(){if(!globalThis.crypto?.subtle||!globalThis.indexedDB){$("#device-state").textContent="This browser does not support the required secure storage APIs." ;$("#create-identity").disabled=true;$("#calculate-fingerprint").disabled=true;return;}try{const existing=await readIdentity();if(existing){if(!await verifyPair(existing))throw new Error("Private/public key pair verification failed. Do not use this identity.");render(existing);}else render(null);await listTrusted();}catch(e){$("#device-state").textContent="Secure identity check failed: "+e.message;$("#key-status").textContent="Check failed";$("#key-status").classList.remove("ready");$("#create-identity").disabled=true;}}
-$("#create-identity").addEventListener("click",async()=>{const button=$("#create-identity");button.disabled=true;button.textContent="Generating…";try{const pair=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},false,["sign","verify"]);const fp=await fingerprint(pair.publicKey);const identity={deviceId:crypto.randomUUID(),privateKey:pair.privateKey,publicKey:pair.publicKey,fingerprint:fp,createdAt:new Date().toISOString(),algorithm:"ECDSA-P256"};if(!await verifyPair(identity))throw new Error("Signature self-test failed.");await saveIdentity(identity);render(identity);}catch(e){$("#device-state").textContent="Could not create a verified identity: "+e.message;button.disabled=false;button.textContent="Try again";}});
+async function init(){if(!globalThis.crypto?.subtle||!globalThis.indexedDB){$("#device-state").textContent="This browser does not support the required secure storage APIs." ;$("#create-identity").disabled=true;$("#calculate-fingerprint").disabled=true;return;}try{const existing=await readIdentity();if(existing){if(!await verifyPair(existing))throw new Error("Private/public key pair verification failed. Do not use this identity.");render(existing);await registerLinkedDeviceKey(existing);}else render(null);await listTrusted();}catch(e){$("#device-state").textContent="Secure identity check failed: "+e.message;$("#key-status").textContent="Check failed";$("#key-status").classList.remove("ready");$("#create-identity").disabled=true;}}
+$("#create-identity").addEventListener("click",async()=>{const button=$("#create-identity");button.disabled=true;button.textContent="Generating…";try{const pair=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},false,["sign","verify"]);const fp=await fingerprint(pair.publicKey);const identity={deviceId:crypto.randomUUID(),privateKey:pair.privateKey,publicKey:pair.publicKey,fingerprint:fp,createdAt:new Date().toISOString(),algorithm:"ECDSA-P256"};if(!await verifyPair(identity))throw new Error("Signature self-test failed.");await saveIdentity(identity);render(identity);await registerLinkedDeviceKey(identity);}catch(e){$("#device-state").textContent="Could not create a verified identity: "+e.message;button.disabled=false;button.textContent="Try again";}});
 $("#copy-fingerprint").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(fingerprintValue);$("#copy-fingerprint").textContent="Copied";setTimeout(()=>$("#copy-fingerprint").textContent="Copy fingerprint",1800);}catch{$("#device-state").textContent="Clipboard permission denied. Select and copy the fingerprint manually.";}});
 $("#copy-public-key").addEventListener("click",async()=>{try{const identity=await readIdentity();const spki=await crypto.subtle.exportKey("spki",identity.publicKey);await navigator.clipboard.writeText(toBase64(spki));$("#copy-public-key").textContent="Copied";setTimeout(()=>$("#copy-public-key").textContent="Copy public key",1800);}catch(error){$("#device-state").textContent="Could not export public key: "+error.message;}});
 $("#calculate-fingerprint").addEventListener("click",async()=>{const status=$("#verify-status");status.textContent="";try{const bytes=fromBase64($("#contact-public-key").value);const key=await crypto.subtle.importKey("spki",bytes,{name:"ECDSA",namedCurve:"P-256"},true,["verify"]);const fp=await fingerprint(key);pendingPeer={keyBytes:toBase64(bytes),fingerprint:fp};$("#peer-fingerprint").textContent=fp;$("#peer-fingerprint-wrap").hidden=false;$("#confirm-fingerprint").checked=false;$("#save-trusted-key").disabled=true;status.textContent="Fingerprint calculated. Compare every group with your contact before confirming.";}catch(error){pendingPeer=null;$("#peer-fingerprint-wrap").hidden=true;status.textContent="Could not read this public key: "+error.message;}});
