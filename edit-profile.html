@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1b23"><link rel="stylesheet" href="./style.css?v=28"><link rel="stylesheet" href="./app-theme.css?v=1"><link rel="stylesheet" href="./profile-3d.css?v=1"><link rel="stylesheet" href="./edit-profile.css?v=1"><title>Hariri Profile — Smart Chat</title></head>
+<body class="home-body premium-profile-body edit-profile-body"><main class="edit-profile-shell">
+<header class="edit-profile-header"><a href="./profile.html" aria-label="Rudi kwenye Profile">‹</a><div><h1>Hariri Profile</h1><p>Badilisha taarifa zako za Smart Chat</p></div></header>
+<section class="edit-profile-preview"><div class="edit-cover-preview" id="cover-preview"><span>SMART CHAT PROFILE</span><button type="button" id="cover-pick" aria-label="Badilisha cover">＋</button></div><div class="edit-avatar-stage"><button type="button" class="edit-avatar-preview" id="avatar-pick" aria-label="Badilisha picha ya profile"><img id="avatar-preview" alt="Picha ya profile" hidden><span id="avatar-fallback">S</span><i></i></button><small>Gusa picha kubadilisha</small></div><div class="edit-preview-identity"><strong id="preview-name">Smart Chat User</strong><span id="preview-username">@username</span><p id="preview-about">Maelezo yako yataonekana hapa.</p></div></section>
+<section class="edit-profile-form">
+<div class="edit-form-heading"><span>01</span><div><strong>Taarifa za msingi</strong><small>Jina, username na maelezo yako</small></div></div>
+<label for="display-name">Jina la kuonyesha</label><input id="display-name" maxlength="60" autocomplete="name" placeholder="Jina lako">
+<label for="username">Username</label><div class="edit-username-field"><span>@</span><input id="username" maxlength="24" autocomplete="username" placeholder="username"></div><small class="edit-field-help">Herufi ndogo, namba na underscore pekee; herufi 3–24.</small>
+<label for="about">About / Bio</label><textarea id="about" maxlength="180" rows="3" placeholder="Andika maelezo mafupi kukuhusu"></textarea><div class="edit-character-count"><span id="about-count">0</span>/180</div>
+<label for="activity">Hali ya shughuli</label><select id="activity"><option>Available</option><option>Busy</option><option>At work</option><option>Offline</option></select>
+<div class="edit-profile-error" id="edit-error" role="alert"></div><button class="edit-profile-save" id="save-profile">Hifadhi Mabadiliko</button><button class="edit-profile-cancel" id="cancel-edit" type="button">Ghairi</button>
+</section>
+<input id="avatar-file" type="file" accept="image/*" hidden><input id="cover-file" type="file" accept="image/*" hidden><p class="edit-profile-message" id="edit-message" aria-live="polite"></p>
+</main><script type="module" src="./edit-profile.js?v=1"></script></body></html>
