@@ -47,6 +47,11 @@ Deno.serve(async req => {
 
     if (action === "start") {
       if (!isHash(body.device_fingerprint_hash) || !isHash(body.pairing_secret_hash)) return json(req, { error: "Invalid device pairing proof." }, 400);
+      const { data: startAllowed, error: startLimitError } = await admin.rpc("consume_linked_device_pairing_rate_limit", {
+        p_bucket_key: await hash("start:" + body.device_fingerprint_hash), p_limit: 5, p_window_seconds: 60
+      });
+      if (startLimitError) throw startLimitError;
+      if (startAllowed !== true) return json(req, { error: "Too many pairing attempts. Try again in one minute." }, 429);
       const code = randomCode();
       const { data, error } = await admin.from("device_pairing_requests").insert({
         code_hash: await hash(code), secret_hash: body.pairing_secret_hash,
@@ -63,6 +68,11 @@ Deno.serve(async req => {
 
     if (action === "poll" || action === "complete") {
       if (!body.pair_id || !/^\d{12}$/.test(String(body.code || "")) || !isHash(body.pairing_secret_hash)) return json(req, { error: "Invalid pairing proof." }, 400);
+      const { data: pollAllowed, error: pollLimitError } = await admin.rpc("consume_linked_device_pairing_rate_limit", {
+        p_bucket_key: await hash(action + ":" + body.pairing_secret_hash), p_limit: action === "poll" ? 30 : 5, p_window_seconds: 60
+      });
+      if (pollLimitError) throw pollLimitError;
+      if (pollAllowed !== true) return json(req, { error: "Too many pairing requests. Try again in one minute." }, 429);
       const { data: pairing, error } = await admin.from("device_pairing_requests").select("*").eq("id", body.pair_id).maybeSingle();
       if (error) throw error;
       if (!pairing || pairing.expires_at <= new Date().toISOString() || pairing.code_hash !== await hash(String(body.code)) || pairing.secret_hash !== body.pairing_secret_hash) return json(req, { error: "Pairing request expired or invalid." }, 410);
@@ -96,6 +106,11 @@ Deno.serve(async req => {
     if (!user) return json(req, { error: "Sign in is required." }, 401);
     if (action === "approve") {
       if (!/^\d{12}$/.test(String(body.code || ""))) return json(req, { error: "Enter the 12-digit linking code." }, 400);
+      const { data: approveAllowed, error: approveLimitError } = await admin.rpc("consume_linked_device_pairing_rate_limit", {
+        p_bucket_key: await hash("approve:" + user.id), p_limit: 8, p_window_seconds: 60
+      });
+      if (approveLimitError) throw approveLimitError;
+      if (approveAllowed !== true) return json(req, { error: "Too many approval attempts. Try again in one minute." }, 429);
       const { data: approvedRows, error: approveError } = await admin.rpc("approve_linked_device_pairing", {
         p_code_hash: await hash(String(body.code)),
         p_user_id: user.id
