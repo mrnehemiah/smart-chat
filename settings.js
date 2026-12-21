@@ -64,6 +64,7 @@ const privacyFields=[
  ["last_seen","Last Seen","WHO CAN SEE MY PERSONAL INFORMATION","Control when people can see the last time you were active.","everyone"],
  ["online_status","Online Status","WHO CAN SEE MY PERSONAL INFORMATION","Choose who can see when you are online.","everyone"],
  ["profile_photo","Profile Photo","WHO CAN SEE MY PERSONAL INFORMATION","Control who can view your profile picture.","everyone"],
+ ["cover_photo","Cover Photo","WHO CAN SEE MY PERSONAL INFORMATION","Control who can view your profile cover image.","everyone"],
  ["about","About","WHO CAN SEE MY PERSONAL INFORMATION","Choose who can read your About information.","everyone"],
  ["phone","Phone Number","WHO CAN SEE MY PERSONAL INFORMATION","Control who can see your phone number.","nobody"],
  ["joined_date","Joined Date","WHO CAN SEE MY PERSONAL INFORMATION","Choose who can see when you joined Smart Chat.","everyone"],
