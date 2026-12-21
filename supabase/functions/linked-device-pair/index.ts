@@ -141,18 +141,14 @@ Deno.serve(async req => {
       }
       const digest = await crypto.subtle.digest("SHA-256", keyBytes);
       const fingerprint = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase().match(/.{1,4}/g)!.join(" ");
-      const { data: device, error: deviceError } = await admin.from("linked_devices")
-        .select("id,e2ee_fingerprint").eq("id", deviceId).eq("user_id", user.id).is("revoked_at", null).maybeSingle();
-      if (deviceError) throw deviceError;
-      if (!device) return json(req, { error: "Active linked device was not found for this account." }, 404);
-      if (device.e2ee_fingerprint && device.e2ee_fingerprint !== fingerprint) return json(req, { error: "This device already has a different registered identity key. Key changes require a separate verified recovery process." }, 409);
-      const { error: updateError } = await admin.from("linked_devices").update({
-        e2ee_public_key: publicKey,
-        e2ee_fingerprint: fingerprint,
-        e2ee_key_algorithm: "ECDSA-P256",
-        e2ee_key_updated_at: new Date().toISOString()
-      }).eq("id", deviceId).eq("user_id", user.id).is("revoked_at", null);
-      if (updateError) throw updateError;
+      const { data: registered, error: registerError } = await admin.rpc("register_linked_device_e2ee_key", {
+        p_device_id: deviceId,
+        p_user_id: user.id,
+        p_public_key: publicKey,
+        p_fingerprint: fingerprint
+      });
+      if (registerError) throw registerError;
+      if (registered !== true) return json(req, { error: "Device is not active for this account, or its identity key is already different. Key changes require a separate verified recovery process." }, 409);
       return json(req, { registered: true, device_id: deviceId, fingerprint, algorithm: "ECDSA-P256" });
     }
     if (action === "list") {
