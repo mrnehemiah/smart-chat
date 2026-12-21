@@ -270,11 +270,23 @@ Deno.serve(async req => {
       return json(req, { ok: true, device });
     }
     if (action === "touch" || action === "revoke") {
-      if (!body.device_id) return json(req, { error: "Device ID is required." }, 400);
-      const patch = action === "touch" ? { last_seen_at: new Date().toISOString() } : { revoked_at: new Date().toISOString() };
-      const { data, error } = await admin.from("linked_devices").update(patch).eq("id", body.device_id).eq("user_id", user.id).is("revoked_at", null).select("id,device_name").maybeSingle();
+      const deviceId = String(body.device_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(deviceId)) return json(req, { error: "Valid device ID is required." }, 400);
+      if (action === "touch") {
+        const { data: current, error: lookupError } = await admin.from("linked_devices")
+          .select("id,revoked_at").eq("id", deviceId).eq("user_id", user.id).maybeSingle();
+        if (lookupError) throw lookupError;
+        if (!current || current.revoked_at) return json(req, { revoked: true, reason: current ? "device_revoked" : "device_not_registered" });
+        const { data: touched, error: touchError } = await admin.from("linked_devices")
+          .update({ last_seen_at: new Date().toISOString() }).eq("id", deviceId).eq("user_id", user.id)
+          .is("revoked_at", null).select("id").maybeSingle();
+        if (touchError) throw touchError;
+        return json(req, { revoked: !touched, reason: touched ? null : "device_revoked" });
+      }
+      const { data, error } = await admin.from("linked_devices").update({ revoked_at: new Date().toISOString() })
+        .eq("id", deviceId).eq("user_id", user.id).is("revoked_at", null).select("id,device_name").maybeSingle();
       if (error) throw error;
-      if (action === "revoke" && data) {
+      if (data) {
         const { error: auditError } = await admin.from("security_events").insert({
           user_id: user.id, event_type: "linked_device_removed", severity: "warning",
           summary: "Linked device removed: " + data.device_name,
@@ -282,7 +294,7 @@ Deno.serve(async req => {
         });
         if (auditError) console.error("Could not write device-removed security event", auditError);
       }
-      return json(req, { revoked: action === "revoke" && !!data });
+      return json(req, { revoked: !!data });
     }
     if (action === "revoke_all") {
       const { data: devices, error: listError } = await admin.from("linked_devices").select("id,device_name").eq("user_id", user.id).is("revoked_at", null);
