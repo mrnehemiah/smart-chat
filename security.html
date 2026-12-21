@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1b23">
+<title>Security — Smart Chat</title>
+<link rel="stylesheet" href="./style.css?v=39">
+<link rel="stylesheet" href="./app-theme.css?v=4">
+<link rel="stylesheet" href="./icon-3d.css?v=1">
+<link rel="stylesheet" href="./security.css?v=1">
+</head>
+<body class="home-body security-body">
+<main class="security-shell">
+  <header class="security-header">
+    <a class="security-back" href="./settings.html" aria-label="Back to settings">‹</a>
+    <div><p class="security-eyebrow">SMART CHAT PROTECTION</p><h1>Security</h1><p>Manage your account, devices and encryption safety.</p></div>
+    <span class="security-header-shield" aria-hidden="true">♢</span>
+  </header>
+  <section class="security-hero">
+    <div class="security-hero-top"><span class="security-shield">✓</span><span class="security-state" id="security-state">Checking account…</span></div>
+    <h2>Your security centre</h2>
+    <p>Review protection settings and complete the security steps available on this account.</p>
+    <div class="security-summary-grid">
+      <div><b id="mfa-summary">Checking</b><small>Two-step verification</small></div>
+      <div><b id="device-summary">Open</b><small>Linked devices</small></div>
+      <div><b id="key-summary">Review</b><small>Encryption status</small></div>
+    </div>
+  </section>
+  <section class="security-section">
+    <div class="security-section-heading"><div><span class="security-eyebrow">ACCOUNT DEFENCE</span><h2>Protection settings</h2></div><span class="security-count">12 features</span></div>
+    <div class="security-list" id="security-list">
+      <button class="security-item" data-panel="mfa"><span class="security-item-icon mint">⌑</span><span class="security-item-copy"><b>Two-Step Verification</b><small>Authenticator, PIN and recovery protection</small><em id="mfa-status">Checking status…</em></span><span class="security-chevron">›</span></button>
+      <button class="security-item" data-panel="passkeys"><span class="security-item-icon blue">◎</span><span class="security-item-copy"><b>Passkeys & Biometrics</b><small>Fingerprint, Face Recognition and device PIN</small><em>Server verification required</em></span><span class="security-chevron">›</span></button>
+      <button class="security-item" data-panel="e2ee"><span class="security-item-icon teal">◇</span><span class="security-item-copy"><b>End-to-End Encryption</b><small>Device identity and contact key verification</small><em>Foundation only · message encryption pending</em></span><span class="security-chevron">›</span></button>
+      <a class="security-item" href="./devices.html"><span class="security-item-icon blue">▣</span><span class="security-item-copy"><b>Linked Devices</b><small>Review, unlink and manage connected devices</small><em>Open device manager</em></span><span class="security-chevron">›</span></a>
+      <button class="security-item" data-panel="backups"><span class="security-item-icon purple">▤</span><span class="security-item-copy"><b>Encrypted Backups</b><small>Recovery key and encrypted chat backups</small><em>Secure backup service not connected</em></span><span class="security-chevron">›</span></button>
+      <button class="security-item" data-panel="notifications"><span class="security-item-icon gold">♧</span><span class="security-item-copy"><b>Security Notifications</b><small>Alerts for logins and account changes</small><em>Local preferences only · server alerts pending</em></span><span class="security-chevron">›</span></button>
+      <button class="security-item" data-panel="sessions"><span class="security-item-icon mint">◷</span><span class="security-item-copy"><b>Login & Active Sessions</b><small>Sign out other refresh-token sessions</small><em>Session management</em></span><span class="security-chevron">›</span></button>
+      <button class="security-item" data-panel="password"><span class="security-item-icon rose">⌑</span><span class="security-item-copy"><b>Password & Account Recovery</b><small>Change password and recovery options</small><em>Current password verification available</em></span><span class="security-chevron">›</span></button>
+      <button class="security-item" data-panel="app-lock"><span class="security-item-icon purple">▣</span><span class="security-item-copy"><b>App Lock</b><small>Biometric lock and automatic locking</small><em>Native app integration required</em></span><span class="security-chevron">›</span></button>
+      <button class="security-item" data-panel="threats"><span class="security-item-icon rose">⚑</span><span class="security-item-copy"><b>Suspicious Login Protection</b><small>Risk detection, rate limits and device blocking</small><em>Server-side threat engine pending</em></span><span class="security-chevron">›</span></button>
+      <button class="security-item" data-panel="audit"><span class="security-item-icon gold">≡</span><span class="security-item-copy"><b>Security Alerts & Audit Log</b><small>Security history and threat timeline</small><em>Audit event pipeline pending</em></span><span class="security-chevron">›</span></button>
+      <button class="security-item" data-panel="account-protection"><span class="security-item-icon teal">✧</span><span class="security-item-copy"><b>Account Protection & Anti-Hacking</b><small>Emergency freeze and account restoration</small><em>Recovery controls pending</em></span><span class="security-chevron">›</span></button>
+    </div>
+  </section>
+  <section class="security-detail" id="security-detail" hidden>
+    <header><button id="security-panel-back" type="button" aria-label="Back to security">‹</button><div><h2 id="security-panel-title">Security</h2><small id="security-panel-subtitle"></small></div></header>
+    <div id="security-panel-content"></div>
+    <p class="security-message" id="security-message" role="status" aria-live="polite"></p>
+  </section>
+  <section class="security-note"><b>Security transparency</b><p>Features marked as pending are not active protection. Smart Chat will only mark them enabled after their server-side controls and tests are complete.</p></section>
+  <p class="security-footer">SMART CHAT · SECURITY CENTRE</p>
+</main>
+<script type="module" src="./security.js?v=1"></script>
+</body></html>
