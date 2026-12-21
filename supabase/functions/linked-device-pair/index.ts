@@ -20,11 +20,11 @@ const hash = async (value: string) => {
 };
 const randomCode = () => {
   let code = "";
-  while (code.length < 12) {
+  while (code.length < 6) {
     for (const byte of crypto.getRandomValues(new Uint8Array(32))) {
       if (byte >= 250) continue;
       code += String(byte % 10);
-      if (code.length === 12) break;
+      if (code.length === 6) break;
     }
   }
   return code;
@@ -67,7 +67,7 @@ Deno.serve(async req => {
     }
 
     if (action === "poll" || action === "complete") {
-      if (!body.pair_id || !/^\d{12}$/.test(String(body.code || "")) || !isHash(body.pairing_secret_hash)) return json(req, { error: "Invalid pairing proof." }, 400);
+      if (!body.pair_id || !/^\d{6}$/.test(String(body.code || "")) || !isHash(body.pairing_secret_hash)) return json(req, { error: "Invalid pairing proof." }, 400);
       const { data: pollAllowed, error: pollLimitError } = await admin.rpc("consume_linked_device_pairing_rate_limit", {
         p_bucket_key: await hash(action + ":" + body.pairing_secret_hash), p_limit: action === "poll" ? 30 : 5, p_window_seconds: 60
       });
@@ -105,9 +105,9 @@ Deno.serve(async req => {
 
     if (!user) return json(req, { error: "Sign in is required." }, 401);
     if (action === "approve") {
-      if (!/^\d{12}$/.test(String(body.code || ""))) return json(req, { error: "Enter the 12-digit linking code." }, 400);
+      if (!/^\d{6}$/.test(String(body.code || ""))) return json(req, { error: "Enter the 6-digit linking code." }, 400);
       const { data: approveAllowed, error: approveLimitError } = await admin.rpc("consume_linked_device_pairing_rate_limit", {
-        p_bucket_key: await hash("approve:" + user.id), p_limit: 8, p_window_seconds: 60
+        p_bucket_key: await hash("approve:" + user.id), p_limit: 5, p_window_seconds: 60
       });
       if (approveLimitError) throw approveLimitError;
       if (approveAllowed !== true) return json(req, { error: "Too many approval attempts. Try again in one minute." }, 429);
@@ -117,7 +117,7 @@ Deno.serve(async req => {
       });
       if (approveError) {
         if (approveError.message?.includes("linked_device_limit_reached")) {
-          return json(req, { error: "You already have four linked devices." }, 409);
+          return json(req, { error: "You already have five linked devices." }, 409);
         }
         throw approveError;
       }

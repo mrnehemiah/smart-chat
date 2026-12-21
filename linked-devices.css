@@ -83,3 +83,16 @@
 .ld-toast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-width:621px){.ld-modal-backdrop{align-items:center}.ld-modal{border-radius:25px;max-height:88svh}.linked-devices-shell{min-height:100svh}}
 @media(prefers-reduced-motion:reduce){.ld-loading span{animation:none}.ld-toast{transition:none}}
+
+
+/* Linked Devices v2 — premium device cards */
+.ld-device-card{position:relative;display:flex;align-items:center;gap:13px;margin:9px 0;padding:15px;border:1px solid #e7f0e9;border-radius:19px;background:linear-gradient(145deg,#fff 0%,#f8fcf9 100%);box-shadow:0 8px 22px rgba(20,70,45,.055),inset 0 1px 0 rgba(255,255,255,.9);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.ld-device-card:active{transform:scale(.99)}
+.ld-device-icon{width:52px;height:52px;border-radius:17px;background:linear-gradient(145deg,#e7f8ee,#d7f0e2);box-shadow:inset 0 1px 0 #fff,0 5px 12px rgba(7,139,99,.09)}
+.ld-device-icon svg{filter:drop-shadow(0 2px 1px rgba(7,90,62,.12))}
+.ld-device-info strong{font-size:13px;letter-spacing:-.01em}
+.ld-device-info small{font-size:10px}
+.ld-device-status{font-weight:700}
+.ld-device-logout{min-height:34px;padding:0 11px;border-radius:11px}
+.ld-device-card:focus-within{outline:2px solid #0aa875;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.ld-device-card{transition:none}}
