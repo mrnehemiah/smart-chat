@@ -2,7 +2,7 @@ name: Chat Bubble validation
 on:
   push:
     branches:
-      - feature/chat-bubble-premium-studio
+      - feature/chat-bubble-premium-studio-v2
     paths:
       - 'chat.js'
       - 'chat.html'
