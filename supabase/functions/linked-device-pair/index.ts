@@ -96,15 +96,18 @@ Deno.serve(async req => {
     if (!user) return json(req, { error: "Sign in is required." }, 401);
     if (action === "approve") {
       if (!/^\d{12}$/.test(String(body.code || ""))) return json(req, { error: "Enter the 12-digit linking code." }, 400);
-      const { data: pairing, error } = await admin.from("device_pairing_requests").select("id,device_name,status,expires_at").eq("code_hash", await hash(String(body.code))).eq("status", "pending").gt("expires_at", new Date().toISOString()).maybeSingle();
-      if (error) throw error;
-      if (!pairing) return json(req, { error: "Pairing code is invalid or expired." }, 410);
-      const { count, error: countError } = await admin.from("linked_devices").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("revoked_at", null);
-      if (countError) throw countError;
-      if ((count || 0) >= 4) return json(req, { error: "You already have four linked devices." }, 409);
-      const { data: approved, error: approveError } = await admin.from("device_pairing_requests").update({ status: "approved", approved_by: user.id, approved_at: new Date().toISOString() }).eq("id", pairing.id).eq("status", "pending").select("id,device_name").maybeSingle();
-      if (approveError) throw approveError;
-      if (!approved) return json(req, { error: "This pairing request has already been used." }, 409);
+      const { data: approvedRows, error: approveError } = await admin.rpc("approve_linked_device_pairing", {
+        p_code_hash: await hash(String(body.code)),
+        p_user_id: user.id
+      });
+      if (approveError) {
+        if (approveError.message?.includes("linked_device_limit_reached")) {
+          return json(req, { error: "You already have four linked devices." }, 409);
+        }
+        throw approveError;
+      }
+      const approved = Array.isArray(approvedRows) ? approvedRows[0] : approvedRows;
+      if (!approved) return json(req, { error: "Pairing code is invalid, expired, or already used." }, 410);
       return json(req, { status: "approved", device_name: approved.device_name });
     }
     if (action === "list") {
