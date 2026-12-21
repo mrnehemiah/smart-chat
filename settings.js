@@ -7,7 +7,7 @@ const settingsName=$("#settings-name"),settingsEmail=$("#settings-email"),settin
 const labels={account:"Taarifa za akaunti",privacy:"Dhibiti faragha yako",security:"Linda akaunti yako",notifications:"Simamia arifa zako",appearance:"Badili muonekano",language:"Lugha ya programu",storage:"Matumizi ya kifaa",help:"Msaada wa SmartChat",about:"Kuhusu programu"};
 function msg(t){notice.textContent=t}
 function open(title,sub,html){$("#settings-title").textContent=title;$("#settings-subtitle").textContent=sub||"";$("#settings-content").innerHTML=html;$("#settings-detail").classList.remove("hidden");document.querySelectorAll(".settings-group,.settings-account-banner").forEach(x=>x.classList.add("hidden"))}
-function home(){$("#settings-detail").classList.add("hidden");document.querySelectorAll(".settings-group:not([data-settings-legacy]),.settings-account-banner").forEach(x=>x.classList.remove("hidden"));document.querySelectorAll(".settings-group[data-settings-legacy]").forEach(x=>{x.hidden=true;x.classList.add("hidden")})}
+function home(){$("#settings-detail").classList.add("hidden");$("#settings-detail").classList.remove("privacy-screen");document.body.classList.remove("privacy-screen-active");document.querySelector(".settings-header")?.classList.remove("hidden");$("#settings-search-wrap")?.classList.add("hidden");document.querySelectorAll(".settings-group:not([data-settings-legacy]),.settings-account-banner").forEach(x=>x.classList.remove("hidden"));document.querySelectorAll(".settings-group[data-settings-legacy]").forEach(x=>{x.hidden=true;x.classList.add("hidden")})}
 async function save(patch){const{error}=await sb.from("profiles").update(patch).eq("id",user.id);if(error)throw error;profile={...profile,...patch}}
 function field(label,id,value,type="text"){return '<label class="settings-field"><span>'+label+'</span><input id="'+id+'" type="'+type+'" value="'+String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'"></label>'}
 function errorLine(){return '<p class="settings-error" id="settings-error" aria-live="polite"></p>'}
@@ -93,10 +93,36 @@ function ensurePrivacyStyles(){
  .privacy-choice-radio i{width:19px;height:19px;border:2px solid rgba(128,140,165,.55);border-radius:50%;display:block;position:relative}
  .privacy-choice-radio input:checked+i{border-color:#6678f5}.privacy-choice-radio input:checked+i:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#6678f5}
  .privacy-choice-row>span:last-child{display:flex;flex-direction:column;gap:4px}.privacy-choice-row b{font-size:13px}.privacy-choice-row small{font-size:11px;opacity:.62}
+
+ .settings-detail.privacy-screen{margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+ body.privacy-screen-active .settings-header,body.privacy-screen-active .settings-profile,body.privacy-screen-active #settings-search-wrap{display:none!important}
+ body.privacy-screen-active .settings-page{padding-top:calc(14px + env(safe-area-inset-top))}
+ .privacy-screen>header{display:flex;align-items:center;gap:13px;margin:0 0 20px;padding:2px 0 14px}
+ .privacy-screen>header button:first-child{width:43px;height:43px;flex:none;border:1px solid #fff;border-radius:15px;background:linear-gradient(145deg,#fff,#dff6e9);color:#078b68;box-shadow:0 5px 14px #174a3218;font-size:25px}
+ .privacy-screen>header h2{font-size:25px;letter-spacing:-.6px;font-weight:850;color:#193b30}
+ .privacy-screen>header small{font-size:12px;color:#71867c}
+ .privacy-screen>header .privacy-header-search{margin-left:auto;width:43px;height:43px;border:0;border-radius:15px;background:linear-gradient(145deg,#e9fff3,#b9ead3);color:#078b68;box-shadow:inset 0 2px 3px #fff,0 7px 17px #164b321c;font-size:0}
+ .privacy-screen>header .privacy-header-search:before{content:"";display:block;width:13px;height:13px;border:2px solid currentColor;border-radius:50%;margin:auto;transform:translate(-2px,-2px)}
+ .privacy-screen>header .privacy-header-search:after{content:"";position:absolute;width:8px;height:2px;background:currentColor;transform:translate(7px,5px) rotate(45deg);border-radius:2px}
+ .privacy-page-intro{border:1px solid #fff;border-radius:22px;background:linear-gradient(130deg,#fff 0%,#f4fff8 100%);box-shadow:0 8px 22px #174a3210}
+ .privacy-shield,.privacy-detail-icon{background:linear-gradient(145deg,#e4fff0,#b8efd2);color:#078b68;box-shadow:0 6px 16px #078b6818}
+ .privacy-settings-section{padding:15px 15px 7px;margin:0 0 15px;border:1px solid #fff;border-radius:22px;background:#fff;box-shadow:0 7px 22px #174a3210}
+ .privacy-settings-section h3{color:#078b68;letter-spacing:1.2px}
+ .privacy-setting-row{border:0;border-bottom:1px solid #edf3ef;border-radius:0;background:transparent;padding:14px 2px;margin:0;min-height:61px}
+ .privacy-setting-row:last-child{border-bottom:0}
+ .privacy-setting-copy b{font-size:13px;color:#244438}
+ .privacy-setting-copy small{font-size:11px;color:#87988f}
+ .privacy-setting-value{color:#078b68;font-weight:750}
+ .privacy-setting-chevron{color:#a0b0a8}
+ .privacy-search-input{width:100%;height:44px;margin:0 0 15px;padding:0 14px;border:1px solid #dcece3;border-radius:14px;background:#fff;color:#193b30;font:inherit;outline:none}
+ .privacy-search-input[hidden]{display:none}
+ @media(prefers-color-scheme:dark){body.privacy-screen-active .privacy-screen>header h2{color:#e2f3e9}.privacy-screen .privacy-page-intro,.privacy-screen .privacy-settings-section{background:#172b23;border-color:#294438}.privacy-screen .privacy-setting-row{border-color:#263d33}.privacy-screen .privacy-setting-copy b{color:#e2f3e9}.privacy-screen .privacy-setting-copy small{color:#9ab0a4}.privacy-screen .privacy-search-input{background:#172b23;color:#e2f3e9;border-color:#294438}.privacy-screen>header button:first-child{background:#203b30;color:#7ee0b2;border-color:#294438}}
  @media(max-width:420px){.privacy-setting-row{padding:13px 10px;gap:7px}.privacy-setting-value{font-size:10px}}
  `;
  document.head.appendChild(style);
 }
+let privacyDetailOpen=false;
+function activatePrivacyScreen(){$("#settings-detail").classList.add("privacy-screen");document.body.classList.add("privacy-screen-active");document.querySelector(".settings-header")?.classList.add("hidden");}
 function privacy(){
  ensurePrivacyStyles();
  const p=profile.profile_privacy||{};
@@ -109,13 +135,17 @@ function privacy(){
  groups.map(g=>'<section class="privacy-settings-section"><h3>'+g+'</h3>'+privacyFields.filter(x=>x[2]===g).map(row).join("")+'</section>').join("")+
  '<section class="privacy-settings-section">'+
  '<button type="button" class="privacy-setting-row" data-privacy-open="blocked_contacts"><span class="privacy-setting-copy"><b>Blocked Contacts</b><small>Manage people you have blocked.</small></span><span class="privacy-setting-value">Manage</span><span class="privacy-setting-chevron">›</span></button></section>'+
- '<p class="settings-help-copy privacy-footnote">Your choices are saved to your Smart Chat account. Some audience options need the Contacts feature to be fully connected.</p>'+errorLine());
+ '<input class="privacy-search-input" id="privacy-search-input" type="search" placeholder="Search privacy settings" aria-label="Search privacy settings" hidden><p class="settings-help-copy privacy-footnote">Your choices are saved to your Smart Chat account. Some audience options need the Contacts feature to be fully connected.</p>'+errorLine());
+ activatePrivacyScreen();
+ $("#settings-privacy-search-toggle")?.addEventListener("click",()=>{const q=$("#privacy-search-input");if(!q)return;q.hidden=!q.hidden;if(!q.hidden)q.focus();else{q.value="";document.querySelectorAll("[data-privacy-open]").forEach(x=>x.hidden=false)}});
+ $("#privacy-search-input")?.addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll("[data-privacy-open]").forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q))});
  document.querySelectorAll("[data-privacy-open]").forEach(b=>b.onclick=()=>privacyDetail(b.dataset.privacyOpen));
 }
 function privacyDetail(key){
  if(key==="blocked_contacts"){
   open("Blocked Contacts","People you have blocked",
    '<div class="privacy-detail-icon">⊘</div><div class="settings-info-tile"><strong>Blocked contacts management</strong><p class="settings-help-copy">Your blocked contacts list will appear here when the blocking service is connected. Blocking and unblocking must be enforced by the messaging service, not only by this screen.</p></div>');
+  activatePrivacyScreen();
   return;
  }
  const item=privacyFields.find(x=>x[0]===key);if(!item)return;
@@ -127,6 +157,7 @@ function privacyDetail(key){
  (key==="read_receipts"?'<p class="settings-help-copy">When read receipts are off, you will not see read receipts from other people in one-to-one chats.</p>':"")+
  (key==="groups_invitations"?'<p class="settings-help-copy">Group invitation enforcement will apply when the Groups service is connected.</p>':"")+
  '<button class="settings-primary" id="privacy-option-save">Save choice</button>'+errorLine());
+ activatePrivacyScreen();
  $("#privacy-option-save").onclick=async()=>{
   const selected=document.querySelector('input[name="privacy-choice"]:checked')?.value;
   if(!selected)return;
@@ -171,4 +202,4 @@ function chats(){open("Chats","Customize your conversations",'<div class="settin
 function avatar(){location.href="./profile.html"}
 function invite(){const url=location.origin+location.pathname.replace(/settings\.html$/,"signup.html");const data={title:"Join me on Smart Chat",text:"Let's connect on Smart Chat.",url};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url).then(()=>msg("Invite link copied."),()=>msg(url));else msg(url)}
 const actions={account:()=>location.href="./account.html",privacy,security,notifications,language,storage,help,about,chats,avatar,invite,statusAndCloseFriends,linkedDevices:()=>location.href="./devices.html"};
-document.querySelectorAll("[data-settings]").forEach(b=>b.addEventListener("click",()=>actions[b.dataset.settings]?.()));$("#settings-back").onclick=()=>{if(document.body.dataset.page==="account"){location.href="./settings.html"}else{home()}};
+document.querySelectorAll("[data-settings]").forEach(b=>b.addEventListener("click",()=>actions[b.dataset.settings]?.()));$("#settings-back").onclick=()=>{if(document.body.dataset.page==="account"){location.href="./settings.html"}else if(document.body.classList.contains("privacy-screen-active")&&$("#settings-title").textContent!=="Privacy"){privacy()}else{home()}};
