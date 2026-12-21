@@ -106,11 +106,13 @@ Deno.serve(async (req: Request) => {
     .eq("id", recordingId).maybeSingle();
   if (recordingError || !recording) return json(404, { error: "Recording request not found" });
   const { data: participant } = await admin.from("call_participants")
-    .select("user_id").eq("session_id", recording.session_id).eq("user_id", userId).maybeSingle();
-  // A participant who just left must still be able to stop an active recording.
-  // Membership in this call session is the authorization check; requiring status
-  // === "accepted" here would reject the safety stop after their leave event.
+    .select("user_id,status").eq("session_id", recording.session_id).eq("user_id", userId).maybeSingle();
   if (!participant) return json(403, { error: "Only call participants can control recording" });
+  // Departed participants retain only the safety-stop permission. Consent,
+  // withdrawal, and start actions require a currently accepted participant.
+  if (action !== "stop" && participant.status !== "accepted") {
+    return json(403, { error: "Only active call participants can change recording consent or state" });
+  }
 
   if (action === "respond") {
     if (input.decision !== "accepted" && input.decision !== "declined") return json(400, { error: "Invalid consent decision" });
