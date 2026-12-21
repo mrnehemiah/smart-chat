@@ -14,7 +14,8 @@ async function startRecording(){
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){alert("Kifaa hiki hakitumii kurekodi sauti kupitia kivinjari hiki.");return;}
  try{
   const ctx=await getChatContext();const{data:{user:u},error}=await ctx.supabase.auth.getUser();if(error||!u||u.id!==ctx.userId)throw new Error("Akaunti ya chat haijathibitishwa. Ingia tena.");user=u;
-  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const supported=navigator.mediaDevices.getSupportedConstraints?.()||{};const audio={};if(supported.echoCancellation)audio.echoCancellation=true;if(supported.noiseSuppression)audio.noiseSuppression=true;if(supported.autoGainControl)audio.autoGainControl=true;stream=await navigator.mediaDevices.getUserMedia({audio:Object.keys(audio).length?audio:true});
+  try{audioContext=new (window.AudioContext||window.webkitAudioContext)();analyser=audioContext.createAnalyser();analyser.fftSize=256;audioContext.createMediaStreamSource(stream).connect(analyser);}catch{audioContext=null;analyser=null;}
   chunks=[];cancelled=false;locked=false;elapsedBeforePause=0;const mime=supportedMime();recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
   recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};
   recorder.onstop=async()=>{if(startedAt){elapsedBeforePause+=Date.now()-startedAt;startedAt=0;}stopTracks();clearInterval(timer);timer=null;if(cancelled){resetPanel();return;}const type=recorder?.mimeType||mime||"audio/webm";previewBlob=new Blob(chunks,{type});chunks=[];clock.textContent=fmt(elapsedBeforePause);if(sendAfterStop){sendAfterStop=false;uploadAndSend(previewBlob);return;}showPreview();};
