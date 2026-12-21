@@ -43,3 +43,43 @@
 .voice-preview-actions .voice-send{margin-left:auto;background:linear-gradient(145deg,#a5f6d9,#43cda5);color:#06382b;border:1px solid rgba(255,255,255,.42);box-shadow:0 5px 13px rgba(28,190,139,.2),inset 0 1px 1px rgba(255,255,255,.7)}
 .voice-preview-controls button:active{transform:scale(.97)}
 @media(max-width:420px){.voice-preview-player{gap:9px;padding:9px}.voice-play-toggle{width:39px;height:39px;min-width:39px}.voice-preview-actions button{min-height:40px;padding:0 15px}}
+
+
+/* WhatsApp-inspired compact voice-note composer */
+.voice-recorder.is-preview{display:block;width:calc(100% - 28px);margin:0 auto 8px;padding:8px 10px;border:1px solid rgba(255,255,255,.07);border-radius:18px;background:#20343b;box-shadow:0 2px 8px rgba(0,0,0,.18);animation:voicePanelIn .16s ease-out}
+.voice-recorder.is-preview:before{display:none}
+.voice-recorder.is-preview .voice-recorder-top{gap:7px;font-size:11px;color:#d7e6e2}
+.voice-recorder.is-preview .voice-recorder-top strong{font-weight:600;letter-spacing:0}
+.voice-recorder.is-preview .voice-live-dot{width:7px;height:7px;background:#ef626b;box-shadow:0 0 0 3px rgba(239,98,107,.12);animation:voicePulse 1.1s infinite}
+.voice-recorder.is-preview .voice-recorder-top time{font-size:11px;color:#b6c9c4;font-weight:600}
+.voice-recorder.is-preview .voice-wave{display:none}
+.voice-recorder.is-preview #voice-recorder-hint{display:none}
+.voice-recorder.is-preview .voice-preview-controls{display:flex;flex-direction:row;align-items:center;gap:9px;margin-top:3px}
+.voice-recorder.is-preview .voice-preview-player{flex:1;min-width:0;gap:8px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.voice-recorder.is-preview .voice-play-toggle{width:34px;height:34px;min-width:34px;border:0;border-radius:50%;background:transparent;color:#d4e4df;box-shadow:none}
+.voice-recorder.is-preview .voice-play-toggle svg{width:21px;height:21px;fill:currentColor}
+.voice-recorder.is-preview .voice-preview-track{display:flex;flex-direction:column;gap:1px}
+.voice-recorder.is-preview .voice-preview-wave{height:28px;gap:2px}
+.voice-recorder.is-preview .voice-preview-wave i{min-width:2px;max-width:4px;background:#9eb5ae;opacity:.66;border-radius:5px}
+.voice-recorder.is-preview .voice-preview-wave i.is-played{background:#31c69b;opacity:1;box-shadow:none}
+.voice-recorder.is-preview #voice-seek{height:9px;margin-top:-2px;accent-color:#31c69b;opacity:.82}
+.voice-recorder.is-preview .voice-preview-times{font-size:10px;color:#a9bbb6}
+.voice-recorder.is-preview .voice-preview-times span:last-child{display:none}
+.voice-recorder.is-preview .voice-preview-actions{display:flex;align-items:center;gap:7px}
+.voice-recorder.is-preview .voice-preview-actions button{width:42px;height:42px;min-height:42px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;box-shadow:none}
+.voice-recorder.is-preview .voice-preview-actions button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.voice-recorder.is-preview .voice-preview-actions .voice-discard{background:transparent;color:#c1d0cb;border:1px solid rgba(255,255,255,.08)}
+.voice-recorder.is-preview .voice-preview-actions .voice-send{margin:0;background:#20bd91;color:#062e25;border:0;box-shadow:0 2px 7px rgba(0,0,0,.2)}
+.voice-recorder.is-preview .voice-preview-actions button:active{transform:scale(.94)}
+/* Compact live recording bar */
+.voice-recorder.is-recording,.voice-recorder.is-paused,.voice-recorder.is-locked{display:block;width:calc(100% - 28px);margin:0 auto 8px;padding:9px 12px;border-radius:18px;background:#20343b;border:1px solid rgba(255,255,255,.07);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.voice-recorder.is-recording:before,.voice-recorder.is-paused:before,.voice-recorder.is-locked:before{display:none}
+.voice-recorder.is-recording .voice-wave,.voice-recorder.is-paused .voice-wave,.voice-recorder.is-locked .voice-wave{height:25px;margin:5px 0 2px;gap:2px}
+.voice-recorder.is-recording .voice-wave i,.voice-recorder.is-paused .voice-wave i,.voice-recorder.is-locked .voice-wave i{max-width:4px;background:#9eb5ae;box-shadow:none}
+.voice-recorder.is-recording .voice-recorder-top,.voice-recorder.is-paused .voice-recorder-top,.voice-recorder.is-locked .voice-recorder-top{font-size:11px}
+.voice-recorder.is-recording .voice-recorder-top strong,.voice-recorder.is-paused .voice-recorder-top strong,.voice-recorder.is-locked .voice-recorder-top strong{font-weight:600}
+.voice-recorder.is-recording #voice-recorder-hint,.voice-recorder.is-paused #voice-recorder-hint,.voice-recorder.is-locked #voice-recorder-hint{font-size:10px;margin-top:3px;color:#a9bbb6}
+.voice-recorder.is-recording .voice-recorder-controls,.voice-recorder.is-paused .voice-recorder-controls,.voice-recorder.is-locked .voice-recorder-controls{gap:6px;margin-top:7px}
+.voice-recorder.is-recording .voice-recorder-controls button,.voice-recorder.is-paused .voice-recorder-controls button,.voice-recorder.is-locked .voice-recorder-controls button{min-height:33px;padding:0 12px;border-radius:99px;background:#304950;color:#e4efeb;border:1px solid rgba(255,255,255,.08);box-shadow:none}
+.voice-recorder.is-recording .voice-recorder-controls #voice-stop,.voice-recorder.is-paused .voice-recorder-controls #voice-stop,.voice-recorder.is-locked .voice-recorder-controls #voice-stop{background:#20bd91;color:#062e25;border:0}
+@media(max-width:420px){.voice-recorder.is-preview,.voice-recorder.is-recording,.voice-recorder.is-paused,.voice-recorder.is-locked{width:calc(100% - 20px);padding:8px 9px}.voice-recorder.is-preview .voice-preview-actions button{width:38px;height:38px;min-height:38px}}
