@@ -124,7 +124,7 @@ async function restoreEncryptedBackup(){
  }catch(e){console.error(e);say("Restore imeshindikana: "+e.message)}
 }
 
-document.querySelectorAll(".cs-card").forEach(b=>b.addEventListener("click",()=>open(b.dataset.panel)));
+document.querySelectorAll(".cs-card[data-panel]").forEach(b=>b.addEventListener("click",()=>open(b.dataset.panel)));
 $("#cs-panel-back").addEventListener("click",back);
 document.querySelectorAll(".cs-tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".cs-tabs button").forEach(x=>x.classList.toggle("active",x===b));const filter=b.dataset.filter;document.querySelectorAll(".cs-card").forEach(x=>x.hidden=filter!=="all"&&x.dataset.category!==filter)}));
 $("#cs-search-toggle").addEventListener("click",()=>{const w=$("#cs-search-wrap");w.hidden=!w.hidden;if(!w.hidden)$("#cs-search").focus();else{$("#cs-search").value="";document.querySelectorAll(".cs-card").forEach(x=>x.hidden=false)}});
