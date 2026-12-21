@@ -96,6 +96,13 @@ Deno.serve(async req => {
         if (deviceError) throw deviceError;
         const { error: finishError } = await admin.from("device_pairing_requests").update({ status: "completed", completed_at: new Date().toISOString(), device_id: device.id }).eq("id", claimed.id).eq("status", "completing");
         if (finishError) throw finishError;
+        const { error: auditError } = await admin.from("security_events").insert({
+          user_id: claimed.approved_by, event_type: "linked_device_added", severity: "info",
+          summary: "A new linked device was added: " + claimed.device_name,
+          metadata: { device_id: device.id, device_name: claimed.device_name, device_type: claimed.device_type, browser: claimed.browser, platform: claimed.platform },
+          source: "smart-chat"
+        });
+        if (auditError) console.error("Could not write device-added security event", auditError);
         return json(req, { device_id: device.id, access_token: verified.session.access_token, refresh_token: verified.session.refresh_token, device_name: claimed.device_name });
       } catch (completionError) {
         await admin.from("device_pairing_requests").update({ status: "approved" }).eq("id", claimed.id).eq("status", "completing");
@@ -265,14 +272,32 @@ Deno.serve(async req => {
     if (action === "touch" || action === "revoke") {
       if (!body.device_id) return json(req, { error: "Device ID is required." }, 400);
       const patch = action === "touch" ? { last_seen_at: new Date().toISOString() } : { revoked_at: new Date().toISOString() };
-      const { data, error } = await admin.from("linked_devices").update(patch).eq("id", body.device_id).eq("user_id", user.id).is("revoked_at", null).select("id").maybeSingle();
+      const { data, error } = await admin.from("linked_devices").update(patch).eq("id", body.device_id).eq("user_id", user.id).is("revoked_at", null).select("id,device_name").maybeSingle();
       if (error) throw error;
-      return json(req, { revoked: !data });
+      if (action === "revoke" && data) {
+        const { error: auditError } = await admin.from("security_events").insert({
+          user_id: user.id, event_type: "linked_device_removed", severity: "warning",
+          summary: "Linked device removed: " + data.device_name,
+          metadata: { device_id: data.id, device_name: data.device_name }, source: "smart-chat"
+        });
+        if (auditError) console.error("Could not write device-removed security event", auditError);
+      }
+      return json(req, { revoked: action === "revoke" && !!data });
     }
     if (action === "revoke_all") {
+      const { data: devices, error: listError } = await admin.from("linked_devices").select("id,device_name").eq("user_id", user.id).is("revoked_at", null);
+      if (listError) throw listError;
       const { error } = await admin.from("linked_devices").update({ revoked_at: new Date().toISOString() }).eq("user_id", user.id).is("revoked_at", null);
       if (error) throw error;
-      return json(req, { ok: true });
+      if (devices?.length) {
+        const { error: auditError } = await admin.from("security_events").insert(devices.map(device => ({
+          user_id: user.id, event_type: "linked_device_removed", severity: "warning",
+          summary: "Linked device removed: " + device.device_name,
+          metadata: { device_id: device.id, device_name: device.device_name, reason: "revoke_all" }, source: "smart-chat"
+        })));
+        if (auditError) console.error("Could not write bulk device-removal security events", auditError);
+      }
+      return json(req, { ok: true, removed_count: devices?.length || 0 });
     }
     return json(req, { error: "Unknown action." }, 400);
   } catch (error) {
