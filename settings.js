@@ -94,7 +94,7 @@ function ensurePrivacyStyles(){
  .privacy-choice-radio input:checked+i{border-color:#6678f5}.privacy-choice-radio input:checked+i:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#6678f5}
  .privacy-choice-row>span:last-child{display:flex;flex-direction:column;gap:4px}.privacy-choice-row b{font-size:13px}.privacy-choice-row small{font-size:11px;opacity:.62}
 
- .settings-detail.privacy-screen{margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+ .settings-detail>header .privacy-header-search{display:none}.settings-detail.privacy-screen{margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
  body.privacy-screen-active .settings-header,body.privacy-screen-active .settings-profile,body.privacy-screen-active #settings-search-wrap{display:none!important}
  body.privacy-screen-active .settings-page{padding-top:calc(14px + env(safe-area-inset-top))}
  .privacy-screen>header{display:flex;align-items:center;gap:13px;margin:0 0 20px;padding:2px 0 14px}
@@ -122,7 +122,7 @@ function ensurePrivacyStyles(){
  document.head.appendChild(style);
 }
 let privacyDetailOpen=false;
-function activatePrivacyScreen(){$("#settings-detail").classList.add("privacy-screen");document.body.classList.add("privacy-screen-active");document.querySelector(".settings-header")?.classList.add("hidden");}
+function activatePrivacyScreen(){$("#settings-detail").classList.add("privacy-screen");document.body.classList.add("privacy-screen-active");document.querySelector(".settings-header")?.classList.add("hidden");const search=$("#settings-privacy-search-toggle");if(search)search.hidden=$("#settings-title").textContent!=="Privacy";}
 function privacy(){
  ensurePrivacyStyles();
  const p=profile.profile_privacy||{};
