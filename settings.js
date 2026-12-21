@@ -206,8 +206,8 @@ function notifications(){
   const id="notify-"+key;
   if(type==="toggle")return '<label class="nt-setting-row"><span>'+label+'</span><input id="'+id+'" type="checkbox" data-pref="'+key+'" '+(value?"checked":"")+'><i class="nt-switch"></i></label>';
   if(type==="select")return '<label class="nt-field"><span>'+label+'</span><select id="'+id+'" data-pref="'+key+'">'+options.map(([v,t])=>'<option value="'+esc(v)+'" '+(String(value)===String(v)?"selected":"")+'>'+esc(t)+'</option>').join("")+'</select></label>';
-  if(type==="range")return '<label class="nt-field"><span>'+label+' <b data-range-for="'+id+'">'+esc(value)+'</b></span><input id="'+id+'" type="range" min="0" max="100" value="'+Number(value)||0+'" data-pref="'+key+'"></label>';
-  if(type==="number")return '<label class="nt-field"><span>'+label+'</span><input id="'+id+'" type="number" min="1" max="30" value="'+Number(value)||1+'" data-pref="'+key+'"></label>';
+  if(type==="range")return '<label class="nt-field"><span>'+label+' <b data-range-for="'+id+'">'+esc(value)+'</b></span><input id="'+id+'" type="range" min="0" max="100" value="'+(Number(value)||0)+'" data-pref="'+key+'"></label>';
+  if(type==="number")return '<label class="nt-field"><span>'+label+'</span><input id="'+id+'" type="number" min="1" max="30" value="'+(Number(value)||1)+'" max="5000" data-pref="'+key+'"></label>';
   if(type==="color")return '<label class="nt-color-row"><span>'+label+'</span><input id="'+id+'" type="color" value="'+esc(value)+'" data-pref="'+key+'"></label>';
   return "";
  };
