@@ -8,7 +8,7 @@
 <title>Chat — SmartChat</title>
 <link rel="stylesheet" href="./icon-3d.css?v=1">  <link rel="stylesheet" href="./app-theme.css?v=1">
 <link rel="stylesheet" href="./chat-screen.css?v=23">
-<link rel="stylesheet" href="./voice-notes.css?v=6">
+<link rel="stylesheet" href="./voice-notes.css?v=5">
 <link rel="stylesheet" href="./language.css?v=2"><script src="./language-runtime.js?v=2"></script>
 </head>
 <body class="home-body" data-tab="messages">
@@ -87,7 +87,7 @@
    <button type="button" id="voice-send" class="voice-send" aria-label="Tuma sauti" title="Tuma sauti"><svg viewBox="0 0 24 24"><path d="m4 4 17 8-17 8 3-8zM7 12h14"/></svg></button>
   </div>
  </div>
- <small id="voice-recorder-hint">Gusa kipaza sauti kuanza kurekodi mara moja.</small>
+ <small id="voice-recorder-hint">Shikilia kipaza sauti; telezesha juu kufunga kurekodi.</small>
 </section>
 <form id="composer" class="composer">
 <button type="button" id="cancel-reply" class="cancel-reply" aria-label="Ghairi jibu">×</button>
@@ -97,7 +97,7 @@
 <input id="video-input" type="file" hidden accept="video/*" capture="environment">
 <input id="document-input" type="file" hidden multiple accept="*/*">
 <div class="composer-input-wrap"><textarea id="message-input" rows="1" maxlength="10000" placeholder="Andika ujumbe..." aria-label="Andika ujumbe" title="Ctrl/⌘ + B: bold · I: italic · X: strike · E: code"></textarea><button type="button" id="emoji" class="emoji-action" aria-label="Ongeza emoji" aria-expanded="false">☺</button></div>
-<button type="button" id="record-audio" class="composer-action record-action" aria-label="Rekodi ujumbe wa sauti" title="Gusa kuanza kurekodi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/></svg></button>
+<button type="button" id="record-audio" class="composer-action record-action" aria-label="Shikilia kurekodi ujumbe wa sauti" title="Shikilia kurekodi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/></svg></button>
 <button type="submit" id="send-message" class="composer-send" aria-label="Tuma ujumbe" hidden><svg viewBox="0 0 24 24"><path d="m4 4 16 8-16 8 3-8zM7 12h13"/></svg></button>
 </form></div>
 </main>
@@ -156,7 +156,8 @@
 </section>
 <section id="call-end-summary" class="call-end-summary hidden" role="dialog" aria-modal="true" aria-labelledby="call-end-title"><div class="call-end-card"><div class="call-end-icon">✓</div><h2 id="call-end-title">Muhtasari wa simu</h2><p>Simu imekamilika</p><div class="call-end-stats"><div><small>Muda wa simu</small><strong id="call-end-duration">00:00</strong></div><div><small>Washiriki</small><strong id="call-end-participants">1</strong></div><div><small>Ubora wa mtandao</small><strong id="call-end-network">Haijaripotiwa</strong></div></div><div class="call-end-recording" id="call-end-recording">Recording haikuwashwa kwenye simu hii.</div><div class="call-end-actions"><button id="call-end-close" type="button">Rudi kwenye chat</button><button id="call-end-redial" type="button">Piga tena</button></div></div></section>
 <style>.file-transfer{margin:8px 12px;padding:12px 14px;border:1px solid rgba(101,223,189,.2);border-radius:16px;background:linear-gradient(145deg,rgba(29,53,64,.98),rgba(15,32,42,.98));box-shadow:0 8px 20px rgba(0,0,0,.2)}.file-transfer.hidden{display:none}.file-transfer-head,.file-transfer-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}.file-transfer-head{font-size:13px}.file-transfer-head span,.file-transfer small{color:#9bb1b8}.file-transfer-track{height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:10px 0}.file-transfer-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#65dfbd,#0b9874);transition:width .2s}.file-transfer-actions button{border:1px solid rgba(151,206,199,.2);border-radius:10px;padding:7px 12px;color:#65dfbd;background:#1b303b;font-weight:600}</style>
-<script type="module" src="./chat.js?v=28"></script>
+<script type="module" src="./chats-settings-runtime.js?v=1"></script>
+<script type="module" src="./chat.js?v=29"></script>
 <script type="module" src="./voice-notes.js?v=6"></script>
 <script type="module" src="./chat-translation.js?v=2"></script>
   <script type="module" src="./linked-device-heartbeat.js?v=2"></script>
