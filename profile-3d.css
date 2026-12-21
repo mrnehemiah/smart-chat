@@ -330,3 +330,42 @@
 .premium-profile-actions>button span{font-size:13px!important;font-weight:700!important;text-align:center!important}
 .premium-profile-actions>button:active{transform:scale(.97)}
 @media(max-width:360px){.premium-profile-actions{gap:8px!important;padding:10px!important}.premium-profile-actions>button{min-height:94px!important}.premium-profile-actions>button span{font-size:11px!important}}
+
+/* Bottom navigation viewport alignment and safe-area clearance */
+html,body{max-width:100%;overflow-x:hidden}
+.premium-profile-body{width:100%;max-width:100%;overflow-x:clip}
+.premium-profile-body .bottom-nav{
+ position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+ width:100%!important;max-width:100vw!important;box-sizing:border-box!important;
+ margin:0!important;transform:none!important;
+ display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ gap:clamp(3px,1.3vw,8px)!important;
+ padding:7px clamp(5px,2vw,12px) calc(8px + env(safe-area-inset-bottom))!important;
+ min-height:72px!important;overflow:hidden!important;
+ border-radius:18px 18px 0 0!important;
+}
+.premium-profile-body .bottom-nav .nav-item{
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ box-sizing:border-box!important;margin:0!important;padding:7px 1px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex-direction:column!important;gap:4px!important;overflow:hidden!important;
+}
+.premium-profile-body .bottom-nav .nav-item svg{
+ width:22px!important;height:22px!important;max-width:22px!important;flex:0 0 22px!important;
+}
+.premium-profile-body .bottom-nav .nav-item small{
+ display:block!important;max-width:100%!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;white-space:nowrap!important;
+ font-size:clamp(9px,2.5vw,11px)!important;line-height:1.1!important;
+}
+.premium-profile-body .settings-nav-item svg,
+.premium-profile-actions [data-action="settings"] svg{
+ fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.premium-profile-body .settings-nav-item svg{color:#8cebd0!important;filter:drop-shadow(0 2px 5px rgba(88,232,195,.32))}
+.premium-profile-body .bottom-nav .settings-nav-item{color:#bce9df!important}
+.premium-profile-body{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+@media(min-width:600px){
+ .premium-profile-body .bottom-nav{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(100%,720px)!important}
+}
