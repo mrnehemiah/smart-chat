@@ -96,6 +96,13 @@ Deno.serve(async req => {
         if (deviceError) throw deviceError;
         const { error: finishError } = await admin.from("device_pairing_requests").update({ status: "completed", completed_at: new Date().toISOString(), device_id: device.id }).eq("id", claimed.id).eq("status", "completing");
         if (finishError) throw finishError;
+        const { error: auditError } = await admin.from("security_events").insert({
+          user_id: claimed.approved_by, event_type: "linked_device_added", severity: "info",
+          summary: "A new linked device was added: " + claimed.device_name,
+          metadata: { device_id: device.id, device_name: claimed.device_name, device_type: claimed.device_type, browser: claimed.browser, platform: claimed.platform },
+          source: "smart-chat"
+        });
+        if (auditError) console.error("Could not write device-added security event", auditError);
         return json(req, { device_id: device.id, access_token: verified.session.access_token, refresh_token: verified.session.refresh_token, device_name: claimed.device_name });
       } catch (completionError) {
         await admin.from("device_pairing_requests").update({ status: "approved" }).eq("id", claimed.id).eq("status", "completing");
@@ -228,17 +235,69 @@ Deno.serve(async req => {
       if (error) throw error;
       return json(req, { devices: data || [] });
     }
+    if (action === "details") {
+      const deviceId = String(body.device_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(deviceId)) return json(req, { error: "Invalid device ID." }, 400);
+      const { data: device, error: deviceError } = await admin.from("linked_devices")
+        .select("id,user_id,device_name,device_type,browser,platform,created_at,last_seen_at,revoked_at,e2ee_fingerprint,e2ee_key_algorithm,e2ee_key_updated_at")
+        .eq("id", deviceId).eq("user_id", user.id).maybeSingle();
+      if (deviceError) throw deviceError;
+      if (!device) return json(req, { error: "Device not found." }, 404);
+      const { data: events, error: eventsError } = await admin.from("security_events")
+        .select("id,event_type,severity,summary,metadata,created_at")
+        .eq("user_id", user.id).contains("metadata", { device_id: deviceId })
+        .order("created_at", { ascending: false }).limit(20);
+      if (eventsError) throw eventsError;
+      return json(req, { device, events: events || [] });
+    }
+    if (action === "rename") {
+      const deviceId = String(body.device_id || "");
+      const deviceName = String(body.device_name || "").trim();
+      if (!/^[0-9a-f-]{36}$/i.test(deviceId) || deviceName.length < 2 || deviceName.length > 40 || /[\u0000-\u001f\u007f]/.test(deviceName)) {
+        return json(req, { error: "Enter a device name between 2 and 40 characters." }, 400);
+      }
+      const { data: device, error: renameError } = await admin.from("linked_devices")
+        .update({ device_name: deviceName }).eq("id", deviceId).eq("user_id", user.id).is("revoked_at", null)
+        .select("id,device_name").maybeSingle();
+      if (renameError) throw renameError;
+      if (!device) return json(req, { error: "Active device not found." }, 404);
+      const { error: auditError } = await admin.from("security_events").insert({
+        user_id: user.id, event_type: "linked_device_renamed", severity: "info",
+        summary: "Linked device renamed to " + deviceName,
+        metadata: { device_id: deviceId, device_name: deviceName }, source: "smart-chat"
+      });
+      if (auditError) console.error("Could not write device rename security event", auditError);
+      return json(req, { ok: true, device });
+    }
     if (action === "touch" || action === "revoke") {
       if (!body.device_id) return json(req, { error: "Device ID is required." }, 400);
       const patch = action === "touch" ? { last_seen_at: new Date().toISOString() } : { revoked_at: new Date().toISOString() };
-      const { data, error } = await admin.from("linked_devices").update(patch).eq("id", body.device_id).eq("user_id", user.id).is("revoked_at", null).select("id").maybeSingle();
+      const { data, error } = await admin.from("linked_devices").update(patch).eq("id", body.device_id).eq("user_id", user.id).is("revoked_at", null).select("id,device_name").maybeSingle();
       if (error) throw error;
-      return json(req, { revoked: !data });
+      if (action === "revoke" && data) {
+        const { error: auditError } = await admin.from("security_events").insert({
+          user_id: user.id, event_type: "linked_device_removed", severity: "warning",
+          summary: "Linked device removed: " + data.device_name,
+          metadata: { device_id: data.id, device_name: data.device_name }, source: "smart-chat"
+        });
+        if (auditError) console.error("Could not write device-removed security event", auditError);
+      }
+      return json(req, { revoked: action === "revoke" && !!data });
     }
     if (action === "revoke_all") {
+      const { data: devices, error: listError } = await admin.from("linked_devices").select("id,device_name").eq("user_id", user.id).is("revoked_at", null);
+      if (listError) throw listError;
       const { error } = await admin.from("linked_devices").update({ revoked_at: new Date().toISOString() }).eq("user_id", user.id).is("revoked_at", null);
       if (error) throw error;
-      return json(req, { ok: true });
+      if (devices?.length) {
+        const { error: auditError } = await admin.from("security_events").insert(devices.map(device => ({
+          user_id: user.id, event_type: "linked_device_removed", severity: "warning",
+          summary: "Linked device removed: " + device.device_name,
+          metadata: { device_id: device.id, device_name: device.device_name, reason: "revoke_all" }, source: "smart-chat"
+        })));
+        if (auditError) console.error("Could not write bulk device-removal security events", auditError);
+      }
+      return json(req, { ok: true, removed_count: devices?.length || 0 });
     }
     return json(req, { error: "Unknown action." }, 400);
   } catch (error) {

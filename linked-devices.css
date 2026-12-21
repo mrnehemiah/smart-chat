@@ -96,3 +96,37 @@
 .ld-device-logout{min-height:34px;padding:0 11px;border-radius:11px}
 .ld-device-card:focus-within{outline:2px solid #0aa875;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.ld-device-card{transition:none}}
+
+
+/* Device details and management */
+.ld-device-details{min-height:34px;padding:0 11px;border:1px solid #dcece2;border-radius:11px;background:#f3faf5;color:#087e5c;font-size:10px;font-weight:750;cursor:pointer}
+.ld-details-modal{padding-top:30px}
+.ld-detail-heading{display:flex;align-items:center;gap:13px;padding:2px 42px 18px 0;border-bottom:1px solid #edf2ee}
+.ld-detail-heading .ld-device-icon{width:54px;height:54px}
+.ld-detail-kicker{font-size:9px;letter-spacing:.14em;font-weight:800;color:#078b63}
+.ld-detail-heading h2{margin:4px 0;font-size:18px;overflow-wrap:anywhere}
+.ld-detail-heading p{margin:0;font-size:10px;color:#839188}
+.ld-rename-form{padding:16px 0;border-bottom:1px solid #edf2ee}
+.ld-rename-form label{display:block;margin-bottom:8px;font-size:11px;font-weight:750;color:#53685b}
+.ld-rename-form>div{display:flex;gap:8px}
+.ld-rename-form input{min-width:0;flex:1;height:44px;padding:0 12px;border:1px solid #dfeae2;border-radius:12px;font-size:13px;color:#19392f}
+.ld-rename-form input:focus{outline:2px solid #b5e7ca;border-color:#62c993}
+.ld-rename-form .ld-primary{min-height:44px;padding:0 16px;border-radius:12px}
+.ld-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:16px 0}
+.ld-detail-grid>div{min-width:0;padding:12px;border:1px solid #edf2ee;border-radius:13px;background:#fbfdfb}
+.ld-detail-grid>div.wide{grid-column:1/-1}
+.ld-detail-grid span{display:block;margin-bottom:6px;font-size:9px;color:#89968e}
+.ld-detail-grid strong,.ld-detail-grid code{display:block;font-size:11px;color:#304b3b;overflow-wrap:anywhere}
+.ld-detail-grid .ld-online-text{color:#078b63}
+.ld-detail-pill{display:inline-flex!important;width:max-content;padding:5px 8px;border-radius:9px;font-size:9px!important;font-weight:750}
+.ld-detail-pill.good{background:#e8f7ed;color:#078b63}
+.ld-detail-pill.neutral{background:#f1f4f2;color:#78877e}
+.ld-activity{padding:4px 0 10px}
+.ld-activity h3{margin:0 0 12px;font-size:12px;color:#294635}
+.ld-activity-item{display:flex;gap:10px;padding:0 0 13px}
+.ld-activity-dot{width:8px;height:8px;flex:none;margin:4px 0 0;border-radius:50%;background:#13a36e;box-shadow:0 0 0 4px #13a36e16}
+.ld-activity-item strong{display:block;font-size:10px;color:#3b5144}
+.ld-activity-item small{display:block;margin-top:4px;font-size:9px;color:#91a097}
+.ld-activity-empty,.ld-detail-footnote{font-size:10px;line-height:1.6;color:#89968e}
+.ld-detail-footnote{margin:8px 0 0;padding-top:10px;border-top:1px solid #edf2ee}
+@media(max-width:380px){.ld-device-card{gap:8px;padding:12px 8px}.ld-device-actions{flex-direction:column;align-items:stretch}.ld-device-details,.ld-device-logout{width:100%}.ld-detail-grid{grid-template-columns:1fr}}
