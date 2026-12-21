@@ -64,7 +64,7 @@ Implemented in this branch (code committed; runtime/device validation still pend
 - In-call chat panel reads the current conversation messages, sends text with reply references, and supports image/video/audio/file attachments through the existing `chat-media` bucket with signed playback URLs. It also supports a heart reaction through the existing `message_reactions` table.
 - Cache-busting versions updated for the call CSS and calling module so clients fetch the new code.
 
-CI validation: PASS on GitHub Actions run `50767672098` for the PR head. The E2EE lab build and repository `Validate files` step passed, including `node --input-type=module --check < calling.js`. This validates the syntax/build checks only; it is not a live device or production deployment test.
+CI validation: PASS on GitHub Actions run `50767989318` for the current implementation head. The E2EE lab build and repository `Validate files` step passed, including `node --input-type=module --check < calling.js`. This validates the syntax/build checks only; it is not a live device or production deployment test.
 
 Not yet implemented/verified:
 - Advanced participant/host moderation and waiting room.
