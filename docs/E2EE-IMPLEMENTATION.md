@@ -72,3 +72,10 @@ Status: partial device-identity and local fingerprint-verification foundation. D
 ## Change-control boundary
 
 This branch is isolated from production. No production Supabase schema, RLS, Storage, Auth, Edge Function, or deployment changes are authorized by this specification. Prepare reviewed migrations and function diffs for explicit approval before applying them to the connected production project.
+
+
+## Local contact-key change warning (partial)
+
+- The local verification page now compares a newly submitted fingerprint with existing trusted records using the user-entered contact label (case-insensitive).
+- If the same label already has a different fingerprint, the new key is rejected and a warning is shown. The previous trusted record remains unchanged. A user may remove the old record only after independently confirming a legitimate key change, then repeat the out-of-band verification.
+- This is a local safety guard, not authenticated contact binding: labels are user-entered, can collide or be changed, and the warning is limited to this browser profile. It is not yet connected to account IDs, contact records, chat sessions, or message sending.
