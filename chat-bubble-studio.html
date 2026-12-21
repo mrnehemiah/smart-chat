@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef8f3"><title>Chat Bubble Studio — Smart Chat</title>
+<link rel="stylesheet" href="./style.css?v=26"><link rel="stylesheet" href="./navigation-3d.css?v=2">
+<link rel="stylesheet" href="./icon-3d.css?v=1"><link rel="stylesheet" href="./app-theme.css?v=1">
+<link rel="stylesheet" href="./chat-bubble-studio.css?v=1">
+</head>
+<body class="home-body bubble-studio-body">
+<main class="bs-page">
+<header class="bs-header"><a href="./chats-settings.html" aria-label="Rudi Chats Settings">‹</a><div><small>SMART CHAT · APPEARANCE</small><h1>Chat Bubble Studio</h1><p>Customize every detail of your messages.</p></div></header>
+<section class="bs-preview-card"><div class="bs-preview-head"><div><small>LIVE PREVIEW</small><strong>Conversation preview</strong></div><span id="bs-mode-label">Dark preview</span></div>
+<div class="bs-preview-chat" id="bs-preview-chat">
+<div class="bs-sample theirs"><div class="bs-sample-content">Habari! Umeendeleaje leo?</div><small>10:42</small></div>
+<div class="bs-sample mine"><div class="bs-sample-content">Nzuri sana, asante! Na wewe je?</div><small>10:43 <span>✓✓</span></small></div>
+<div class="bs-sample theirs"><div class="bs-sample-content"><div class="bs-quote"><b>Wewe</b><span>Kesho tutakutana?</span></div>Ndiyo, nitakuwepo!</div><small>10:44</small></div>
+</div>
+<div class="bs-preview-switch"><button type="button" class="active" data-preview-mode="dark">Dark</button><button type="button" data-preview-mode="light">Light</button></div></section>
+<section class="bs-section"><h2>Bubble colors</h2><p>Weka rangi tofauti kwa Light na Dark Mode.</p>
+<div class="bs-theme-block"><h3>Dark mode</h3><div class="bs-color-grid">
+<label>Outgoing start<input type="color" data-color="dark.outA" value="#a3f0d4"></label>
+<label>Outgoing end<input type="color" data-color="dark.outB" value="#65dcb8"></label>
+<label>Incoming bubble<input type="color" data-color="dark.incoming" value="#23434a"></label>
+<label>Outgoing text<input type="color" data-color="dark.outText" value="#07352a"></label>
+<label>Incoming text<input type="color" data-color="dark.inText" value="#e9f7f3"></label></div></div>
+<div class="bs-theme-block"><h3>Light mode</h3><div class="bs-color-grid">
+<label>Outgoing start<input type="color" data-color="light.outA" value="#a3f0d4"></label>
+<label>Outgoing end<input type="color" data-color="light.outB" value="#65dcb8"></label>
+<label>Incoming bubble<input type="color" data-color="light.incoming" value="#e8f1ee"></label>
+<label>Outgoing text<input type="color" data-color="light.outText" value="#07352a"></label>
+<label>Incoming text<input type="color" data-color="light.inText" value="#20352e"></label></div></div>
+</section>
+<section class="bs-section"><h2>Shape & layout</h2>
+<label class="bs-range"><span>Corner softness <output id="bs-shape-value">19 px</output></span><input type="range" min="10" max="30" value="19" data-setting="shape"></label>
+<label class="bs-range"><span>Bubble width <output id="bs-width-value">76%</output></span><input type="range" min="55" max="92" value="76" data-setting="width"></label>
+<label class="bs-range"><span>Message spacing <output id="bs-spacing-value">9 px</output></span><input type="range" min="3" max="18" value="9" data-setting="spacing"></label>
+<label class="bs-range"><span>Text size <output id="bs-font-value">14 px</output></span><input type="range" min="12" max="20" value="14" data-setting="font"></label>
+</section>
+<section class="bs-section"><h2>Message behavior</h2>
+<label class="bs-toggle"><span><b>WhatsApp grouping</b><small>Unganisha ujumbe unaofuatana wa mtumaji mmoja.</small></span><input type="checkbox" data-setting="grouping" checked></label>
+<label class="bs-toggle"><span><b>Scale + Fade animation</b><small>Ujumbe uingie kwa zoom laini na fade.</small></span><input type="checkbox" data-setting="animation" checked></label>
+<label class="bs-toggle"><span><b>Double tap to ❤️</b><small>Gusa bubble mara mbili kuweka quick reaction.</small></span><input type="checkbox" data-setting="doubleTap" checked></label>
+<label class="bs-toggle"><span><b>Haptic feedback</b><small>Mtetemo mdogo kwenye vifaa vinavyounga mkono.</small></span><input type="checkbox" data-setting="haptics" checked></label>
+</section>
+<section class="bs-section"><h2>Privacy controls</h2>
+<label class="bs-toggle"><span><b>Hide notification previews</b><small>Ficha maandishi ya ujumbe kwenye notifications.</small></span><input type="checkbox" data-setting="privacy.hideNotificationPreview"></label>
+<label class="bs-toggle"><span><b>Warn before copying</b><small>Onyo la ndani ya app; haliwezi kuzuia kunakili nje ya app.</small></span><input type="checkbox" data-setting="privacy.copyRestriction"></label>
+<label class="bs-toggle"><span><b>Warn before forwarding</b><small>Onyo la ndani ya app; si kizuizi cha server.</small></span><input type="checkbox" data-setting="privacy.forwardRestriction"></label>
+<label class="bs-toggle"><span><b>Show screenshot privacy notice</b><small>Browser haiwezi kuzuia screenshots kwa uhakika.</small></span><input type="checkbox" data-setting="privacy.screenshotNotice" checked></label>
+<div class="bs-note"><b>Uwazi wa usalama:</b> Hizi ni preference za interface. Ulinzi wa screenshot hutegemea uwezo wa kifaa/app wrapper; copy na forward restrictions za browser haziwezi kuchukua nafasi ya server authorization au end-to-end encryption.</div>
+</section>
+<section class="bs-section"><h2>Presets</h2><div class="bs-presets"><button type="button" data-preset="emerald">Emerald</button><button type="button" data-preset="ocean">Ocean</button><button type="button" data-preset="graphite">Graphite</button><button type="button" data-preset="sunset">Sunset</button></div><label class="bs-field">Save preset name<input id="bs-preset-name" maxlength="32" placeholder="My bubble style"></label><button type="button" class="bs-secondary" id="bs-save-preset">Save current preset</button><div id="bs-saved-presets" class="bs-saved-presets"></div></section>
+<footer class="bs-footer"><p id="bs-status" role="status" aria-live="polite">Mabadiliko yako bado hayajahifadhiwa.</p><div><button type="button" class="bs-reset" id="bs-reset">Reset</button><button type="button" class="bs-save" id="bs-save">Save changes</button></div></footer>
+</main>
+<script type="module" src="./chat-bubble-studio.js?v=1"></script>
+</body></html>
