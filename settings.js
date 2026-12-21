@@ -186,7 +186,7 @@ function notifications(){
   inApp:{enabled:true,banners:true,preview:true,sound:false,vibration:false,position:"top",duration:4},
   push:{enabled:true,messages:true,groups:true,calls:true,mediaPreview:false,privacy:"private",priority:"high"}
  };
- let prefs=JSON.parse(localStorage.getItem("smartchat-notification-settings-v2")||"null")||structuredClone(defaults);
+ let prefs;try{const saved=JSON.parse(localStorage.getItem("smartchat-notification-settings-v2")||"null")||{};prefs=Object.fromEntries(Object.entries(defaults).map(([section,base])=>[section,{...base,...(saved[section]||{})}]));}catch{prefs=structuredClone(defaults);}
  let cloudReady=false;
  const clone=x=>JSON.parse(JSON.stringify(x));
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -202,12 +202,12 @@ function notifications(){
   ["inApp","In-App Notifications","Banner zinazoonekana ndani ya Smart Chat","bell"],
   ["push","Push Notifications","Arifa za kifaa hata app ikiwa nyuma","send"]
  ];
- const field=(key,label,type,value,options=[])=>{
+ const field=(key,label,type,value,options=[],section="")=>{
   const id="notify-"+key;
   if(type==="toggle")return '<label class="nt-setting-row"><span>'+label+'</span><input id="'+id+'" type="checkbox" data-pref="'+key+'" '+(value?"checked":"")+'><i class="nt-switch"></i></label>';
   if(type==="select")return '<label class="nt-field"><span>'+label+'</span><select id="'+id+'" data-pref="'+key+'">'+options.map(([v,t])=>'<option value="'+esc(v)+'" '+(String(value)===String(v)?"selected":"")+'>'+esc(t)+'</option>').join("")+'</select></label>';
   if(type==="range")return '<label class="nt-field"><span>'+label+' <b data-range-for="'+id+'">'+esc(value)+'</b></span><input id="'+id+'" type="range" min="0" max="100" value="'+(Number(value)||0)+'" data-pref="'+key+'"></label>';
-  if(type==="number")return '<label class="nt-field"><span>'+label+'</span><input id="'+id+'" type="number" min="1" max="30" value="'+(Number(value)||1)+'" max="5000" data-pref="'+key+'"></label>';
+  if(type==="number"){const max=section==="inApp"?30:5000;return '<label class="nt-field"><span>'+label+'</span><input id="'+id+'" type="number" min="1" max="'+max+'" step="1" value="'+Math.min(max,Math.max(1,Number(value)||1))+'" data-pref="'+key+'"></label>'}
   if(type==="color")return '<label class="nt-color-row"><span>'+label+'</span><input id="'+id+'" type="color" value="'+esc(value)+'" data-pref="'+key+'"></label>';
   return "";
  };
@@ -240,7 +240,7 @@ function notifications(){
   try{
    const {data,error}=await sb.from("notification_preferences").select("preferences").eq("user_id",user.id).maybeSingle();
    if(error)throw error;
-   if(data?.preferences)prefs={...clone(defaults),...data.preferences};
+   if(data?.preferences)prefs=Object.fromEntries(Object.entries(defaults).map(([section,base])=>[section,{...base,...(data.preferences[section]||{})}]));
    cloudReady=true;
   }catch(e){cloudReady=false;console.warn("Notification preferences table not ready:",e)}
  }
@@ -251,7 +251,7 @@ function notifications(){
  function showSection(section){
   const item=sections.find(x=>x[0]===section);if(!item)return;
   const [key,title,desc]=item;
-  const rows=config[key].map(([name,label,type,options])=>field(name,label,type,get(key,name),options||[])).join("");
+  const rows=config[key].map(([name,label,type,options])=>field(name,label,type,get(key,name),options||[],key)).join("");
   open(title,desc,'<div class="nt-section-head"><button type="button" class="nt-back" id="nt-back" aria-label="Back">‹</button><div><b>'+title+'</b><small>'+desc+'</small></div></div><div class="nt-fields">'+rows+'</div>'+(key==="vibration"?'<button type="button" class="nt-secondary" id="nt-test-vibration">Test vibration</button>':"")+(key==="sounds"?'<button type="button" class="nt-secondary" id="nt-test-sound">Preview tone</button>':"")+(key==="light"?'<div class="nt-light-preview" id="nt-light-preview">Notification light preview</div>':"")+(key==="push"?'<p class="nt-note">Kuruhusu browser notifications pekee hakuhakikishi push delivery. Push server, service worker na device token lazima viwe vimeunganishwa.</p><button type="button" class="nt-secondary" id="nt-request-push">Request notification permission</button>':"")+'<button type="button" class="settings-primary nt-save" id="nt-save">Save changes</button><button type="button" class="nt-reset" id="nt-reset">Reset this section</button><p class="settings-error" id="nt-error" aria-live="polite"></p>');
   $("#nt-back").onclick=showOverview;
   document.querySelectorAll("[data-pref]").forEach(el=>{
