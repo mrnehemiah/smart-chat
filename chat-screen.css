@@ -59,3 +59,15 @@ body.home-body:has(.chat-shell){padding:0!important;align-items:stretch!importan
 @media(min-width:700px){.chat-shell{height:min(100svh,900px)!important;margin:0 auto!important;border-radius:18px!important;align-self:center!important}.chat-header{border-radius:18px 18px 0 0}}
 @media(max-width:420px){.chat-header{padding-inline:8px!important;gap:6px!important}.chat-head-actions{gap:2px!important}.chat-header .chat-call-icon{width:33px!important;height:33px!important;min-width:33px!important}.chat-header .chat-more-icon{width:29px!important;min-width:29px!important}.message-bubble{max-width:88%!important}.chat-messages{padding-inline:10px!important}}
 @media(prefers-reduced-motion:reduce){.message-line{animation:none!important}.chat-shell *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* Rich message formatting — safe, restrained WhatsApp-like typography */
+.message-rich-text{overflow-wrap:anywhere;word-break:break-word}
+.message-rich-text strong{font-weight:800}
+.message-rich-text em{font-style:italic}
+.message-rich-text del{text-decoration-thickness:1.5px;opacity:.82}
+.message-rich-text code{display:inline-block;padding:1px 5px;border-radius:5px;background:rgba(0,0,0,.16);font: .92em ui-monospace,SFMono-Regular,Consolas,monospace}
+.message-rich-text a{color:inherit;text-decoration:underline;text-decoration-color:rgba(101,223,189,.65);text-underline-offset:2px;overflow-wrap:anywhere}
+.message-rich-text br{content:"";display:block;margin-top:2px}
+.message-line:focus-within .message-bubble{outline:2px solid rgba(101,223,189,.45);outline-offset:2px}
+.chat-shell button:focus-visible,.chat-shell a:focus-visible,.chat-shell textarea:focus-visible,.chat-shell input:focus-visible{outline:2px solid #8af0cc!important;outline-offset:3px!important}
+@media(prefers-reduced-motion:reduce){.chat-shell .message-line{animation:none!important}}
