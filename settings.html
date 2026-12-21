@@ -41,6 +41,27 @@ body.premium-settings-body{background:radial-gradient(ellipse at 50% -12%,#e2f5e
 .settings-version{text-align:center;color:#9ab0a7;font-size:11px;padding:4px 0 12px}
 @media(min-width:600px){.premium-settings{padding-left:24px;padding-right:24px}.settings-row{min-height:82px}.settings-group{padding-left:22px;padding-right:22px}}
 @media(prefers-reduced-motion:no-preference){.settings-row-icon{transition:transform .18s ease,box-shadow .18s ease}.settings-row:active .settings-row-icon{transform:scale(.94)}}
+
+/* Refined Settings home: light profile card and calm WhatsApp-like grouping */
+.settings-account-banner{position:relative;min-height:94px;margin:2px 0 18px;padding:17px 18px;border:1px solid #e4eee8;background:linear-gradient(145deg,#fff 0%,#fafffc 100%);color:#263b32;box-shadow:0 9px 26px rgba(18,64,45,.09);border-radius:22px;transition:transform .18s ease,box-shadow .18s ease}
+.settings-account-banner:hover{box-shadow:0 13px 30px rgba(18,64,45,.13);transform:translateY(-1px)}
+.settings-account-avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(145deg,#e6fff2,#bcebd6);border:2px solid #fff;color:#087f55;box-shadow:0 4px 12px rgba(8,127,85,.16);overflow:hidden}
+.settings-account-copy strong{font-size:17px;color:#203b30}
+.settings-account-copy small{color:#71847a}
+.settings-account-copy span{color:#078c68;font-size:9px;letter-spacing:1.35px}
+.settings-account-arrow{color:#078c68;font-size:27px}
+.settings-group{border:1px solid #e5eee8;border-radius:21px;background:#fff;box-shadow:0 7px 22px rgba(22,64,46,.065);padding-left:17px;padding-right:17px}
+.settings-group-title{padding-top:18px}
+.settings-row{min-height:74px;gap:14px}
+.settings-row-icon{width:47px;height:47px;border-radius:16px;box-shadow:inset 0 2px 3px #fff,0 5px 12px rgba(21,59,42,.13)}
+.settings-row strong{color:#263d33;font-weight:750}
+.settings-row small{color:#829188}
+.settings-row>b{font-size:25px;color:#9aaba3}
+.settings-row:hover{background:linear-gradient(90deg,#f5fcf8,transparent)}
+.settings-row:focus-visible,#settings-profile-card:focus-visible{outline:3px solid #45d9ae;outline-offset:3px}
+@media(max-width:420px){.premium-settings{padding-left:13px;padding-right:13px}.settings-account-banner{padding:14px;gap:12px}.settings-group{padding-left:13px;padding-right:13px}.settings-row{min-height:70px;gap:11px}.settings-row-icon{width:43px;height:43px;border-radius:15px}.settings-row small{font-size:11.5px}}
+@media(prefers-reduced-motion:reduce){.settings-account-banner,.settings-row-icon{transition:none}}
+
 </style>
 </head>
 <body class="home-body premium-settings-body">
@@ -50,7 +71,7 @@ body.premium-settings-body{background:radial-gradient(ellipse at 50% -12%,#e2f5e
 <div><h1>Settings</h1><p>Manage your Smart Chat experience</p></div>
 <span class="settings-top-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.2 1-1.5 2.6-1.5-.6a8 8 0 0 1-1.7 1l-.2 1.6h-3l-.3-1.6a8 8 0 0 1-1.7-1l-1.5.6-1.5-2.6 1.2-1a7 7 0 0 1 0-2l-1.2-1 1.5-2.6 1.5.6a8 8 0 0 1 1.7-1l.3-1.6h3l.2 1.6a8 8 0 0 1 1.7 1l1.5-.6 1.5 2.6-1.2 1a7 7 0 0 1-.1 2Z"/></svg></span>
 </header>
-<section class="settings-account-banner" id="settings-profile-card"><div class="settings-account-avatar" id="settings-avatar">S</div><div class="settings-account-copy"><strong id="settings-name">Smart Chat Account</strong><small id="settings-email">Your account</small><span>ACCOUNT SETTINGS</span></div><span class="settings-account-arrow">›</span></section>
+<section class="settings-account-banner" id="settings-profile-card" role="link" tabindex="0" aria-label="Open Account settings"><div class="settings-account-avatar" id="settings-avatar">S</div><div class="settings-account-copy"><strong id="settings-name">Smart Chat Account</strong><small id="settings-email">Your account</small><span>ACCOUNT SETTINGS</span></div><span class="settings-account-arrow">›</span></section>
 <div class="settings-search-wrap"><label class="settings-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="settings-search" type="search" placeholder="Search settings" aria-label="Search settings"></label></div>
 
 <section class="settings-group" data-settings-section="personal">
@@ -89,6 +110,9 @@ body.premium-settings-body{background:radial-gradient(ellipse at 50% -12%,#e2f5e
 </nav>
 <script>
 (()=>{const input=document.getElementById("settings-search");if(!input)return;input.addEventListener("input",()=>{const q=input.value.trim().toLowerCase();document.querySelectorAll(".settings-group[data-settings-section]").forEach(section=>{let shown=0;section.querySelectorAll(".settings-row").forEach(row=>{const match=row.textContent.toLowerCase().includes(q);row.hidden=!match;if(match)shown++});section.hidden=shown===0})})})();
+</script>
+<script>
+(()=>{const card=document.getElementById("settings-profile-card");if(!card)return;const go=()=>{location.href="./account.html"};card.addEventListener("click",go);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})})();
 </script>
 <script type="module" src="./settings.js?v=4"></script>
 <script type="module" src="./settings-language.js?v=2"></script>
