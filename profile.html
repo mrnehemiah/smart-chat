@@ -24,13 +24,13 @@
 </section>
 <section class="profile-preview-card profile-contact-card">
   <header class="profile-preview-heading"><span class="profile-preview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.8" width="16" height="18.4" rx="2.5"/><path d="M9 6h6M10 18h4"/></svg></span><h2>Contact information</h2></header>
-  <div class="profile-preview-row" id="phone-row"><span>Phone number</span><strong id="profile-phone">—</strong></div>
+  <div class="profile-preview-row" id="phone-row"><span>Phone number</span><strong id="profile-phone">—</strong></div><div class="profile-preview-row" id="email-row"><span>Email</span><strong id="profile-email">—</strong></div><div class="profile-preview-row" id="username-row"><span>Username</span><strong id="profile-contact-username">—</strong></div>
   <div class="profile-preview-row" id="joined-row"><span>Joined</span><strong id="joined-date">—</strong></div>
 </section>
 <section class="profile-preview-card profile-media-card">
   <header class="profile-preview-heading"><span class="profile-preview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M15 14h6v7h-6z"/></svg></span><h2>Media, links and documents</h2></header>
-  <div class="profile-media-tabs" aria-label="Media categories"><span>Photos</span><span>Links</span><span>Documents</span></div>
-  <div id="profile-featured-status-list" class="profile-featured-status-list"><p class="profile-help">Featured Status zitaonekana hapa.</p></div>
+  <div class="profile-media-tabs" role="tablist" aria-label="Media categories"><button type="button" class="is-active" role="tab" aria-selected="true" data-media-tab="photos">Photos</button><button type="button" role="tab" aria-selected="false" data-media-tab="links">Links</button><button type="button" role="tab" aria-selected="false" data-media-tab="documents">Documents</button></div>
+  <div id="profile-featured-status-list" class="profile-featured-status-list" aria-live="polite"><p class="profile-help">Featured Status zitaonekana hapa.</p></div><p class="profile-media-empty" id="profile-media-empty" hidden></p>
 </section>
 <section class="profile-preview-card profile-settings-card">
   <button class="profile-settings-entry" id="open-settings" type="button"><span class="profile-preview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.2 1-1.5 2.6-1.5-.6a8 8 0 0 1-1.7 1l-.2 1.6h-3l-.3-1.6a8 8 0 0 1-1.7-1l-1.5.6-1.5-2.6 1.2-1a7 7 0 0 1 0-2l-1.2-1 1.5-2.6 1.5.6a8 8 0 0 1 1.7-1l.3-1.6h3l.2 1.6a8 8 0 0 1 1.7 1l1.5-.6 1.5 2.6-1.2 1a7 7 0 0 1-.1 2Z"/></svg></span><strong>Profile settings</strong><span class="profile-settings-arrow">›</span></button>
@@ -54,5 +54,5 @@
 </nav>
 <div class="profile-viewer hidden" id="photo-viewer" role="dialog" aria-modal="true"><button class="viewer-close" id="viewer-close" aria-label="Funga">×</button><img id="viewer-image" alt="Picha iliyokuzwa"><div class="viewer-tools"><button id="viewer-zoom-out">−</button><button id="viewer-zoom-reset">Rudisha</button><button id="viewer-zoom-in">＋</button></div></div>
 <div class="profile-sheet-backdrop hidden" id="profile-sheet"><section class="profile-sheet" role="dialog" aria-modal="true"><header><h2 id="sheet-title">Hariri Wasifu</h2><button id="sheet-close">×</button></header><div id="sheet-content"></div></section></div>
-<script type="module" src="./profile.js?v=6"></script><script type="module" src="./profile-features.js?v=4"></script>  <script type="module" src="./linked-device-heartbeat.js?v=2"></script>
+<script type="module" src="./profile.js?v=7"></script><script type="module" src="./profile-features.js?v=5"></script><script type="module" src="./profile-layout.js?v=1"></script>  <script type="module" src="./linked-device-heartbeat.js?v=2"></script>
 </body></html>
