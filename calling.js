@@ -257,7 +257,7 @@ export function initCalling({ supabase, conversationId, userId }) {
       const activeRemote = speakers.find(participant => participant.identity !== room?.localParticipant?.identity);
       activeSpeakerIdentity = activeRemote?.identity || "";
       const localSpeaking = speakers.some(participant => participant.identity === room?.localParticipant?.identity);
-      if (micActivity) { micActivity.dataset.speaking = String(localSpeaking && micEnabled); micActivity.lastElementChild.textContent = localSpeaking && micEnabled ? "Unazungumza" : (micEnabled ? "Mic tayari" : "Mic imezimwa"); }
+      if (micActivity) { micActivity.dataset.speaking = String(localSpeaking && micEnabled); micActivity.querySelector("span:last-child").textContent = localSpeaking && micEnabled ? "Unazungumza" : (micEnabled ? "Mic tayari" : "Mic imezimwa"); }
       if (remoteMedia) {
         remoteMedia.dataset.speakerFocus = String(Boolean(activeSpeakerIdentity));
         remoteMedia.querySelectorAll(".call-remote-video").forEach(video => {
