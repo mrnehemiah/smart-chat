@@ -5,11 +5,17 @@
 <meta name="theme-color" content="#0b1b23"><meta name="description" content="SmartChat — Ungana. Ongea. Shiriki.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css?v=4">
 <title>SmartChat</title>
-<link rel="stylesheet" href="./icon-3d.css?v=1"><link rel="stylesheet" href="./login-theme.css?v=2">  <link rel="stylesheet" href="./app-theme.css?v=1">
+<link rel="stylesheet" href="./icon-3d.css?v=1"><link rel="stylesheet" href="./login-theme.css?v=2"><link rel="stylesheet" href="./auth-menu.css?v=1">  <link rel="stylesheet" href="./app-theme.css?v=1">
 <link rel="stylesheet" href="./language.css?v=1"><script src="./language-runtime.js?v=1"></script>
 </head>
 <body>
 <main class="page">
+  <details class="auth-overflow">
+    <summary aria-label="More options" title="More options"><span aria-hidden="true">⋮</span></summary>
+    <nav class="auth-overflow-menu" aria-label="More options">
+      <a href="./linked-devices.html"><span class="auth-menu-icon" aria-hidden="true">▦</span><span><strong>Link an existing device</strong><small>Connect this device using QR or code</small></span></a>
+    </nav>
+  </details>
   <header class="brand">
     <div class="wordmark" aria-label="SmartChat"><span>Smart</span><span>Chat</span></div>
     <p data-i18n="tagline">Ungana. Ongea. Shiriki.</p>
@@ -46,4 +52,5 @@
   <footer>SmartChat <span>•</span> <span data-i18n="footer">Mawasiliano, kwa urahisi.</span></footer>
 </main>
 <script type="module" src="./app.js?v=6"></script>
+<script src="./auth-menu.js?v=1"></script>
 </body></html>
