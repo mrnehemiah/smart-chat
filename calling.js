@@ -38,6 +38,7 @@ export function initCalling({ supabase, conversationId, userId }) {
   let micEnabled = true;
   let cameraEnabled = false;
   let cameraDevices = [];
+  let activeSpeakerIdentity = "";
   let screenShareEnabled = false;
   let whiteboardOpen = false, boardTool = "pen", boardColor = "#16865b", boardWidth = 4;
   let boardOperations = [], boardRedo = [], activeStroke = null, boardSequence = 0;
@@ -99,6 +100,10 @@ export function initCalling({ supabase, conversationId, userId }) {
     const isScreenShare = track.source === Track.Source.ScreenShare;
     if (track.kind === Track.Kind.Video) {
       element.classList.add(isScreenShare ? "call-screen-share-video" : (isLocal ? "call-local-video" : "call-remote-video"));
+      if (!isLocal && !isScreenShare) {
+        element.dataset.participantIdentity = participant.identity;
+        element.classList.toggle("is-active-speaker", participant.identity === activeSpeakerIdentity);
+      }
       element.playsInline = true;
       if (isLocal && !isScreenShare) localMedia?.replaceChildren(element);
       else if (!isLocal) remoteMedia?.append(element);
@@ -212,6 +217,16 @@ export function initCalling({ supabase, conversationId, userId }) {
     const tokenData = await getToken(session.id);
     room = new Room({ adaptiveStream: true, dynacast: true });
     room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => attachTrack(track, participant));
+    room.on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
+      const activeRemote = speakers.find(participant => participant.identity !== room?.localParticipant?.identity);
+      activeSpeakerIdentity = activeRemote?.identity || "";
+      if (remoteMedia) {
+        remoteMedia.dataset.speakerFocus = String(Boolean(activeSpeakerIdentity));
+        remoteMedia.querySelectorAll(".call-remote-video").forEach(video => {
+          video.classList.toggle("is-active-speaker", video.dataset.participantIdentity === activeSpeakerIdentity);
+        });
+      }
+    });
     room.on(RoomEvent.ConnectionQualityChanged, (quality, participant) => {
       if (participant?.identity === room?.localParticipant?.identity) setNetworkQuality(quality);
     });
@@ -335,6 +350,8 @@ export function initCalling({ supabase, conversationId, userId }) {
     activeSession = null;
     incomingSession = null;
     activeType = null;
+    activeSpeakerIdentity = "";
+    if (remoteMedia) { delete remoteMedia.dataset.speakerFocus; delete remoteMedia.dataset.activeSpeaker; }
     setNetworkQuality("unknown");
     micEnabled = true;
     cameraEnabled = false;
