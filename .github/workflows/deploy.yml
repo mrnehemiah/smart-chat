@@ -14,8 +14,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   deploy:
+    # Pull-request validation uses a non-production environment so Pages
+    # deployment branch protections do not block the test job before steps run.
     environment:
-      name: github-pages
+      name: ${{ github.event_name == 'pull_request' && 'ci' || 'github-pages' }}
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
