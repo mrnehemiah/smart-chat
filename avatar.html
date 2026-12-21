@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1b23">
+<title>Avatar — Smart Chat</title>
+<link rel="stylesheet" href="./style.css?v=28"><link rel="stylesheet" href="./navigation-3d.css?v=2"><link rel="stylesheet" href="./icon-3d.css?v=1"><link rel="stylesheet" href="./app-theme.css?v=1">
+<style>
+:root{--av-ink:#153b31;--av-muted:#71877d;--av-green:#078b68;--av-line:#e5f0e9}
+.avatar-page{max-width:760px;margin:auto;padding:18px 16px 110px;color:var(--av-ink)}
+.avatar-top{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+.avatar-back{width:43px;height:43px;border-radius:15px;background:linear-gradient(145deg,#fff,#dff6e9);display:grid;place-items:center;color:var(--av-green);font-size:25px;text-decoration:none;box-shadow:0 5px 14px #174a3218}
+.avatar-top h1{font-size:24px;margin:0;font-weight:850}.avatar-top p{margin:3px 0 0;color:var(--av-muted);font-size:12px}
+.avatar-preview-card{position:relative;overflow:hidden;border:1px solid #fff;border-radius:27px;padding:24px 18px 20px;background:radial-gradient(circle at 50% 30%,#d9f8e8 0,#edf9f1 45%,#fff 100%);box-shadow:0 12px 30px #174a3210;text-align:center}
+.avatar-preview-card:before,.avatar-preview-card:after{content:"";position:absolute;border-radius:50%;border:1px solid #b8e9d1;opacity:.55}.avatar-preview-card:before{width:230px;height:230px;top:8px;left:50%;transform:translateX(-50%)}.avatar-preview-card:after{width:270px;height:270px;top:-12px;left:50%;transform:translateX(-50%)}
+.avatar-preview{position:relative;z-index:1;width:min(66vw,220px);aspect-ratio:1;margin:0 auto 13px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#c9f1dc);box-shadow:inset 0 3px 8px #fff,0 12px 30px #087f6825;overflow:hidden}
+.avatar-preview svg{width:100%;height:100%;display:block}.avatar-preview-card h2{position:relative;z-index:1;margin:5px 0 4px;font-size:20px}.avatar-preview-card p{position:relative;z-index:1;margin:0;color:var(--av-muted);font-size:12px}
+.avatar-section{margin-top:17px;padding:17px 16px 15px;border:1px solid #fff;border-radius:22px;background:#fff;box-shadow:0 8px 23px #174a3210}
+.avatar-section h3{font-size:12px;letter-spacing:1.1px;color:var(--av-green);margin:0 0 14px}
+.avatar-field{display:grid;grid-template-columns:1fr 1fr;gap:12px}.avatar-control label{display:block;font-size:12px;font-weight:750;margin:0 0 7px;color:#35594a}
+.avatar-control select{width:100%;height:45px;border:1px solid var(--av-line);border-radius:13px;background:#f8fcf9;color:#244438;padding:0 10px;font:inherit;font-size:13px;outline:none}
+.avatar-colors{display:flex;gap:11px;flex-wrap:wrap}.avatar-color{width:34px;height:34px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px #dce9e1;cursor:pointer}.avatar-color[aria-pressed=true]{box-shadow:0 0 0 2px var(--av-green)}
+.avatar-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.avatar-action{min-height:48px;border:0;border-radius:15px;padding:10px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.avatar-primary{background:linear-gradient(135deg,#0b9b73,#08765d);color:#fff;box-shadow:0 8px 18px #087f6825}.avatar-secondary{background:#e9f8ef;color:#08765d;border:1px solid #d5efe0}
+.avatar-message{min-height:20px;margin:12px 2px 0;color:var(--av-muted);font-size:12px}
+.avatar-note{font-size:11px;line-height:1.6;color:#82958b;margin:13px 2px 0}
+@media(max-width:430px){.avatar-page{padding:14px 13px 100px}.avatar-field{gap:9px}.avatar-section{padding:15px 13px}.avatar-preview{width:190px}}
+@media(prefers-color-scheme:dark){.avatar-page{color:#e2f3e9}.avatar-preview-card,.avatar-section{background:#172b23;border-color:#294438}.avatar-preview-card{background:radial-gradient(circle at 50% 30%,#254b3a,#172b23 75%)}.avatar-preview{background:linear-gradient(145deg,#254b3a,#193b30)}.avatar-control label{color:#c5dfd0}.avatar-control select{background:#20372d;color:#e2f3e9;border-color:#345343}.avatar-top p,.avatar-preview-card p,.avatar-note{color:#9ab0a4}.avatar-back{background:#203b30;color:#7ee0b2}.avatar-secondary{background:#203b30;color:#8de0b8;border-color:#345343}}
+</style>
+</head>
+<body class="home-body">
+<main class="avatar-page">
+<header class="avatar-top"><a class="avatar-back" href="./settings.html" aria-label="Rudi Settings">‹</a><div><h1>Avatar</h1><p>Tengeneza utambulisho wako wa kidijitali</p></div></header>
+<section class="avatar-preview-card">
+<div class="avatar-preview" id="avatar-preview" aria-label="Muonekano wa Avatar"></div>
+<h2 id="avatar-display-name">My Avatar</h2><p>Live preview · Smart Chat</p>
+</section>
+<section class="avatar-section">
+<h3>MUONEKANO WA AVATAR</h3>
+<div class="avatar-field">
+<div class="avatar-control"><label for="avatar-style">Mtindo</label><select id="avatar-style"><option value="3d">3D Friendly</option><option value="soft">Soft Illustration</option><option value="classic">Classic Cartoon</option></select></div>
+<div class="avatar-control"><label for="avatar-hair">Nywele</label><select id="avatar-hair"><option value="short">Short</option><option value="curly">Curly</option><option value="long">Long</option><option value="covered">Head Cover</option></select></div>
+<div class="avatar-control"><label for="avatar-eyes">Macho</label><select id="avatar-eyes"><option value="normal">Natural</option><option value="smile">Smiling</option><option value="bold">Bold</option></select></div>
+<div class="avatar-control"><label for="avatar-outfit">Mavazi</label><select id="avatar-outfit"><option value="casual">Casual</option><option value="formal">Formal</option><option value="hoodie">Hoodie</option></select></div>
+</div>
+<div class="avatar-control" style="margin-top:15px"><label>Rangi ya ngozi</label><div class="avatar-colors" id="skin-colors">
+<button class="avatar-color" type="button" data-skin="#9b6046" style="background:#9b6046" aria-label="Deep brown" aria-pressed="true"></button>
+<button class="avatar-color" type="button" data-skin="#bd805e" style="background:#bd805e" aria-label="Brown" aria-pressed="false"></button>
+<button class="avatar-color" type="button" data-skin="#d9a17d" style="background:#d9a17d" aria-label="Tan" aria-pressed="false"></button>
+<button class="avatar-color" type="button" data-skin="#edc4a4" style="background:#edc4a4" aria-label="Light" aria-pressed="false"></button>
+</div></div>
+<div class="avatar-control" style="margin-top:15px"><label>Rangi ya mavazi</label><div class="avatar-colors" id="outfit-colors">
+<button class="avatar-color" type="button" data-outfit="#087f68" style="background:#087f68" aria-label="Green" aria-pressed="true"></button>
+<button class="avatar-color" type="button" data-outfit="#27466f" style="background:#27466f" aria-label="Blue" aria-pressed="false"></button>
+<button class="avatar-color" type="button" data-outfit="#6b4b83" style="background:#6b4b83" aria-label="Purple" aria-pressed="false"></button>
+<button class="avatar-color" type="button" data-outfit="#bd713c" style="background:#bd713c" aria-label="Orange" aria-pressed="false"></button>
+<button class="avatar-color" type="button" data-outfit="#303c42" style="background:#303c42" aria-label="Charcoal" aria-pressed="false"></button>
+</div></div>
+<div class="avatar-actions"><button class="avatar-action avatar-secondary" id="avatar-reset" type="button">Rudisha mwanzo</button><button class="avatar-action avatar-primary" id="avatar-save" type="button">Hifadhi Avatar</button></div>
+<div class="avatar-message" id="avatar-message" role="status" aria-live="polite"></div>
+<p class="avatar-note">Avatar yako itahifadhiwa kwenye akaunti yako. Unaweza kuiweka kama Profile Picture baada ya kuihifadhi.</p>
+</section>
+<section class="avatar-section">
+<h3>MATUMIZI YA AVATAR</h3>
+<div class="avatar-actions"><button class="avatar-action avatar-primary" id="avatar-use-profile" type="button">Tumia kama Profile Picture</button><button class="avatar-action avatar-secondary" id="avatar-open-profile" type="button">Fungua Profile</button></div>
+</section>
+</main>
+<script type="module" src="./avatar.js?v=1"></script>
+</body></html>
