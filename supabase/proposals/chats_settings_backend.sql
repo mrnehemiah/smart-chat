@@ -70,7 +70,9 @@ create table if not exists public.user_hidden_messages (
 alter table public.user_hidden_messages enable row level security;
 drop policy if exists "Users manage hidden messages in their chats" on public.user_hidden_messages;
 create policy "Users manage hidden messages in their chats" on public.user_hidden_messages for all to authenticated using ((select auth.uid()) = user_id and exists (select 1 from public.messages m where m.id = message_id and private.is_conversation_member(m.conversation_id))) with check ((select auth.uid()) = user_id and exists (select 1 from public.messages m where m.id = message_id and private.is_conversation_member(m.conversation_id)));
-grant select, insert, delete on public.user_hidden_messages to authenticated;
+drop policy if exists "Users update hidden message markers" on public.user_hidden_messages;
+create policy "Users update hidden message markers" on public.user_hidden_messages for update to authenticated using ((select auth.uid()) = user_id and exists (select 1 from public.messages m where m.id = message_id and private.is_conversation_member(m.conversation_id))) with check ((select auth.uid()) = user_id and exists (select 1 from public.messages m where m.id = message_id and private.is_conversation_member(m.conversation_id)));
+grant select, insert, update, delete on public.user_hidden_messages to authenticated;
 
 -- Soft-delete from this user's inbox only; preserves the conversation for other members
 -- and allows Restore Deleted Chats without reconstructing other users' messages.
@@ -83,7 +85,9 @@ create table if not exists public.user_deleted_conversations (
 alter table public.user_deleted_conversations enable row level security;
 drop policy if exists "Users manage deleted chats they belong to" on public.user_deleted_conversations;
 create policy "Users manage deleted chats they belong to" on public.user_deleted_conversations for all to authenticated using ((select auth.uid()) = user_id and private.is_conversation_member(conversation_id)) with check ((select auth.uid()) = user_id and private.is_conversation_member(conversation_id));
-grant select, insert, delete on public.user_deleted_conversations to authenticated;
+drop policy if exists "Users update deleted chat markers" on public.user_deleted_conversations;
+create policy "Users update deleted chat markers" on public.user_deleted_conversations for update to authenticated using ((select auth.uid()) = user_id and private.is_conversation_member(conversation_id)) with check ((select auth.uid()) = user_id and private.is_conversation_member(conversation_id));
+grant select, insert, update, delete on public.user_deleted_conversations to authenticated;
 
 create index if not exists chat_folder_conversations_folder_idx on public.chat_folder_conversations(user_id, folder_id);
 create index if not exists user_hidden_messages_user_idx on public.user_hidden_messages(user_id, hidden_at desc);
