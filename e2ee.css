@@ -11,3 +11,7 @@
 .e2ee-directory-key small{font-size:10px;color:#a9bbb4;margin-top:4px}
 .e2ee-directory-key button,#refresh-contact-directory{flex:0 0 auto;border:1px solid #367a60;border-radius:9px;background:#12392d;color:#d7f8e7;padding:8px 10px;font-size:11px}
 @media(max-width:420px){.e2ee-directory-key{align-items:flex-start;flex-direction:column}.e2ee-directory-key button{width:100%}}
+
+.e2ee-directory-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.e2ee-directory-actions button{white-space:nowrap}
+@media(max-width:420px){.e2ee-directory-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.e2ee-directory-actions button{width:100%}}
