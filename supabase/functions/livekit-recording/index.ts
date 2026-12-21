@@ -170,10 +170,19 @@ Deno.serve(async (req: Request) => {
       p_recording_id: recordingId, p_egress_id: egressId, p_object_path: objectPath,
     });
     if (markError) {
-      console.error("Recording started but database state update failed", markError.message);
-      try { await egressRequest("StopEgress", { egress_id: egressId }); } catch { /* best-effort rollback */ }
-      await admin.rpc("mark_call_recording_stopped", { p_recording_id: recordingId, p_failed: true, p_reason: "state_commit_failed" });
-      return json(500, { error: "Recording could not be safely committed" });
+      console.error("Recording start commit was rejected; stopping Egress", markError.message);
+      try {
+        await egressRequest("StopEgress", { egress_id: egressId });
+      } catch (stopError) {
+        console.error("Rollback stop after rejected start failed", stopError);
+        await admin.rpc("mark_call_recording_stopped", { p_recording_id: recordingId, p_failed: true, p_reason: "state_commit_failed" });
+        return json(503, { error: "Recording stop could not be confirmed. Contact support immediately." });
+      }
+      const { error: finalizeError } = await admin.rpc("mark_call_recording_stopped", {
+        p_recording_id: recordingId, p_failed: false, p_reason: "stop_during_start",
+      });
+      if (finalizeError) return json(503, { error: "Recording was stopped but its final state needs reconciliation" });
+      return json(200, { status: "stopped", reason: "stop_during_start" });
     }
     return json(200, { status: "recording", recordingId, egressId });
   } catch (error) {
@@ -186,17 +195,35 @@ Deno.serve(async (req: Request) => {
 async function stopRecording(admin: any, recording: {
   id: string; egress_id: string | null; status: string;
 }, reason: string) {
-  const { data: egressId, error } = await admin.rpc("claim_call_recording_stop", {
+  const { data: claim, error } = await admin.rpc("claim_call_recording_stop", {
     p_recording_id: recording.id, p_reason: reason,
   });
-  if (error) return json(500, { error: "Unable to authorize recording stop" });
-  if (!egressId) {
-    await admin.rpc("mark_call_recording_stopped", { p_recording_id: recording.id, p_failed: false, p_reason: reason });
-    return json(200, { status: "stopped" });
+  if (error || !claim || typeof claim !== "object") {
+    return json(500, { error: "Unable to authorize recording stop" });
   }
+
+  // A concurrent stop must never be treated as a completed stop. Likewise,
+  // a start in flight has no Egress ID yet; its start handler performs rollback
+  // after it receives the rejected start-state commit.
+  if (claim.claimed !== true) {
+    const status = typeof claim.status === "string" ? claim.status : "unknown";
+    if (status === "stopping" || status === "starting" || status === "stop_requested") {
+      return json(202, { status: "stop_in_progress" });
+    }
+    return json(200, { status });
+  }
+  const egressId = typeof claim.egress_id === "string" ? claim.egress_id : "";
+  if (!egressId) return json(202, { status: "stop_in_progress" });
+
   try {
     await egressRequest("StopEgress", { egress_id: egressId });
-    await admin.rpc("mark_call_recording_stopped", { p_recording_id: recording.id, p_failed: false, p_reason: reason });
+    const { error: finalizeError } = await admin.rpc("mark_call_recording_stopped", {
+      p_recording_id: recording.id, p_failed: false, p_reason: reason,
+    });
+    if (finalizeError) {
+      console.error("Egress stopped but database finalization failed", finalizeError.message);
+      return json(503, { error: "Recording stopped; status reconciliation is required" });
+    }
     return json(200, { status: "stopped" });
   } catch (error) {
     console.error("Call recording stop failed", error);
