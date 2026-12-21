@@ -1,6 +1,6 @@
 # Smart Chat E2EE implementation
 
-Status: foundation specification only. Do not display an "End-to-end encrypted" status until encrypted send, receive, attachment, device recovery, and key-rotation tests pass.
+Status: partial device-identity and local fingerprint-verification foundation. Do not display an "End-to-end encrypted" status until encrypted send, receive, attachment, device recovery, and key-rotation tests pass.
 
 ## Existing verified state
 
