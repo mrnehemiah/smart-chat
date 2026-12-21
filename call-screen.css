@@ -159,3 +159,12 @@
 .call-remote-media[data-speaker-focus="true"] .call-remote-video:not(.is-active-speaker){z-index:2;top:auto;right:14px;bottom:calc(154px + env(safe-area-inset-bottom));left:auto;width:clamp(76px,21vw,112px);height:auto;aspect-ratio:3/4;border:2px solid rgba(255,255,255,.88);border-radius:18px;box-shadow:0 12px 34px rgba(0,0,0,.34);opacity:1;pointer-events:auto}
 .call-remote-media[data-speaker-focus="true"]:has(.call-screen-share-video){display:flex}
 @media(max-width:420px){.call-remote-media[data-speaker-focus="true"] .call-remote-video:not(.is-active-speaker){right:10px;bottom:calc(146px + env(safe-area-inset-bottom));width:72px;border-radius:14px}}
+
+
+/* Microphone state and noise-suppression control. */
+.call-mic-activity{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:8px 10px;border:1px solid rgba(255,255,255,.1);border-radius:99px;background:rgba(255,255,255,.055);color:rgba(238,255,246,.68);font-size:9px;font-weight:750;white-space:nowrap;backdrop-filter:blur(18px)}
+.call-mic-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#8b9a91;box-shadow:0 0 8px currentColor}
+.call-mic-activity[data-speaking="true"] .call-mic-dot{background:#48d99b;color:#48d99b;box-shadow:0 0 13px #48d99b}
+.call-panel-premium .call-utility-control[aria-pressed="true"]{border-color:rgba(72,217,155,.35);background:rgba(33,189,126,.22);color:#aaffd6}
+.call-panel-premium .call-utility-control[aria-pressed="false"]{color:rgba(245,255,249,.68)}
+@media(max-width:420px){.call-mic-activity{font-size:8px;padding:7px 8px;min-height:31px}}
