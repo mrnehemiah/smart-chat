@@ -49,6 +49,26 @@ Target: Existing Smart Chat LiveKit calling flow in `chat.html` and `calling.js`
 - Consent-based recording is proposed in draft PR #53. It is not merged or deployed. The PR states that storage credentials, retention scheduling and real end-to-end consent/Egress tests are still outstanding. Keep recording disabled.
 - The LiveKit token Edge Function source exists in the repository. Its production deployment and required secrets must be verified separately; source presence is not proof of deployment.
 
+## Implementation progress (branch work in progress)
+
+Implemented in this branch (code committed; runtime/device validation still pending):
+- Glass-particle visual atmosphere and responsive floating network/security HUD.
+- LiveKit local connection-quality event mapping to the network HUD.
+- Camera device cycling through enumerated video inputs using the LiveKit active-device API.
+- Audio-output device selection when the browser exposes multiple outputs and supports output routing.
+- Microphone capture options request echo cancellation, noise suppression and automatic gain control; a control toggles browser noise suppression when supported.
+- Microphone activity indicator driven by LiveKit active-speaker events.
+- Speaker-focused remote video stage with smaller peer tiles.
+
+Not yet implemented/verified:
+- Advanced participant/host moderation and waiting room.
+- In-call rich chat and reactions.
+- Collaborative whiteboard upgrades (existing shared whiteboard is present, but sticky notes and full multi-user conflict handling need work).
+- Virtual background blur/image replacement.
+- Recording and end-of-call report; recording remains disabled.
+- End-to-end encryption and device verification claims; do not present these as active until the media encryption path and identity checks are implemented and audited.
+- Real device/network tests, accessibility review, and mobile browser compatibility checks.
+
 ## Acceptance principle
 
 A feature is complete only when its UI, real behavior, permission/error states, accessibility, and supported-device tests are verified. A product decision or a visual mockup alone is not implementation completion.
