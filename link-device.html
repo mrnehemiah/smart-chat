@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1b23">
+<title>Link this device — Smart Chat</title>
+<style>
+:root{color-scheme:light;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(circle at 50% 0,#e3f7ec 0,#f4f8f5 42%,#edf3ef 100%);display:grid;place-items:center;padding:22px;color:#19392f}
+.pair-card{width:min(100%,460px);background:#fff;border:1px solid #e4eee7;border-radius:28px;padding:28px 24px 24px;text-align:center;box-shadow:0 24px 70px #173d2b14}
+.brand{display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px;font-weight:850;letter-spacing:.02em;color:#087e5c}.brand-mark{width:32px;height:32px;border-radius:11px;background:linear-gradient(145deg,#0ba878,#087653);display:grid;place-items:center;color:white;font-size:17px;box-shadow:0 6px 14px #078e6530}
+h1{font-size:24px;letter-spacing:-.04em;margin:22px 0 8px} .sub{font-size:13px;line-height:1.6;color:#7c8d83;margin:0 auto 20px;max-width:330px}
+.qr-wrap{width:276px;height:276px;max-width:100%;margin:0 auto 18px;border:1px solid #e4eee7;border-radius:23px;padding:14px;display:grid;place-items:center;background:#fff;box-shadow:0 12px 35px #163d2b0d}
+canvas{width:100%;height:100%;image-rendering:pixelated}.loading{width:100%;height:100%;display:grid;place-items:center;color:#829188;font-size:12px}.spinner{width:26px;height:26px;border:3px solid #e3eee7;border-top-color:#078b63;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 10px}@keyframes spin{to{transform:rotate(360deg)}}
+.code-label{font-size:10px;letter-spacing:.13em;font-weight:800;color:#8a9a90}.code{display:block;font-size:29px;letter-spacing:.18em;font-weight:850;font-variant-numeric:tabular-nums;color:#173b30;margin:7px 0 5px}.expiry{font-size:11px;color:#b2763d}.status{min-height:38px;margin:17px 0 0;padding:11px 13px;border-radius:13px;background:#f2f8f4;color:#5c7567;font-size:12px;line-height:1.5}.status.error{background:#fff3f1;color:#ad4b40}.status.success{background:#edf9f1;color:#087e5c}
+.actions{display:flex;gap:9px;margin-top:15px}.btn{flex:1;min-height:44px;border:0;border-radius:13px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer}.primary{background:linear-gradient(110deg,#0aa875,#087d5c);color:#fff}.secondary{background:#f1f6f2;color:#547064}.hint{font-size:11px;color:#91a097;line-height:1.6;margin:18px 4px 0}
+@media(max-width:380px){.pair-card{padding:24px 16px 20px}h1{font-size:21px}.qr-wrap{width:250px;height:250px}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+</style>
+</head>
+<body>
+<main class="pair-card">
+ <div class="brand"><span class="brand-mark">S</span> SMART CHAT</div>
+ <h1>Link this device</h1>
+ <p class="sub">Scan this QR code using Smart Chat on your primary phone to securely connect this browser.</p>
+ <div class="qr-wrap" id="qr-wrap"><div class="loading" id="qr-loading"><div><div class="spinner"></div>Creating a secure QR code…</div></div><canvas id="pair-qr" width="260" height="260" hidden></canvas></div>
+ <div class="code-label">OR ENTER THIS CODE ON YOUR PHONE</div>
+ <strong class="code" id="pair-code">••• •••</strong>
+ <div class="expiry" id="pair-expiry">Preparing secure session…</div>
+ <p class="status" id="pair-status" role="status" aria-live="polite">Keep this page open while you approve the request on your phone.</p>
+ <div class="actions"><button class="btn secondary" id="refresh" type="button">New code</button><button class="btn primary" id="cancel" type="button">Cancel</button></div>
+ <p class="hint">Only approve a device you recognize. This one-time code expires automatically and cannot be reused.</p>
+</main>
+<script type="module" src="./link-device.js?v=1"></script>
+</body></html>
