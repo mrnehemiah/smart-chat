@@ -88,3 +88,13 @@ This branch is isolated from production. No production Supabase schema, RLS, Sto
 - The endpoint stores only the public SPKI key, algorithm, fingerprint, and update timestamp. A service-role-only database RPC performs the update atomically and refuses to silently replace a previously registered fingerprint, including concurrent registration attempts. It does not distribute keys, authenticate contacts, or encrypt messages.
 - This foundation currently covers already-registered linked devices. The E2EE page now attempts registration for an already-linked device and reports the result. Primary-device registration, key-directory reads limited to shared conversations, and key-change notifications remain pending.
 - Migration and Edge Function changes are prepared in this branch only. They have not been applied to production Supabase or deployed.
+
+
+## Primary-device identity registration and contact key directory (prepared)
+
+- The primary browser identity can register its public ECDSA P-256 SPKI key against the authenticated account. The private key remains non-extractable in browser IndexedDB and is never sent to Supabase.
+- A dedicated e2ee_primary_device_keys table stores one primary-device public key per account. RLS is enabled and direct anon/authenticated table access is revoked. The service-role-only RPC is first-write-wins: repeating the same fingerprint is idempotent; a different fingerprint is rejected pending a verified recovery process.
+- The linked-device Edge Function adds list_contact_keys. It derives eligible contacts from shared direct conversations server-side, rate-limits directory reads, and returns public identity keys for those contacts only. It includes active linked-device keys and primary-device keys; revoked linked devices are excluded.
+- The E2EE page displays the directory and allows copying public keys. Directory visibility does not authenticate a key: users must compare the complete fingerprint through an independent trusted channel.
+- This is a public-key directory foundation, not secure key agreement, session setup, message encryption, or automatic contact verification. Group-member directory lookup is intentionally excluded.
+- Migration and Edge Function updates are in PR review only. No production schema migration or function deployment has been applied.
