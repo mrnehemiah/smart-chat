@@ -83,3 +83,40 @@
 .voice-recorder.is-recording .voice-recorder-controls button,.voice-recorder.is-paused .voice-recorder-controls button,.voice-recorder.is-locked .voice-recorder-controls button{min-height:33px;padding:0 12px;border-radius:99px;background:#304950;color:#e4efeb;border:1px solid rgba(255,255,255,.08);box-shadow:none}
 .voice-recorder.is-recording .voice-recorder-controls #voice-stop,.voice-recorder.is-paused .voice-recorder-controls #voice-stop,.voice-recorder.is-locked .voice-recorder-controls #voice-stop{background:#20bd91;color:#062e25;border:0}
 @media(max-width:420px){.voice-recorder.is-preview,.voice-recorder.is-recording,.voice-recorder.is-paused,.voice-recorder.is-locked{width:calc(100% - 20px);padding:8px 9px}.voice-recorder.is-preview .voice-preview-actions button{width:38px;height:38px;min-height:38px}}
+
+
+/* WhatsApp recording control row: timer + waveform, delete + pause/resume + send */
+.voice-recorder.is-recording,.voice-recorder.is-paused,.voice-recorder.is-locked{
+ display:grid;grid-template-columns:62px minmax(0,1fr);grid-template-rows:auto auto;
+ align-items:center;gap:7px 10px;width:calc(100% - 20px);margin:0 auto 8px;
+ padding:12px 12px 10px;border:0;border-radius:22px;background:#fff;color:#111;
+ box-shadow:0 2px 10px rgba(0,0,0,.12);animation:voicePanelIn .16s ease-out
+}
+.voice-recorder.is-recording:before,.voice-recorder.is-paused:before,.voice-recorder.is-locked:before{display:none}
+.voice-recorder.is-recording .voice-recorder-top,.voice-recorder.is-paused .voice-recorder-top,.voice-recorder.is-locked .voice-recorder-top{grid-column:1;grid-row:1;display:flex;justify-content:flex-start;gap:0}
+.voice-recorder.is-recording .voice-recorder-top strong,.voice-recorder.is-paused .voice-recorder-top strong,.voice-recorder.is-locked .voice-recorder-top strong,.voice-recorder.is-recording .voice-live-dot,.voice-recorder.is-paused .voice-live-dot,.voice-recorder.is-locked .voice-live-dot{display:none}
+.voice-recorder.is-recording .voice-recorder-top time,.voice-recorder.is-paused .voice-recorder-top time,.voice-recorder.is-locked .voice-recorder-top time{margin:0;color:#111;font-size:22px;font-weight:500;letter-spacing:-.7px}
+.voice-recorder.is-recording .voice-wave,.voice-recorder.is-paused .voice-wave,.voice-recorder.is-locked .voice-wave{grid-column:2;grid-row:1;height:34px;margin:0;gap:4px;justify-content:flex-start;overflow:hidden}
+.voice-recorder.is-recording .voice-wave i,.voice-recorder.is-paused .voice-wave i,.voice-recorder.is-locked .voice-wave i{height:5px!important;min-height:5px;max-width:5px;flex:0 0 5px;border-radius:50%;background:#8b9693;box-shadow:none;animation:none;opacity:.8}
+.voice-recorder.is-recording .voice-wave i:nth-child(7n),.voice-recorder.is-paused .voice-wave i:nth-child(7n),.voice-recorder.is-locked .voice-wave i:nth-child(7n){height:13px!important;min-height:13px;border-radius:3px}
+.voice-recorder.is-recording .voice-recorder-controls,.voice-recorder.is-paused .voice-recorder-controls,.voice-recorder.is-locked .voice-recorder-controls{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:10px;align-items:center;margin:5px 0 0}
+.voice-recorder.is-recording .voice-recorder-controls button,.voice-recorder.is-paused .voice-recorder-controls button,.voice-recorder.is-locked .voice-recorder-controls button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;padding:0;border:0;box-shadow:none;font-size:14px;font-weight:600}
+.voice-recorder.is-recording .voice-delete-live,.voice-recorder.is-paused .voice-delete-live,.voice-recorder.is-locked .voice-delete-live{width:62px;height:62px;min-height:62px;border-radius:50%;background:#fde8ed;color:#d7194b}
+.voice-recorder.is-recording .voice-delete-live svg,.voice-recorder.is-paused .voice-delete-live svg,.voice-recorder.is-locked .voice-delete-live svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.voice-recorder.is-recording .voice-pause-live,.voice-recorder.is-paused .voice-pause-live,.voice-recorder.is-locked .voice-pause-live{width:100%;border-radius:999px;background:#f4f3f1;color:#111}
+.voice-recorder.is-recording .voice-pause-live svg,.voice-recorder.is-paused .voice-pause-live svg,.voice-recorder.is-locked .voice-pause-live svg{width:26px;height:26px;fill:currentColor}
+.voice-recorder .voice-pause-live .resume-icon{display:none}
+.voice-recorder.is-paused .voice-pause-live{background:#d9fbd7;color:#087b49}
+.voice-recorder.is-paused .voice-pause-live .pause-icon{display:none}
+.voice-recorder.is-paused .voice-pause-live .resume-icon{display:block}
+.voice-recorder.is-recording .voice-send-live,.voice-recorder.is-paused .voice-send-live,.voice-recorder.is-locked .voice-send-live{width:62px;height:62px;min-height:62px;border-radius:50%;background:#18ad68;color:#fff}
+.voice-recorder.is-recording .voice-send-live svg,.voice-recorder.is-paused .voice-send-live svg,.voice-recorder.is-locked .voice-send-live svg{width:30px;height:30px;fill:currentColor;stroke:none}
+.voice-recorder.is-recording #voice-recorder-hint,.voice-recorder.is-paused #voice-recorder-hint,.voice-recorder.is-locked #voice-recorder-hint{display:none}
+.voice-recorder.is-recording .voice-recorder-controls #voice-stop,.voice-recorder.is-paused .voice-recorder-controls #voice-stop,.voice-recorder.is-locked .voice-recorder-controls #voice-stop{margin:0}
+@media(max-width:420px){
+ .voice-recorder.is-recording,.voice-recorder.is-paused,.voice-recorder.is-locked{width:calc(100% - 14px);padding:10px 9px;grid-template-columns:55px minmax(0,1fr);gap:6px 8px}
+ .voice-recorder.is-recording .voice-recorder-controls,.voice-recorder.is-paused .voice-recorder-controls,.voice-recorder.is-locked .voice-recorder-controls{grid-template-columns:56px minmax(0,1fr) 56px;gap:7px}
+ .voice-recorder.is-recording .voice-recorder-controls button,.voice-recorder.is-paused .voice-recorder-controls button,.voice-recorder.is-locked .voice-recorder-controls button{min-height:56px}
+ .voice-recorder.is-recording .voice-delete-live,.voice-recorder.is-paused .voice-delete-live,.voice-recorder.is-locked .voice-delete-live,.voice-recorder.is-recording .voice-send-live,.voice-recorder.is-paused .voice-send-live,.voice-recorder.is-locked .voice-send-live{width:56px;height:56px;min-height:56px}
+ .voice-recorder.is-recording .voice-pause-live,.voice-recorder.is-paused .voice-pause-live,.voice-recorder.is-locked .voice-pause-live{font-size:13px}
+}
