@@ -228,6 +228,40 @@ Deno.serve(async req => {
       if (error) throw error;
       return json(req, { devices: data || [] });
     }
+    if (action === "details") {
+      const deviceId = String(body.device_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(deviceId)) return json(req, { error: "Invalid device ID." }, 400);
+      const { data: device, error: deviceError } = await admin.from("linked_devices")
+        .select("id,user_id,device_name,device_type,browser,platform,created_at,last_seen_at,revoked_at,e2ee_fingerprint,e2ee_key_algorithm,e2ee_key_updated_at")
+        .eq("id", deviceId).eq("user_id", user.id).maybeSingle();
+      if (deviceError) throw deviceError;
+      if (!device) return json(req, { error: "Device not found." }, 404);
+      const { data: events, error: eventsError } = await admin.from("security_events")
+        .select("id,event_type,severity,summary,metadata,created_at")
+        .eq("user_id", user.id).contains("metadata", { device_id: deviceId })
+        .order("created_at", { ascending: false }).limit(20);
+      if (eventsError) throw eventsError;
+      return json(req, { device, events: events || [] });
+    }
+    if (action === "rename") {
+      const deviceId = String(body.device_id || "");
+      const deviceName = String(body.device_name || "").trim();
+      if (!/^[0-9a-f-]{36}$/i.test(deviceId) || deviceName.length < 2 || deviceName.length > 40 || /[\u0000-\u001f\u007f]/.test(deviceName)) {
+        return json(req, { error: "Enter a device name between 2 and 40 characters." }, 400);
+      }
+      const { data: device, error: renameError } = await admin.from("linked_devices")
+        .update({ device_name: deviceName }).eq("id", deviceId).eq("user_id", user.id).is("revoked_at", null)
+        .select("id,device_name").maybeSingle();
+      if (renameError) throw renameError;
+      if (!device) return json(req, { error: "Active device not found." }, 404);
+      const { error: auditError } = await admin.from("security_events").insert({
+        user_id: user.id, event_type: "linked_device_renamed", severity: "info",
+        summary: "Linked device renamed to " + deviceName,
+        metadata: { device_id: deviceId, device_name: deviceName }, source: "smart-chat"
+      });
+      if (auditError) console.error("Could not write device rename security event", auditError);
+      return json(req, { ok: true, device });
+    }
     if (action === "touch" || action === "revoke") {
       if (!body.device_id) return json(req, { error: "Device ID is required." }, 400);
       const patch = action === "touch" ? { last_seen_at: new Date().toISOString() } : { revoked_at: new Date().toISOString() };
