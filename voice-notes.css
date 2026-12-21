@@ -11,3 +11,18 @@
 #record-audio{position:relative;z-index:10;touch-action:none;-webkit-user-select:none;user-select:none}
 #record-audio.recording,#record-audio.is-locked{background:linear-gradient(145deg,#ff7584,#d9435b)!important;color:#fff!important;box-shadow:0 0 0 5px rgba(255,95,114,.13),0 5px 16px #0005!important}
 @media(max-width:520px){.composer-wrap{padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}#record-status{margin-bottom:7px}.vn-lock-controls button,.vn-preview-actions button{min-height:38px}.vn-recording,.vn-locked{gap:8px;padding:10px}}
+
+/* WhatsApp-style voice note recording and locked-send controls */
+.vn-recording,.vn-locked{display:flex;flex-direction:column;gap:9px;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(116,210,197,.24);border-radius:20px;background:linear-gradient(145deg,#12383b,#102b32);color:#e9fffb;box-shadow:0 8px 26px rgba(0,0,0,.2)}
+.vn-recording canvas,.vn-locked canvas{width:100%;height:42px;max-width:100%}
+.vn-recording small{font-size:11px;opacity:.72}
+.vn-live-dot{display:inline-block;width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#ff526c;box-shadow:0 0 0 4px rgba(255,82,108,.14);animation:vn-pulse 1.15s infinite}
+@keyframes vn-pulse{50%{opacity:.45;transform:scale(.85)}}
+.vn-lock-head{display:flex;align-items:center;gap:9px;min-width:0}
+.vn-lock-head strong{margin-left:auto;font-variant-numeric:tabular-nums}
+.vn-lock-controls{display:flex;align-items:center;gap:8px;width:100%}
+.vn-lock-controls button{min-height:42px;flex:1;border:1px solid rgba(174,235,226,.2);border-radius:22px;padding:0 12px;background:rgba(255,255,255,.08);color:#eafffa;font-weight:650}
+.vn-lock-controls #vn-finish{background:#20c997;color:#062b27;border:0;flex:1.25}
+.vn-lock-controls #vn-cancel{color:#ffb7c1}
+.vn-sending{display:flex;align-items:center;gap:10px;padding:14px;color:#eafffa}
+#record-status:empty{display:none!important}
