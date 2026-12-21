@@ -41,6 +41,8 @@ jobs:
           test -s style.css
           node --check app.js
           node --check chat.js
+          node --input-type=module --check < voice-notes.js
+          test -s voice-notes.css
           node --input-type=module --check < calling.js
           node --check sw.js
           node --check home.js
