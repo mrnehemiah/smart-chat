@@ -20,6 +20,11 @@ let scannerControls = null;
 let pairTimer = null;
 let pairDeadline = 0;
 let toastTimer = null;
+let pairingSecretHash = sessionStorage.getItem("smartchat-pairing-secret-hash") || null;
+function newPairingSecretHash() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return [...bytes].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
 
 function toast(message) {
   const el = $("#ld-toast");
@@ -65,7 +70,9 @@ async function fingerprintHash() {
   let fingerprint = localStorage.getItem("smartchat-linked-device-id");
   if (!fingerprint) {
     fingerprint = crypto.randomUUID();
-    localStorage.setItem("smartchat-linked-device-id", fingerprint);
+    sessionStorage.removeItem("smartchat-pairing-secret-hash");
+        pairingSecretHash = null;
+        localStorage.setItem("smartchat-linked-device-id", fingerprint);
   }
   const bytes = new TextEncoder().encode(fingerprint);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
@@ -181,7 +188,9 @@ function stopScanner() {
 async function startSecondaryPairing() {
   const info = deviceInfo();
   const fingerprint = await fingerprintHash();
-  const started = await callPair({ action: "start", ...info, device_fingerprint_hash: fingerprint });
+  pairingSecretHash = newPairingSecretHash();
+  sessionStorage.setItem("smartchat-pairing-secret-hash", pairingSecretHash);
+  const started = await callPair({ action: "start", ...info, device_fingerprint_hash: fingerprint, pairing_secret_hash: pairingSecretHash });
   $("#secondary-pair").hidden = false;
   $("#link-modal").hidden = true;
   $("#pair-code").textContent = started.code.replace(/(\d{4})(\d{4})(\d{4})/, "$1 $2 $3");
@@ -199,11 +208,11 @@ async function startSecondaryPairing() {
       return;
     }
     try {
-      const state = await callPair({ action: "poll", pair_id: started.pair_id, code: started.code });
+      const state = await callPair({ action: "poll", pair_id: started.pair_id, code: started.code, pairing_secret_hash: pairingSecretHash });
       if (state.status === "approved") {
         clearInterval(pairTimer);
         $("#pair-status").textContent = "Approved. Securing your linked session…";
-        const completed = await callPair({ action: "complete", pair_id: started.pair_id, code: started.code });
+        const completed = await callPair({ action: "complete", pair_id: started.pair_id, code: started.code, pairing_secret_hash: pairingSecretHash });
         const { error } = await sb.auth.setSession({ access_token: completed.access_token, refresh_token: completed.refresh_token });
         if (error) throw error;
         localStorage.setItem("smartchat-linked-device-id", fingerprint);
