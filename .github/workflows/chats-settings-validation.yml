@@ -27,6 +27,11 @@ jobs:
           node --check chats-settings-runtime.js
           node --check chat.js
           node --check home.js
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check signed backup Edge Function
+        run: deno check supabase/functions/chat-backup/index.ts
       - name: Check settings page contracts
         run: |
           node --input-type=module <<'NODE'
