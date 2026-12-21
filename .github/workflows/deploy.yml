@@ -31,7 +31,9 @@ jobs:
           npm install --no-audit --no-fund
           npm run build
           test -s dist/index.html
-          rm -rf node_modules
+          cp -R dist/. .
+          test -s index.html
+          rm -rf dist node_modules
       - name: Validate files
         run: |
           test -s index.html
