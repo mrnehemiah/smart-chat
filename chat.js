@@ -63,8 +63,9 @@ async function sendTextMessage(){
  if(!body||sending)return;if(!me){alert("Tafadhali subiri akaunti yako ithibitishwe au ingia tena.");return;}
  sending=true;button.disabled=true;button.classList.add("is-sending");
  try{
-  const{error}=await sb.from("messages").insert({conversation_id:id,sender_id:me,message_type:"text",body,reply_to_id:replyTarget?.id||null});
+  const{data:sentMessage,error}=await sb.from("messages").insert({conversation_id:id,sender_id:me,message_type:"text",body,reply_to_id:replyTarget?.id||null}).select("id").single();
   if(error)throw error;
+  sb.functions.invoke("push-notifications",{body:{action:"message",conversation_id:id,message_id:sentMessage.id}}).then(({error:pushError})=>{if(pushError)console.warn("Push notification dispatch unavailable:",pushError.message)}).catch(e=>console.warn("Push notification dispatch unavailable:",e));
   replyTarget=null;$("#reply-preview").classList.add("hidden");$("#reply-preview").textContent="";
   input.value="";input.style.height="auto";syncComposer();await loadMessages();
  }catch(err){alert("Ujumbe haukutumwa: "+(err?.message||"Hitilafu isiyojulikana"));}
