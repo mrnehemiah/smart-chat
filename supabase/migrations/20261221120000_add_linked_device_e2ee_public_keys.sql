@@ -28,7 +28,6 @@ begin
   end if;
 end $$;
 
-
 -- Make first-key registration atomic so concurrent requests cannot silently replace a key.
 create or replace function public.register_linked_device_e2ee_key(
   p_device_id uuid,
