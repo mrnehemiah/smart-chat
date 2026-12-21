@@ -7,7 +7,7 @@ $("#settings-name").textContent=profile.display_name||user.user_metadata?.displa
 const labels={account:"Taarifa za akaunti",privacy:"Dhibiti faragha yako",security:"Linda akaunti yako",notifications:"Simamia arifa zako",appearance:"Badili muonekano",language:"Lugha ya programu",storage:"Matumizi ya kifaa",help:"Msaada wa SmartChat",about:"Kuhusu programu"};
 function msg(t){notice.textContent=t}
 function open(title,sub,html){$("#settings-title").textContent=title;$("#settings-subtitle").textContent=sub||"";$("#settings-content").innerHTML=html;$("#settings-detail").classList.remove("hidden");document.querySelectorAll(".settings-group,.settings-account-banner").forEach(x=>x.classList.add("hidden"))}
-function home(){$("#settings-detail").classList.add("hidden");document.querySelectorAll(".settings-group,.settings-account-banner").forEach(x=>x.classList.remove("hidden"))}
+function home(){$("#settings-detail").classList.add("hidden");document.querySelectorAll(".settings-group:not([data-settings-legacy]),.settings-account-banner").forEach(x=>x.classList.remove("hidden"));document.querySelectorAll(".settings-group[data-settings-legacy]").forEach(x=>{x.hidden=true;x.classList.add("hidden")})}
 async function save(patch){const{error}=await sb.from("profiles").update(patch).eq("id",user.id);if(error)throw error;profile={...profile,...patch}}
 function field(label,id,value,type="text"){return '<label class="settings-field"><span>'+label+'</span><input id="'+id+'" type="'+type+'" value="'+String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'"></label>'}
 function errorLine(){return '<p class="settings-error" id="settings-error" aria-live="polite"></p>'}
