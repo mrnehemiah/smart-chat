@@ -6,8 +6,10 @@ const $=s=>document.querySelector(s);
 const names=["personal","account","security","verification","profile"];
 let busy=false,avatarFile=null,email="",password="",profileName="",birthDate="",phone="";
 const nextPath=new URLSearchParams(location.search).get("next")||"";
-function afterSignup(){if(nextPath){const target=new URL(nextPath,location.href);if(target.origin===location.origin&&target.pathname.endsWith("/profile.html")){location.replace(target.href);return;}}location.replace("./home.html");}
+function afterSignup(){if(nextPath){const target=new URL(nextPath,location.href);if(target.origin===location.origin&&(target.pathname.endsWith("/profile.html")||target.pathname.endsWith("/switch-account.html"))){location.replace(target.href);return;}}location.replace("./home.html");}
+const prefillEmail=new URLSearchParams(location.search).get("email")||"";
 const lang=(navigator.language||"sw").toLowerCase().startsWith("en");
+if(prefillEmail)$("#email").value=prefillEmail;
 document.documentElement.lang=lang?"en":"sw";
 function notice(msg,error=false){const n=$("#notice");n.textContent=msg;n.classList.remove("hidden","error");if(error)n.classList.add("error");}
 function clearNotice(){$("#notice").classList.add("hidden");}
