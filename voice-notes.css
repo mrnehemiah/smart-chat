@@ -120,3 +120,64 @@
  .voice-recorder.is-recording .voice-delete-live,.voice-recorder.is-paused .voice-delete-live,.voice-recorder.is-locked .voice-delete-live,.voice-recorder.is-recording .voice-send-live,.voice-recorder.is-paused .voice-send-live,.voice-recorder.is-locked .voice-send-live{width:56px;height:56px;min-height:56px}
  .voice-recorder.is-recording .voice-pause-live,.voice-recorder.is-paused .voice-pause-live,.voice-recorder.is-locked .voice-pause-live{font-size:13px}
 }
+
+
+/* Premium Smart Chat 3D voice notes — final visual layer */
+.voice-recorder.is-recording,.voice-recorder.is-paused,.voice-recorder.is-locked{
+ background:linear-gradient(150deg,#f9fffc 0%,#eaf8f1 100%);
+ border:1px solid rgba(20,157,105,.18);
+ box-shadow:0 10px 25px rgba(10,65,43,.12),inset 0 1px 0 #fff;
+}
+.voice-recorder.is-recording .voice-recorder-top time,.voice-recorder.is-paused .voice-recorder-top time,.voice-recorder.is-locked .voice-recorder-top time{
+ width:54px;height:54px;display:grid;place-items:center;border-radius:50%;
+ color:#0b513b;font-size:14px;font-weight:850;letter-spacing:0;
+ background:conic-gradient(#18b77e var(--voice-progress,0deg),#d6e9df 0deg);
+ box-shadow:0 3px 10px rgba(11,112,76,.13),inset 0 0 0 1px rgba(255,255,255,.8);
+ position:relative;
+}
+.voice-recorder.is-recording .voice-recorder-top time:before,.voice-recorder.is-paused .voice-recorder-top time:before,.voice-recorder.is-locked .voice-recorder-top time:before{
+ content:"";position:absolute;inset:4px;border-radius:50%;background:#f8fffb;z-index:0;
+}
+.voice-recorder.is-recording .voice-recorder-top time,.voice-recorder.is-paused .voice-recorder-top time,.voice-recorder.is-locked .voice-recorder-top time{isolation:isolate}
+.voice-recorder.is-recording .voice-wave,.voice-recorder.is-paused .voice-wave,.voice-recorder.is-locked .voice-wave{height:54px;gap:3px;align-items:center}
+.voice-recorder.is-recording .voice-wave i,.voice-recorder.is-paused .voice-wave i,.voice-recorder.is-locked .voice-wave i{
+ height:var(--bar,8px)!important;min-height:4px;max-width:5px;flex:1 1 3px;border-radius:99px;
+ background:linear-gradient(180deg,#78e8bd,#0b9a68);box-shadow:0 2px 6px rgba(14,158,103,.22);
+ transition:height .07s linear,opacity .07s linear;animation:none;
+}
+.voice-recorder.is-paused .voice-wave i{opacity:.32!important}
+.voice-recorder.is-recording .voice-recorder-controls button,.voice-recorder.is-paused .voice-recorder-controls button{
+ transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+.voice-recorder.is-recording .voice-delete-live,.voice-recorder.is-paused .voice-delete-live{
+ background:linear-gradient(145deg,#fff0f2,#ffd9e0);color:#c92d52;
+ box-shadow:0 5px 12px rgba(201,45,82,.13),inset 0 1px 0 #fff;
+}
+.voice-recorder.is-recording .voice-pause-live,.voice-recorder.is-paused .voice-pause-live{
+ background:linear-gradient(145deg,#fff8e8,#ffe7ad);color:#77510a;
+ box-shadow:0 5px 12px rgba(168,119,22,.12),inset 0 1px 0 #fff;
+}
+.voice-recorder.is-recording .voice-send-live,.voice-recorder.is-paused .voice-send-live{
+ background:linear-gradient(145deg,#45dca6,#078d60);color:#fff;
+ box-shadow:0 7px 16px rgba(8,145,96,.27),inset 0 1px 1px rgba(255,255,255,.55);
+}
+.voice-recorder.is-recording .voice-recorder-controls button:active,.voice-recorder.is-paused .voice-recorder-controls button:active{transform:scale(.94)}
+.composer #record-audio{background:linear-gradient(145deg,#a5f7d6 0%,#25bd88 52%,#087c5c 100%)!important;box-shadow:0 7px 16px rgba(9,133,88,.25),inset 0 2px 2px rgba(255,255,255,.7),inset 0 -4px 7px rgba(0,55,39,.25),0 0 0 1px rgba(255,255,255,.7)!important}
+.composer #record-audio.is-recording{background:linear-gradient(145deg,#ff9bab,#df4163)!important;box-shadow:0 0 0 5px rgba(230,65,99,.13),0 8px 18px rgba(220,65,95,.25)!important}
+.voice-message-card{display:flex;flex-direction:column;gap:8px;min-width:210px;max-width:min(100%,310px);padding:11px 12px;border:1px solid rgba(92,190,151,.2);border-radius:17px;background:linear-gradient(145deg,rgba(245,255,249,.94),rgba(226,246,236,.92));box-shadow:0 5px 14px rgba(9,73,47,.08),inset 0 1px 0 rgba(255,255,255,.9)}
+.message-line.mine .voice-message-card{background:linear-gradient(145deg,rgba(224,255,241,.96),rgba(197,246,222,.94));border-color:rgba(7,135,86,.17)}
+.voice-message-wave{height:30px;display:flex;align-items:center;justify-content:space-between;gap:3px;overflow:hidden}
+.voice-message-wave i{height:var(--h);min-width:2px;max-width:5px;flex:1;border-radius:9px;background:linear-gradient(180deg,#63d9a6,#11865f);opacity:.7}
+.voice-message-controls{display:flex;align-items:center;gap:8px}
+.voice-message-controls .message-audio{width:100%;min-width:0;height:34px;flex:1;accent-color:#0b9867}
+.voice-message-controls .voice-speed{flex:0 0 39px;width:39px;height:35px;border:1px solid rgba(13,139,91,.18);border-radius:11px;background:linear-gradient(145deg,#fff,#dff6e9);color:#087a51;font-size:12px;font-weight:850;box-shadow:0 3px 7px rgba(13,108,70,.1),inset 0 1px 0 #fff}
+.voice-message-controls .voice-speed:active{transform:scale(.94)}
+.voice-recorder.is-preview{border:1px solid rgba(22,148,99,.16);background:linear-gradient(145deg,#f7fffa,#eaf7f0);box-shadow:0 8px 20px rgba(10,65,43,.1)}
+.voice-recorder.is-preview .voice-recorder-top strong,.voice-recorder.is-preview .voice-recorder-top time{color:#204c39}
+.voice-recorder.is-preview .voice-preview-player{background:rgba(255,255,255,.58);border-color:rgba(20,147,95,.13)}
+.voice-recorder.is-preview .voice-preview-times{color:#668777}
+.voice-recorder.is-preview .voice-preview-wave i{background:linear-gradient(180deg,#69d9a7,#0b9162)}
+.voice-recorder.is-preview .voice-preview-actions .voice-discard{color:#c92d52;background:linear-gradient(145deg,#fff,#ffe7eb);border:1px solid rgba(201,45,82,.13)}
+.voice-recorder.is-preview .voice-preview-actions .voice-send{background:linear-gradient(145deg,#46dca6,#078d60);color:#fff;box-shadow:0 5px 12px rgba(8,145,96,.22)}
+@media(max-width:420px){.voice-recorder.is-recording .voice-recorder-top time,.voice-recorder.is-paused .voice-recorder-top time,.voice-recorder.is-locked .voice-recorder-top time{width:50px;height:50px}}
+@media(prefers-reduced-motion:reduce){.voice-recorder.is-recording .voice-recorder-controls button,.voice-recorder.is-paused .voice-recorder-controls button{transition:none}}
