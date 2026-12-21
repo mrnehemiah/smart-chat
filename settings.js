@@ -15,29 +15,37 @@ function errorLine(){return '<p class="settings-error" id="settings-error" aria-
 function account(){
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const name=profile.display_name||user.user_metadata?.display_name||"Smart Chat Account";
+ const email=user.email||"No email address";
  const phone=user.phone||user.user_metadata?.phone_number||"Not added";
- const row=(icon,title,desc,id,tag="")=>'<button class="account-setting-item account-menu-row" data-account-action="'+id+'"><span class="account-menu-icon">'+icon+'</span><span><b>'+title+'</b><small>'+desc+'</small></span><span class="account-menu-chevron">›</span></button>';
+ const icons={
+ shield:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+ key:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 2 2-3 3-2-2-3 3"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>',
+ mail:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
+ phone:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3l2 5-2 2a15 15 0 0 0 4 4l2-2 5 2v3c0 1-1 2-2 2C10 19 5 14 5 5c0-1 1-2 2-2z"/></svg>',
+ user:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+ id:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.8-2 5.2-2 6 0m3-5h3m-3 3h3"/></svg>',
+ file:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5m-9 4h5m-5 4h5"/></svg>',
+ trash:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-10 0V4h4v3m-8 0 1 14h10l1-14m-8 4v6m4-6v6"/></svg>'
+ };
+ const row=(key,title,desc,id,danger=false)=>'<button type="button" class="account-menu-row'+(danger?' is-danger':'')+'" id="'+id+'"><span class="account-menu-icon">'+icons[key]+'</span><span class="account-menu-copy"><b>'+title+'</b><small>'+desc+'</small></span><span class="account-menu-chevron" aria-hidden="true">›</span></button>';
  open("Account","Manage your Smart Chat account",
- '<div class="account-settings-hero"><div class="account-settings-avatar">'+esc(name.trim().charAt(0).toUpperCase())+'</div><div><strong>'+esc(name)+'</strong><small>'+esc(user.email||"No email address")+'</small><span>SMART CHAT ACCOUNT</span></div></div>'+
- '<div class="account-settings-section"><h3>PERSONAL INFORMATION</h3>'+
- '<label class="settings-field"><span>Display name</span><input id="account-display-name" maxlength="60" value="'+esc(name)+'"></label>'+
- '<div class="account-setting-item"><span><b>Profile photo</b><small>Take a photo or choose from Gallery</small></span><a href="./profile.html">Manage</a></div>'+
- '<button class="settings-primary" id="account-save-name">Save display name</button></div>'+
- '<div class="account-settings-section"><h3>ACCOUNT IDENTIFIERS</h3>'+
- '<div class="account-setting-item"><span><b>Username</b><small>'+(profile.username?'@'+esc(profile.username):'Not set')+' · 30-day change cooldown selected</small></span><button id="account-username-info">Details</button></div>'+
- '<div class="account-setting-item"><span><b>Account ID</b><small>Unique ID, copy, QR code and account lookup</small></span><button id="account-id-info">Details</button></div></div>'+
- '<div class="account-settings-section"><h3>LOGIN & SECURITY</h3>'+
- '<div class="account-setting-item"><span><b>Email address</b><small>'+esc(user.email||"Not added")+'</small></span><button id="account-change-email">Change</button></div>'+
- '<div class="account-setting-item"><span><b>Phone number</b><small>'+esc(phone)+'</small></span><button id="account-change-phone">Change</button></div>'+
- '<div class="account-setting-item"><span><b>Password</b><small>Change your account password</small></span><button id="account-change-password">Change</button></div>'+
- '<div class="account-setting-item"><span><b>Two-step verification</b><small>Authenticator setup currently available; PIN/recovery options need backend work</small></span><button id="account-mfa">Manage</button></div>'+
- '<div class="account-setting-item"><span><b>Passkeys</b><small>Fingerprint, Face Recognition or device screen lock</small></span><button id="account-passkeys">Details</button></div>'+
- '<div class="account-setting-item"><span><b>Security notifications</b><small>New logins and sensitive account changes</small></span><button id="account-security-notices">Details</button></div></div>'+
+ '<div class="account-profile-summary"><div class="account-profile-avatar">'+esc(name.trim().charAt(0).toUpperCase())+'</div><div class="account-profile-copy"><strong>'+esc(name)+'</strong><small>'+esc(email)+'</small><a href="./profile.html">Edit profile</a></div></div>'+
+ '<div class="account-settings-section"><h3>SECURITY</h3>'+
+ row("shield","Security notifications","Alerts for new logins and important changes","account-security-notices")+
+ row("key","Passkeys","Use your device security to sign in","account-passkeys")+
+ row("lock","Two-step verification","Add extra protection to your account","account-mfa")+'</div>'+
+ '<div class="account-settings-section"><h3>ACCOUNT DETAILS</h3>'+
+ row("mail","Email address",esc(email),"account-change-email")+
+ row("phone","Change number",esc(phone),"account-change-phone")+
+ row("user","Username management",(profile.username?'@'+esc(profile.username):"Set your unique username")+" · 30-day change cooldown","account-username-info")+
+ row("id","Account ID","View, copy and share your unique account ID","account-id-info")+'</div>'+
  '<div class="account-settings-section"><h3>ACCOUNT MANAGEMENT</h3>'+
- '<div class="account-setting-item"><span><b>Request account information</b><small>Request or download a copy of your data</small></span><button id="account-info-request">Details</button></div>'+
- '<div class="account-setting-item"><span><b>Delete account</b><small>Review the secure account deletion process</small></span><button id="account-delete" class="danger-outline">Details</button></div></div>'+
+ row("file","Request account information","Get a copy of your account information","account-info-request")+
+ row("trash","Delete account","Permanently delete your Smart Chat account","account-delete",true)+'</div>'+
  '<p class="settings-error" id="settings-error" aria-live="polite"></p>');
- $("#account-save-name").onclick=async()=>{const value=$("#account-display-name").value.trim(),b=$("#account-save-name");if(value.length<2){$("#settings-error").textContent="Enter a name with at least 2 characters.";return}b.disabled=true;try{await save({display_name:value});const{error}=await sb.auth.updateUser({data:{display_name:value,full_name:value}});if(error)throw error;$("#settings-name").textContent=value;$("#settings-avatar").textContent=value[0].toUpperCase();$("#settings-error").textContent="Your display name has been updated."}catch(e){$("#settings-error").textContent=e.message}finally{b.disabled=false}};
+}
+
  $("#account-change-email").onclick=()=>{open("Change email","A confirmation link will be sent to your new email address.",field("New email address","account-new-email",user.email||"","email")+'<button class="settings-primary" id="account-email-save">Send confirmation</button>'+errorLine());$("#account-email-save").onclick=async()=>{const email=$("#account-new-email").value.trim().toLowerCase(),b=$("#account-email-save");if(!email||!$("#account-new-email").checkValidity()){$("#settings-error").textContent="Enter a valid email address.";return}b.disabled=true;try{const{error}=await sb.auth.updateUser({email});if(error)throw error;$("#settings-error").textContent="Confirmation sent. Your email changes after you confirm the link."}catch(e){$("#settings-error").textContent=e.message}finally{b.disabled=false}}};
  $("#account-change-phone").onclick=()=>{open("Change phone number","WhatsApp-style SMS verification. SMS delivery requires a configured provider.",field("New phone number (international format)","account-new-phone",user.phone||"","tel")+'<button class="settings-primary" id="account-phone-send">Send verification code</button>'+errorLine());$("#account-phone-send").onclick=async()=>{const phone=$("#account-new-phone").value.trim(),b=$("#account-phone-send");if(!/^\\+[1-9]\\d{7,14}$/.test(phone)){$("#settings-error").textContent="Use international format, for example +2557XXXXXXXX.";return}b.disabled=true;try{const{error}=await sb.auth.updateUser({phone});if(error)throw error;$("#settings-content").insertAdjacentHTML("beforeend",field("SMS verification code","account-phone-otp","")+'<button class="settings-primary" id="account-phone-verify">Verify phone number</button>');$("#settings-error").textContent="Code requested. Enter the SMS code to finish.";$("#account-phone-verify").onclick=async()=>{const token=$("#account-phone-otp").value.trim(),{error}=await sb.auth.verifyOtp({phone,token,type:"phone_change"});$("#settings-error").textContent=error?error.message:"Phone number verified."}}catch(e){$("#settings-error").textContent=e.message}finally{b.disabled=false}}};
  $("#account-change-password").onclick=()=>{open("Change password","Enter your current password, then choose a new one.",field("Current password","account-current-password","","password")+field("New password","account-new-password","","password")+field("Confirm new password","account-confirm-password","","password")+'<button class="settings-primary" id="account-password-save">Update password</button>'+errorLine());$("#account-password-save").onclick=async()=>{const current=$("#account-current-password").value,next=$("#account-new-password").value,confirm=$("#account-confirm-password").value,b=$("#account-password-save");if(!current||next.length<8||next!==confirm){$("#settings-error").textContent="Enter your current password. New passwords must match and contain at least 8 characters.";return}b.disabled=true;try{const{error:re}=await sb.auth.signInWithPassword({email:user.email,password:current});if(re)throw new Error("Current password could not be verified.");const{error}=await sb.auth.updateUser({password:next});if(error)throw error;$("#settings-error").textContent="Password updated successfully."}catch(e){$("#settings-error").textContent=e.message}finally{b.disabled=false}}};
