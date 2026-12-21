@@ -101,3 +101,10 @@ body.home-body:has(.chat-shell){padding:0!important;align-items:stretch!importan
 .voice-message-controls audio{width:100%;min-width:0;height:34px;flex:1}
 .voice-speed{flex:none;min-width:37px;height:30px;border:1px solid rgba(151,206,199,.25);border-radius:10px;background:linear-gradient(145deg,#315b61,#193a43);color:#a8f5d8;font-size:11px;font-weight:800;box-shadow:0 3px 7px rgba(0,0,0,.2),inset 0 1px 1px rgba(255,255,255,.18)}
 .mine .voice-speed{background:rgba(255,255,255,.42);color:#07533e;border-color:rgba(7,80,56,.16)}
+
+/* High-contrast message composer text on mobile browsers */
+#composer .composer-input-wrap{background:#263f49!important;border:1px solid rgba(148,232,208,.38)!important;}
+#composer textarea#message-input{color:#f5fffb!important;-webkit-text-fill-color:#f5fffb!important;caret-color:#72edc5!important;opacity:1!important;}
+#composer textarea#message-input::placeholder{color:#b8ceca!important;-webkit-text-fill-color:#b8ceca!important;opacity:1!important;}
+#composer .composer-input-wrap:focus-within{border-color:#72edc5!important;box-shadow:0 0 0 3px rgba(114,237,197,.14),inset 0 2px 5px rgba(0,0,0,.16)!important;}
+#composer textarea#message-input::selection{background:rgba(75,218,173,.45)!important;color:#ffffff!important;}
