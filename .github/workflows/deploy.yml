@@ -35,6 +35,7 @@ jobs:
         run: |
           deno check supabase/functions/livekit-token/index.ts
           deno check supabase/functions/livekit-recording/index.ts
+          deno check supabase/functions/push-notifications/index.ts
       - name: Build isolated E2EE lab
         working-directory: e2ee-prototype
         run: |
