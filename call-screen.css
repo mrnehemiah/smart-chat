@@ -145,7 +145,7 @@
 
 /* Smart camera and audio-route controls. */
 .call-panel-premium .call-utility-control{width:46px;min-width:46px;height:46px;min-height:46px;border-radius:16px;font-size:21px}
-.call-audio-output{max-width:116px;min-height:42px;padding:0 10px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.1);color:#f5fff9;font:700 11px/1.2 inherit;backdrop-filter:blur(15px)}
+.call-audio-output{max-width:116px;min-height:42px;padding:0 10px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.1);color:#f5fff9;font-size:11px;font-weight:700;font-family:inherit;backdrop-filter:blur(15px)}
 .call-audio-output option{background:#10231b;color:#f5fff9}
 .call-panel-premium:has(.call-remote-video) .call-audio-output,.call-panel-premium:has(.call-screen-share-video) .call-audio-output{background:rgba(255,255,255,.1);color:#fff}
 .call-audio-output:focus-visible,.call-utility-control:focus-visible{outline:3px solid #62e8b2;outline-offset:3px}
