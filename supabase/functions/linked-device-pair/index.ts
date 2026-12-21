@@ -107,7 +107,7 @@ Deno.serve(async req => {
     if (action === "approve") {
       if (!/^\d{6}$/.test(String(body.code || ""))) return json(req, { error: "Enter the 6-digit linking code." }, 400);
       const { data: approveAllowed, error: approveLimitError } = await admin.rpc("consume_linked_device_pairing_rate_limit", {
-        p_bucket_key: await hash("approve:" + user.id), p_limit: 8, p_window_seconds: 60
+        p_bucket_key: await hash("approve:" + user.id), p_limit: 5, p_window_seconds: 60
       });
       if (approveLimitError) throw approveLimitError;
       if (approveAllowed !== true) return json(req, { error: "Too many approval attempts. Try again in one minute." }, 429);
