@@ -36,14 +36,20 @@ function notice(message, isError = false) {
 }
 function step(number) {
   document.querySelectorAll(".group-step").forEach(panel => {
-    panel.hidden = Number(panel.dataset.step) !== number;
+    const active = Number(panel.dataset.step) === number;
+    panel.hidden = !active;
+    if (active) panel.setAttribute("aria-current", "step");
+    else panel.removeAttribute("aria-current");
   });
   document.querySelectorAll("[data-step-indicator]").forEach(item => {
     const active = Number(item.dataset.stepIndicator) === number;
     item.classList.toggle("active", active);
-    item.setAttribute("aria-current", active ? "step" : "false");
+    if (active) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
   });
+  const activePanel = document.querySelector('.group-step[data-step="' + number + '"]');
   $("#group-wizard").scrollIntoView({ behavior: "smooth", block: "start" });
+  activePanel?.querySelector("h3")?.focus({ preventScroll: true });
 }
 function selectedUI() {
   $("#selected-contacts").innerHTML = [...selected.values()].map(profile =>
@@ -162,6 +168,7 @@ $("#group-next-2").addEventListener("click", () => {
   }
   if ($("#group-description").value.trim().length > 500) {
     notice("Group description must be 500 characters or fewer.", true);
+    $("#group-description").focus();
     return;
   }
   step(3);
@@ -218,6 +225,7 @@ $("#create-group").addEventListener("click", async () => {
   }
 
   button.disabled = true;
+  button.setAttribute("aria-busy", "true");
   button.textContent = "Creating group…";
   notice("");
   const groupId = crypto.randomUUID();
@@ -263,6 +271,7 @@ $("#create-group").addEventListener("click", async () => {
     console.error("Group creation failed:", error);
     notice(error.message || "Unable to create group. Please try again.", true);
     button.disabled = false;
+    button.removeAttribute("aria-busy");
     button.textContent = "Create group";
   }
 });
