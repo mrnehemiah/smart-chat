@@ -13,6 +13,14 @@
     <p class="lead">A disposable browser proof-of-concept using the OpenE2EE Sandbox relay. It does not connect to Smart Chat conversations.</p>
     <section class="warning"><strong>Test environment only</strong><p>Bob's identity is memory-only and disappears when this page closes. Do not enter personal or real conversation data. The Sandbox relay is operated by the SDK vendor.</p></section>
     <section class="panel">
+      <h2>Sandbox relay configuration</h2>
+      <label for="relay-url">Sandbox Relay URL</label>
+      <input id="relay-url" type="url" inputmode="url" autocomplete="url" spellcheck="false" aria-describedby="relay-help">
+      <p id="relay-help" class="footnote">This is a public Sandbox endpoint, not a production credential. It is saved only in this browser's local storage.</p>
+      <button id="save-relay" type="button">Save relay URL</button>
+      <p id="relay-state" role="status">Default Sandbox relay loaded.</p>
+    </section>
+    <section class="panel">
       <h2>Protocol clients</h2>
       <div class="clients"><article><b>Device A · Alice</b><span id="alice-state">Not initialized</span><small>IndexedDB-backed test identity</small><code id="alice-id">—</code></article><article><b>Device B · Bob</b><span id="bob-state">Not initialized</span><small>Memory-only test identity</small><code id="bob-id">—</code></article></div>
       <button id="initialize">Initialize test identities</button>
@@ -31,6 +39,6 @@
       <ul><li>Uses a pinned SDK version: 15.2.0.</li><li>Uses the vendor Sandbox identity helper, not Smart Chat account authentication.</li><li>Alice persists in IndexedDB; Bob is intentionally ephemeral.</li><li>No Supabase schema, RLS, Auth, Storage, Edge Function, or production setting is changed.</li><li>Not suitable for real messages or production deployment.</li></ul>
     </section>
   </main>
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>
