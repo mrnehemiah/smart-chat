@@ -30,12 +30,15 @@ export function initCalling({ supabase, conversationId, userId }) {
   const notificationDecline = $("#call-notification-decline");
   const networkHud = $("#call-network-hud");
   const networkLabel = $("#call-network-label");
+  const noiseCancelButton = $("#call-noise-cancel");
+  const micActivity = $("#call-mic-activity");
 
   let room = null;
   let activeSession = null;
   let activeType = null;
   let incomingSession = null;
   let micEnabled = true;
+  let noiseCancellationEnabled = true;
   let cameraEnabled = false;
   let cameraDevices = [];
   let activeSpeakerIdentity = "";
@@ -71,6 +74,39 @@ export function initCalling({ supabase, conversationId, userId }) {
     if (notificationDescription) notificationDescription.textContent =
       session.call_type === "video" ? "Anakupigia video call" : "Anakupigia audio call";
     callNotification?.classList.remove("hidden");
+  }
+  function microphoneCaptureOptions() {
+    return {
+      echoCancellation: true,
+      noiseSuppression: noiseCancellationEnabled,
+      autoGainControl: true
+    };
+  }
+  function syncNoiseCancellationButton() {
+    if (!noiseCancelButton) return;
+    noiseCancelButton.setAttribute("aria-pressed", String(noiseCancellationEnabled));
+    noiseCancelButton.textContent = noiseCancellationEnabled ? "NR ON" : "NR OFF";
+  }
+  async function toggleNoiseCancellation() {
+    const supported = navigator.mediaDevices?.getSupportedConstraints?.().noiseSuppression;
+    if (!supported) {
+      setStatus("Noise cancellation haijaungwa mkono na kifaa hiki.");
+      return;
+    }
+    noiseCancellationEnabled = !noiseCancellationEnabled;
+    try {
+      if (room && micEnabled) {
+        await room.localParticipant.setMicrophoneEnabled(false);
+        await room.localParticipant.setMicrophoneEnabled(true, microphoneCaptureOptions());
+      }
+      syncNoiseCancellationButton();
+      setStatus(noiseCancellationEnabled ? "Noise cancellation imewashwa." : "Noise cancellation imezimwa.");
+    } catch (error) {
+      noiseCancellationEnabled = !noiseCancellationEnabled;
+      syncNoiseCancellationButton();
+      setStatus("Imeshindikana kubadilisha noise cancellation.");
+      console.warn("Noise cancellation toggle failed:", error);
+    }
   }
   function setStatus(message) { if (status) status.textContent = message; }
   function setNetworkQuality(quality) {
@@ -220,6 +256,8 @@ export function initCalling({ supabase, conversationId, userId }) {
     room.on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
       const activeRemote = speakers.find(participant => participant.identity !== room?.localParticipant?.identity);
       activeSpeakerIdentity = activeRemote?.identity || "";
+      const localSpeaking = speakers.some(participant => participant.identity === room?.localParticipant?.identity);
+      if (micActivity) { micActivity.dataset.speaking = String(localSpeaking && micEnabled); micActivity.lastElementChild.textContent = localSpeaking && micEnabled ? "Unazungumza" : (micEnabled ? "Mic tayari" : "Mic imezimwa"); }
       if (remoteMedia) {
         remoteMedia.dataset.speakerFocus = String(Boolean(activeSpeakerIdentity));
         remoteMedia.querySelectorAll(".call-remote-video").forEach(video => {
@@ -247,7 +285,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     await room.connect(tokenData.serverUrl, tokenData.token);
     await refreshAudioOutputs();
     setNetworkQuality(room.localParticipant.connectionQuality);
-    await room.localParticipant.setMicrophoneEnabled(true);
+    await room.localParticipant.setMicrophoneEnabled(true, microphoneCaptureOptions());
     micEnabled = true;
     await refreshAudioOutputs();
     if (type === "video") {
@@ -354,6 +392,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     if (remoteMedia) { delete remoteMedia.dataset.speakerFocus; delete remoteMedia.dataset.activeSpeaker; }
     setNetworkQuality("unknown");
     micEnabled = true;
+    if (micActivity) { micActivity.dataset.speaking = "false"; micActivity.lastElementChild.textContent = "Mic tayari"; }
     cameraEnabled = false;
     screenShareEnabled = false;
     syncScreenShareButton();
@@ -445,11 +484,13 @@ export function initCalling({ supabase, conversationId, userId }) {
   notificationDecline?.addEventListener("click", declineIncoming);
   declineButton?.addEventListener("click", declineIncoming);
   hangupButton?.addEventListener("click", () => cleanup(true));
+  noiseCancelButton?.addEventListener("click", toggleNoiseCancellation);
+  syncNoiseCancellationButton();
   micButton?.addEventListener("click", async () => {
     if (!room) return;
     try {
       micEnabled = !micEnabled;
-      await room.localParticipant.setMicrophoneEnabled(micEnabled);
+      await room.localParticipant.setMicrophoneEnabled(micEnabled, microphoneCaptureOptions());
       micButton.setAttribute("aria-pressed", String(!micEnabled));
       micButton.textContent = micEnabled ? "🎙" : "🔇";
     } catch (error) { micEnabled = !micEnabled; alert(error.message); }
