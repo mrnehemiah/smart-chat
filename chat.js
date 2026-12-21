@@ -79,10 +79,8 @@ $("#message-input").addEventListener("keydown",e=>{
 });
 $("#composer").addEventListener("submit",e=>{e.preventDefault();sendTextMessage();});
 $("#send-message").addEventListener("click",e=>{e.preventDefault();sendTextMessage();});
-function syncComposer(){const hasText=$("#message-input").value.trim().length>0;$("#send-message").hidden=!hasText;$("#record-audio").hidden=hasText;}syncComposer();$("#message-input").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,120)+"px";syncComposer();closeComposerPanels();});$("#message-input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#composer").requestSubmit();}});
+function syncComposer(){const hasText=$("#message-input").value.trim().length>0;$("#send-message").hidden=!hasText;}syncComposer();$("#message-input").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,120)+"px";syncComposer();closeComposerPanels();});$("#message-input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#composer").requestSubmit();}});
 // Emoji button is handled by the panel toggle above; do not insert text here.
-
-// Voice Notes experience is implemented in voice-notes.js.
 let messageHoldTimer=null;$("#messages").addEventListener("pointerdown",e=>{const line=e.target.closest(".message-line");if(!line)return;messageHoldTimer=setTimeout(()=>{document.querySelectorAll(".message-line.actions-open").forEach(x=>x.classList.remove("actions-open"));line.classList.add("actions-open");},430);});["pointerup","pointercancel","pointerleave"].forEach(type=>$("#messages").addEventListener(type,()=>clearTimeout(messageHoldTimer)));
 $("#messages").addEventListener("click",async e=>{const b=e.target.closest("[data-action]");if(!b)return;const action=b.dataset.action,msgId=b.dataset.id;try{
  if(action==="reply"){const{data:m,error}=await sb.from("messages").select("id,body,message_type").eq("id",msgId).single();if(error)throw error;replyTarget=m;$("#reply-preview").textContent="Unajibu: "+(m.body||"Ujumbe wa media");$("#reply-preview").classList.remove("hidden");$("#message-input").focus();}
