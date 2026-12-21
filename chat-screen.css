@@ -89,3 +89,39 @@ body.home-body:has(.chat-shell){padding:0!important;align-items:stretch!importan
 .forward-target small{color:#9bb1b8;font-size:11px}
 .forward-target>span:last-child{font-size:22px;color:#8af0cc}
 .forward-target:focus-visible{outline:2px solid #8af0cc;outline-offset:2px}
+
+/* Voice note recorder/preview must take its own row above the message composer. */
+.chat-shell .composer-wrap{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-end!important;
+  gap:8px!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:min(58svh,520px)!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior:contain;
+  box-sizing:border-box!important;
+}
+.chat-shell #record-status,
+.chat-shell #voice-preview{
+  position:relative!important;
+  inset:auto!important;
+  order:0!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+.chat-shell #voice-preview{max-height:42svh;overflow-y:auto}
+.chat-shell #voice-preview.hidden{display:none!important}
+.chat-shell #composer{order:1;flex:0 0 auto!important;width:100%;min-width:0}
+.chat-shell #record-status:empty{display:none!important}
+.chat-shell #record-status:not(:empty){padding:0 1px 2px}
+@media(max-width:520px){
+ .chat-shell .composer-wrap{gap:7px!important;padding:8px 9px calc(9px + env(safe-area-inset-bottom))!important}
+ .chat-shell #voice-preview{max-height:38svh}
+}
