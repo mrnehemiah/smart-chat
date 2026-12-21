@@ -1,20 +1,118 @@
-import{createClient}from"https://esm.sh/@supabase/supabase-js@2.49.1";
-const sb=createClient("https://sbgppsuvajxvphuuzgbh.supabase.co","sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy",{auth:{persistSession:true,autoRefreshToken:true,storage:{getItem:k=>localStorage.getItem(k)??sessionStorage.getItem(k),setItem:(k,v)=>{const t=sessionStorage.getItem(k)&&!localStorage.getItem(k)?sessionStorage:localStorage;t.setItem(k,v)},removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)}}}});
-const $=s=>document.querySelector(s),message=$("#avatar-message");
-let user=null,profile={},skin="#9b6046",outfit="#087f68",savedPath=null;
-const defaults={style:"3d",hair:"short",eyes:"normal",outfitType:"casual"};
-const state={...defaults};
-function say(t){message.textContent=t}
-function svgAvatar(){const hair=state.hair,skinTone=skin,shirt=outfit;const hairShape=hair==="long"?"<path d='M43 86 Q31 44 55 28 Q79 8 106 27 Q130 42 117 88 L108 112 L51 112Z' fill='#241b1a'/>":hair==="covered"?"<path d='M34 78 Q30 25 80 18 Q132 24 126 79 L115 117 L45 117Z' fill='#263b39'/>":hair==="curly"?"<path d='M39 69 Q27 42 48 34 Q43 12 66 22 Q82 5 96 22 Q121 14 119 41 Q137 50 121 77 L111 65 L48 69Z' fill='#241b1a'/>":"<path d='M42 72 Q34 30 61 24 Q91 12 111 34 Q124 48 116 73 L105 57 Q78 67 49 56Z' fill='#241b1a'/>";const eye=state.eyes==="smile"?"M57 78 Q64 85 71 78 M89 78 Q96 85 103 78":state.eyes==="bold"?"M56 77 Q64 73 72 77 M88 77 Q96 73 104 77":"M60 78 L60 79 M100 78 L100 79";const mouth=state.style==="classic"?"M70 101 Q80 111 91 101":"M70 100 Q80 108 91 100";const shirtShape=state.outfitType==="formal"?"<path d='M42 158 Q45 125 63 122 L80 135 L97 122 Q116 126 120 158Z' fill='"+shirt+"'/><path d='M68 125 L80 139 L92 125 L86 158 L74 158Z' fill='#f4f4ed'/>":state.outfitType==="hoodie"?"<path d='M42 158 Q43 126 61 122 Q80 113 99 122 Q117 127 120 158Z' fill='"+shirt+"'/><path d='M63 125 Q80 147 97 125' fill='none' stroke='#ffffff' stroke-opacity='.35' stroke-width='4'/>":"<path d='M42 158 Q44 126 63 122 L80 134 L97 122 Q116 126 120 158Z' fill='"+shirt+"'/>";return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 170' role='img' aria-label='Smart Chat Avatar'><defs><linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'><stop stop-color='#eafff2'/><stop offset='1' stop-color='#bdebd3'/></linearGradient><linearGradient id='skin' x1='0' y1='0' x2='1' y2='1'><stop stop-color='"+skinTone+"'/><stop offset='1' stop-color='"+skinTone+"'/></linearGradient></defs><circle cx='80' cy='80' r='79' fill='url(#bg)'/><ellipse cx='80' cy='153' rx='48' ry='10' fill='#087f68' opacity='.12'/>"+shirtShape+"<rect x='70' y='108' width='20' height='24' rx='9' fill='"+skinTone+"'/><ellipse cx='80' cy='76' rx='38' ry='46' fill='url(#skin)'/>"+hairShape+"<path d='"+eye+"' fill='none' stroke='#2b211d' stroke-width='3' stroke-linecap='round'/><path d='"+mouth+"' fill='none' stroke='#713d35' stroke-width='2.8' stroke-linecap='round'/><path d='M42 83 Q34 80 37 92 Q40 100 47 97 M118 83 Q126 80 123 92 Q120 100 113 97' fill='"+skinTone+"'/><path d='M51 57 Q80 42 109 57' fill='none' stroke='#ffffff' stroke-opacity='.15' stroke-width='4'/></svg>"}
-function render(){const name=profile.display_name||"My Avatar";$("#avatar-display-name").textContent=name+"'s Avatar";$("#avatar-preview").innerHTML=svgAvatar()}
-function setColorButtons(container,attr,value){document.querySelectorAll(container+" .avatar-color").forEach(b=>b.setAttribute("aria-pressed",b.dataset[attr]===value?"true":"false"))}
-["style","hair","eyes","outfit"].forEach(k=>$("#avatar-"+k).addEventListener("change",e=>{state[k==="outfit"?"outfitType":k]=e.target.value;render()}));
-$("#skin-colors").addEventListener("click",e=>{const b=e.target.closest("[data-skin]");if(!b)return;skin=b.dataset.skin;setColorButtons("#skin-colors","skin",skin);render()});
-$("#outfit-colors").addEventListener("click",e=>{const b=e.target.closest("[data-outfit]");if(!b)return;outfit=b.dataset.outfit;setColorButtons("#outfit-colors","outfit",outfit);render()});
-$("#avatar-reset").onclick=()=>{Object.assign(state,defaults);skin="#9b6046";outfit="#087f68";["style","hair","eyes"].forEach(k=>$("#avatar-"+k).value=defaults[k]);$("#avatar-outfit").value=defaults.outfitType;setColorButtons("#skin-colors","skin",skin);setColorButtons("#outfit-colors","outfit",outfit);render();say("Muonekano umerejeshwa.")};
-async function requireUser(){const{data:{session},error}=await sb.auth.getSession();if(error)throw error;if(!session){location.replace("./index.html?next="+encodeURIComponent("avatar.html"));throw Error("Ingia kwenye akaunti kwanza.")}user=session.user;const{data:p,error:pe}=await sb.from("profiles").select("id,display_name,avatar_path,avatar_url").eq("id",user.id).maybeSingle();if(pe)throw pe;if(!p)throw Error("Wasifu haupatikani.");profile=p;savedPath=p.avatar_path||null;render();if(savedPath)say("Avatar yako iliyohifadhiwa ipo tayari. Unaweza kuibadilisha na kuihifadhi tena.")}
-async function saveAvatar(){const b=$("#avatar-save");b.disabled=true;b.textContent="Inahifadhi…";try{const blob=new Blob([svgAvatar()],{type:"image/svg+xml"});const path=user.id+"/profile/avatar-"+Date.now()+".svg";const{error:up}=await sb.storage.from("chat-media").upload(path,blob,{upsert:true,contentType:"image/svg+xml"});if(up)throw up;const{error:db}=await sb.from("profiles").update({avatar_path:path,avatar_url:null}).eq("id",user.id);if(db)throw db;savedPath=path;profile.avatar_path=path;say("Avatar imehifadhiwa kwenye akaunti yako.");}catch(e){say("Imeshindikana kuhifadhi: "+e.message)}finally{b.disabled=false;b.textContent="Hifadhi Avatar"}}
-$("#avatar-save").onclick=saveAvatar;
-$("#avatar-use-profile").onclick=async()=>{if(!savedPath){say("Hifadhi Avatar kwanza.");return}try{const{error}=await sb.from("profiles").update({avatar_path:savedPath,avatar_url:null}).eq("id",user.id);if(error)throw error;say("Avatar sasa ndiyo picha yako ya Profile.")}catch(e){say("Imeshindikana kuweka Profile Picture: "+e.message)}};
-$("#avatar-open-profile").onclick=()=>location.href="./profile.html";
-try{await requireUser()}catch(e){say(e.message)}
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+
+const supabaseUrl = "https://sbgppsuvajxvphuuzgbh.supabase.co";
+const supabaseKey = "sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy";
+const db = createClient(supabaseUrl, supabaseKey);
+const byId = (id) => document.getElementById(id);
+const status = byId("avatar-message");
+const state = { style: "3d", hair: "short", eyes: "normal", outfit: "casual", skin: "#9b6046", clothes: "#087f68" };
+let currentUser = null;
+let savedPath = null;
+
+function say(message) { if (status) status.textContent = message; }
+function drawAvatar() {
+  const hair = state.hair === "long"
+    ? "<path d='M42 82Q30 35 57 25Q94 8 114 39L119 112H42Z' fill='#241b1a'/>"
+    : state.hair === "curly"
+      ? "<path d='M40 72Q27 35 50 31Q46 12 68 23Q85 5 99 24Q124 15 120 47L115 75Z' fill='#241b1a'/>"
+      : state.hair === "covered"
+        ? "<path d='M34 79Q30 25 80 18Q132 24 126 79L115 117H45Z' fill='#263b39'/>"
+        : "<path d='M42 72Q34 30 61 24Q91 12 111 34Q124 48 116 73L105 57Q78 67 49 56Z' fill='#241b1a'/>";
+  const eyes = state.eyes === "smile"
+    ? "M57 78Q64 85 71 78M89 78Q96 85 103 78"
+    : "M60 78L60 79M100 78L100 79";
+  const clothes = state.outfit === "formal"
+    ? "<path d='M42 158Q45 125 63 122L80 135L97 122Q116 126 120 158Z' fill='" + state.clothes + "'/><path d='M68 125L80 139L92 125L86 158H74Z' fill='#fff'/>"
+    : "<path d='M42 158Q44 126 63 122L80 134L97 122Q116 126 120 158Z' fill='" + state.clothes + "'/>";
+  const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 170'><defs><linearGradient id='bg' x2='1' y2='1'><stop stop-color='#eafff2'/><stop offset='1' stop-color='#bdebd3'/></linearGradient></defs><circle cx='80' cy='80' r='79' fill='url(#bg)'/>" + clothes + "<rect x='70' y='108' width='20' height='24' rx='9' fill='" + state.skin + "'/><ellipse cx='80' cy='76' rx='38' ry='46' fill='" + state.skin + "'/>" + hair + "<path d='" + eyes + "' fill='none' stroke='#241b1a' stroke-width='3' stroke-linecap='round'/><path d='M70 100Q80 108 91 100' fill='none' stroke='#713d35' stroke-width='3' stroke-linecap='round'/></svg>";
+  byId("avatar-preview").innerHTML = svg;
+}
+function selectColor(container, key, value) {
+  state[key] = value;
+  document.querySelectorAll(container + " .avatar-color").forEach((button) => {
+    const attr = key === "skin" ? "skin" : "outfit";
+    button.setAttribute("aria-pressed", button.dataset[attr] === value ? "true" : "false");
+  });
+  drawAvatar();
+}
+
+["style", "hair", "eyes", "outfit"].forEach((key) => {
+  const control = byId("avatar-" + key);
+  if (control) control.addEventListener("change", () => { state[key] = control.value; drawAvatar(); });
+});
+byId("skin-colors").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-skin]");
+  if (button) selectColor("#skin-colors", "skin", button.dataset.skin);
+});
+byId("outfit-colors").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-outfit]");
+  if (button) selectColor("#outfit-colors", "clothes", button.dataset.outfit);
+});
+byId("avatar-reset").addEventListener("click", () => {
+  Object.assign(state, { style: "3d", hair: "short", eyes: "normal", outfit: "casual", skin: "#9b6046", clothes: "#087f68" });
+  ["style", "hair", "eyes", "outfit"].forEach((key) => { byId("avatar-" + key).value = state[key]; });
+  selectColor("#skin-colors", "skin", state.skin);
+  selectColor("#outfit-colors", "clothes", state.clothes);
+  say("Muonekano umerejeshwa.");
+});
+
+async function initialize() {
+  try {
+    const { data: { session }, error } = await db.auth.getSession();
+    if (error) throw error;
+    if (!session) {
+      say("Ingia kwenye akaunti yako ili kuhifadhi Avatar.");
+      return;
+    }
+    currentUser = session.user;
+    const { data, error: profileError } = await db.from("profiles")
+      .select("id,display_name,avatar_path")
+      .eq("id", currentUser.id).maybeSingle();
+    if (profileError) throw profileError;
+    if (!data) throw new Error("Wasifu haupatikani.");
+    savedPath = data.avatar_path || null;
+    byId("avatar-display-name").textContent = (data.display_name || "My Avatar") + "'s Avatar";
+    if (savedPath) say("Avatar ya akaunti imepatikana. Unaweza kuibadilisha.");
+  } catch (error) {
+    say("Avatar iko tayari; ingia tena au jaribu kuhifadhi baadaye. " + error.message);
+  }
+}
+byId("avatar-save").addEventListener("click", async () => {
+  if (!currentUser) { say("Ingia kwenye akaunti kwanza ili kuhifadhi Avatar."); return; }
+  const button = byId("avatar-save");
+  button.disabled = true;
+  button.textContent = "Inahifadhi…";
+  try {
+    const blob = new Blob([drawAvatarSource()], { type: "image/svg+xml" });
+    const path = currentUser.id + "/profile/avatar-" + Date.now() + ".svg";
+    const { error: uploadError } = await db.storage.from("chat-media").upload(path, blob, { contentType: "image/svg+xml", upsert: true });
+    if (uploadError) throw uploadError;
+    const { error: updateError } = await db.from("profiles").update({ avatar_path: path, avatar_url: null }).eq("id", currentUser.id);
+    if (updateError) throw updateError;
+    savedPath = path;
+    say("Avatar imehifadhiwa kwenye akaunti yako.");
+  } catch (error) {
+    say("Imeshindikana kuhifadhi Avatar: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Hifadhi Avatar";
+  }
+});
+function drawAvatarSource() {
+  const preview = byId("avatar-preview").querySelector("svg");
+  return preview ? preview.outerHTML : "";
+}
+byId("avatar-use-profile").addEventListener("click", async () => {
+  if (!currentUser) { say("Ingia kwenye akaunti kwanza."); return; }
+  if (!savedPath) { say("Hifadhi Avatar kwanza."); return; }
+  try {
+    const { error } = await db.from("profiles").update({ avatar_path: savedPath, avatar_url: null }).eq("id", currentUser.id);
+    if (error) throw error;
+    say("Avatar imewekwa kama Profile Picture.");
+  } catch (error) {
+    say("Imeshindikana kuweka Profile Picture: " + error.message);
+  }
+});
+byId("avatar-open-profile").addEventListener("click", () => { window.location.href = "./profile.html"; });
+drawAvatar();
+initialize();
