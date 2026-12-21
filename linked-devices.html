@@ -24,9 +24,9 @@
   <section class="ld-intro">
     <div class="ld-illustration" aria-hidden="true"><svg viewBox="0 0 120 92"><rect x="7" y="9" width="75" height="52" rx="7"/><path d="M28 72h33M45 61v11"/><rect x="88" y="25" width="24" height="48" rx="5"/><path d="M96 32h8M98 66h4"/><path d="m35 35 9 8 17-18"/></svg></div>
     <h2>Use Smart Chat on the web</h2>
-    <p>Link up to four additional devices. Your chats stay available when your phone is offline, subject to your account and device security.</p>
+    <p>Link up to five additional devices. Your chats stay available when your phone is offline, subject to your account and device security.</p>
     <button class="ld-primary" id="link-device" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M7 20h6m-3-4v4m9-12h2v12h-7v-2"/></svg> Link a Device</button>
-    <p class="ld-limit">Up to 4 linked devices · Desktop, web browser and tablet</p>
+    <p class="ld-limit">Up to 5 linked devices · Desktop, web browser and tablet</p>
   </section>
 
   <section class="ld-devices-section">
@@ -40,7 +40,7 @@
   <section id="secondary-pair" class="ld-secondary-pair" hidden>
     <div class="ld-pair-top"><span class="ld-pair-kicker">LINK TO YOUR PHONE</span><h2>Scan this QR code</h2><p>Open Smart Chat on your phone, go to Linked Devices, and scan this code.</p></div>
     <div class="ld-qr-frame"><canvas id="pair-qr" width="240" height="240"></canvas></div>
-    <div class="ld-code-wrap"><span>OR ENTER THIS CODE ON YOUR PHONE</span><strong id="pair-code">•••• •••• ••••</strong><small id="pair-countdown">Expires in 60 seconds</small></div>
+    <div class="ld-code-wrap"><span>OR ENTER THIS 6-DIGIT CODE ON YOUR PHONE</span><strong id="pair-code">•••• •••• ••••</strong><small id="pair-countdown">Expires in 60 seconds</small></div>
     <p id="pair-status" class="ld-pair-status" role="status" aria-live="polite">Waiting for your phone to scan the code…</p>
     <button id="cancel-pair" class="ld-secondary-button" type="button">Cancel</button>
   </section>
@@ -57,8 +57,8 @@
     <button id="scan-qr" class="ld-primary" type="button">Scan QR Code</button>
     <button id="show-code-entry" class="ld-text-button" type="button">Enter linking code instead</button>
     <div id="code-entry" class="ld-code-entry" hidden>
-      <label for="manual-code">12-digit linking code</label>
-      <input id="manual-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="14" placeholder="0000 0000 0000">
+      <label for="manual-code">6-digit linking code</label>
+      <input id="manual-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
       <button id="submit-code" class="ld-primary" type="button">Continue</button>
     </div>
     <div id="scanner-wrap" class="ld-scanner-wrap" hidden>
