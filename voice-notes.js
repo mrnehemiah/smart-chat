@@ -31,11 +31,11 @@ async function uploadAndSend(blob){
  if(!blob||!blob.size||sendBusy)return;sendBusy=true;showPanel();panel.classList.add("is-uploading");label.textContent="Inatuma ujumbe wa sauti…";hint.textContent="Tafadhali subiri wakati sauti inapakiwa.";$("#voice-recording-controls").classList.add("hidden");$("#voice-preview-controls").classList.add("hidden");
  let uploadedPath=null,ctx=null;
  try{
-  ctx=await getChatContext();const{data:{user:u},error:authError}=await ctx.supabase.auth.getUser();if(authError||!u||u.id!==ctx.userId)throw new Error("Akaunti ya chat haijathibitishwa. Ingia tena.");
-  const mime=blob.type||"audio/webm",ext=mime.includes("ogg")?"ogg":mime.includes("mp4")?"m4a":"webm",key=crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2),path=u.id+"/"+ctx.conversationId+"/"+key+"."+ext;
+  ctx=await getChatContext();const{data:{session},error:sessionError}=await ctx.supabase.auth.getSession();if(sessionError||!session?.user?.id)throw new Error("Session ya akaunti imeisha. Ingia tena kisha ujaribu.");const{data:{user:u},error:authError}=await ctx.supabase.auth.getUser();if(authError||!u||u.id!==session.user.id)throw new Error("Session imebadilika wakati wa kutuma. Fungua tena chat kisha ujaribu.");
+  const mime=blob.type||"audio/webm",ext=mime.includes("ogg")?"ogg":mime.includes("mp4")?"m4a":"webm",key=crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2),path=session.user.id+"/"+ctx.conversationId+"/"+key+"."+ext;
   const{error:uploadError}=await ctx.supabase.storage.from("chat-media").upload(path,blob,{contentType:mime,upsert:false,cacheControl:"3600"});if(uploadError)throw uploadError;uploadedPath=path;
   const{error:insertError}=await ctx.supabase.from("messages").insert({conversation_id:ctx.conversationId,sender_id:u.id,message_type:"audio",media_path:path,media_name:"Voice message",media_mime_type:mime});if(insertError)throw insertError;
-  resetPanel();
+  resetPanel();document.dispatchEvent(new CustomEvent("smartchat:message-sent",{detail:{conversationId:ctx.conversationId}}));
  }catch(e){if(uploadedPath){await ctx.supabase.storage.from("chat-media").remove([uploadedPath]).catch(()=>{});}panel.classList.remove("is-uploading");showPreview();hint.textContent="Haikutumwa: "+(e?.message||"Hitilafu. Bonyeza Tuma sauti kujaribu tena.");$("#voice-send").textContent="Jaribu tena";}
  finally{sendBusy=false;}
 }
