@@ -174,59 +174,6 @@ async function revokeAll() {
     await loadDevices();
   } catch (error) { toast(error.message); }
 }
-function openModal() { setError(); $("#link-modal").hidden = false; $("#code-entry").hidden = true; $("#scanner-wrap").hidden = true; $("#manual-code").value = ""; }
-function closeModal() { stopScanner(); $("#link-modal").hidden = true; }
-function parsePairCode(raw) {
-  const value = String(raw || "").trim();
-  try {
-    const parsed = JSON.parse(value);
-    if (parsed?.pair_id && parsed?.code) return { pair_id: parsed.pair_id, code: String(parsed.code) };
-  } catch {}
-  try {
-    const url = new URL(value);
-    const code = url.searchParams.get("code");
-    if (code) return { pair_id: url.searchParams.get("pair_id") || undefined, code };
-  } catch {}
-  const code = value.replace(/\D/g, "");
-  if (code.length === 6) return { code };
-  throw new Error("This QR code or linking code is not valid.");
-}
-async function approveCode(raw) {
-  const parsed = parsePairCode(raw);
-  if (!session) throw new Error("Sign in on your phone before linking a device.");
-  const result = await callPair({ action: "approve", code: parsed.code, pair_id: parsed.pair_id || null });
-  closeModal();
-  toast("Device linked successfully: " + (result.device_name || "New device"));
-  await loadDevices();
-}
-async function startScanner() {
-  setError();
-  $("#scanner-wrap").hidden = false;
-  $("#code-entry").hidden = true;
-  $("#scanner-message").textContent = "Camera access is used only to scan the one-time linking QR code.";
-  try {
-    if (!navigator.mediaDevices?.getUserMedia) throw new Error("Camera scanning is not available in this browser. Enter the linking code instead.");
-    const { BrowserQRCodeReader } = await import("https://esm.sh/@zxing/browser@0.1.5");
-    const reader = new BrowserQRCodeReader();
-    scannerControls = await reader.decodeFromVideoDevice(undefined, $("#qr-video"), async (result, error) => {
-      if (!result) return;
-      try {
-        $("#scanner-message").textContent = "QR code detected. Verifying device…";
-        await approveCode(result.getText());
-      } catch (err) { setError(err.message); }
-    });
-  } catch (error) {
-    setError(error.message || "Could not open the camera.");
-    $("#scanner-wrap").hidden = true;
-    $("#code-entry").hidden = false;
-  }
-}
-function stopScanner() {
-  if (scannerControls) { scannerControls.stop(); scannerControls = null; }
-  const video = $("#qr-video");
-  if (video?.srcObject) video.srcObject.getTracks().forEach(track => track.stop());
-  if (video) video.srcObject = null;
-}
 async function startSecondaryPairing() {
   const info = deviceInfo();
   const fingerprint = await fingerprintHash();
@@ -285,17 +232,7 @@ async function init() {
   }
   await loadDevices();
 }
-$("#link-device").addEventListener("click", openModal);
-$("#close-link-modal").addEventListener("click", closeModal);
-$("#link-modal").addEventListener("click", event => { if (event.target === $("#link-modal")) closeModal(); });
-$("#scan-qr").addEventListener("click", startScanner);
-$("#stop-scanner").addEventListener("click", stopScanner);
-$("#show-code-entry").addEventListener("click", () => { stopScanner(); $("#scanner-wrap").hidden = true; $("#code-entry").hidden = false; $("#manual-code").focus(); });
-$("#submit-code").addEventListener("click", async () => {
-  try { await approveCode($("#manual-code").value); }
-  catch (error) { setError(error.message); }
-});
-$("#manual-code").addEventListener("input", () => { $("#manual-code").value = $("#manual-code").value.replace(/\D/g, "").slice(0, 6); });
+$("#link-device").addEventListener("click", () => { location.href = "./scan-link-device.html"; });
 $("#refresh-devices").addEventListener("click", loadDevices);
 $("#logout-all").addEventListener("click", revokeAll);
 $("#devices-list").addEventListener("click", event => {
@@ -304,10 +241,5 @@ $("#devices-list").addEventListener("click", event => {
   const button = event.target.closest("[data-revoke]");
   if (button) revokeDevice(button.dataset.revoke);
 });
-$("#close-device-details").addEventListener("click", () => { $("#device-details-modal").hidden = true; });
-$("#device-details-modal").addEventListener("click", event => {
-  if (event.target === $("#device-details-modal")) $("#device-details-modal").hidden = true;
-});
 $("#cancel-pair").addEventListener("click", () => { clearInterval(pairTimer); location.replace("./index.html"); });
-window.addEventListener("pagehide", stopScanner);
 init().catch(error => { $("#devices-list").innerHTML = '<p class="ld-empty">' + escapeHtml(error.message) + '</p>'; });
