@@ -26,6 +26,8 @@ export function initCalling({ supabase, conversationId, userId }) {
   const notificationDescription = $("#call-notification-description");
   const notificationAnswer = $("#call-notification-answer");
   const notificationDecline = $("#call-notification-decline");
+  const networkHud = $("#call-network-hud");
+  const networkLabel = $("#call-network-label");
 
   let room = null;
   let activeSession = null;
@@ -67,6 +69,19 @@ export function initCalling({ supabase, conversationId, userId }) {
     callNotification?.classList.remove("hidden");
   }
   function setStatus(message) { if (status) status.textContent = message; }
+  function setNetworkQuality(quality) {
+    if (!networkHud || !networkLabel) return;
+    const raw = String(quality ?? "unknown").toLowerCase();
+    const numeric = Number(quality);
+    const level = raw.includes("excellent") || numeric === 0 ? "excellent"
+      : raw.includes("good") || numeric === 1 ? "good"
+      : raw.includes("poor") || numeric === 2 ? "poor"
+      : raw.includes("lost") || numeric === 3 ? "lost" : "unknown";
+    const labels = { excellent: "Mtandao: bora", good: "Mtandao: mzuri", poor: "Mtandao: dhaifu", lost: "Mtandao: umepotea", unknown: "Mtandao: unasubiri" };
+    networkHud.dataset.quality = level;
+    networkLabel.textContent = labels[level];
+    networkHud.title = "Ubora wa muunganisho wa LiveKit";
+  }
   function setMode(mode) {
     incomingActions?.classList.toggle("hidden", mode !== "incoming");
     activeActions?.classList.toggle("hidden", mode !== "active");
@@ -126,6 +141,9 @@ export function initCalling({ supabase, conversationId, userId }) {
     const tokenData = await getToken(session.id);
     room = new Room({ adaptiveStream: true, dynacast: true });
     room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => attachTrack(track, participant));
+    room.on(RoomEvent.ConnectionQualityChanged, (quality, participant) => {
+      if (participant?.identity === room?.localParticipant?.identity) setNetworkQuality(quality);
+    });
     room.on(RoomEvent.DataReceived, (payload) => { try { const packet=JSON.parse(new TextDecoder().decode(payload)); if(packet.app==="zune-whiteboard-packet"){applyBoardEvent(JSON.parse(packet.json));return;} if(packet.app==="zune-whiteboard-chunk"&&packet.transferId&&Number.isInteger(packet.index)&&Number.isInteger(packet.total)){let transfer=boardTransfers.get(packet.transferId);if(!transfer){transfer={parts:new Array(packet.total),received:0};boardTransfers.set(packet.transferId,transfer);}if(!transfer.parts[packet.index]){transfer.parts[packet.index]=packet.chunk;transfer.received++;}if(transfer.received===transfer.parts.length){boardTransfers.delete(packet.transferId);applyBoardEvent(JSON.parse(transfer.parts.join("")));}} } catch (error) { console.warn("Invalid whiteboard event:", error); } });
     room.on(RoomEvent.ParticipantConnected, (participant) => { publishBoardEvent({type:"snapshot",operations:boardOperations},participant.identity); });
     room.on(RoomEvent.Reconnected, () => { publishBoardEvent({type:"snapshot",operations:boardOperations}); });
@@ -141,6 +159,7 @@ export function initCalling({ supabase, conversationId, userId }) {
       if (activeSession) setStatus("Muunganisho wa simu umekatika.");
     });
     await room.connect(tokenData.serverUrl, tokenData.token);
+    setNetworkQuality(room.localParticipant.connectionQuality);
     await room.localParticipant.setMicrophoneEnabled(true);
     micEnabled = true;
     if (type === "video") {
@@ -242,6 +261,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     activeSession = null;
     incomingSession = null;
     activeType = null;
+    setNetworkQuality("unknown");
     micEnabled = true;
     cameraEnabled = false;
     screenShareEnabled = false;
