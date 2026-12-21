@@ -118,3 +118,26 @@
 #call-whiteboard-canvas{display:block;flex:1 1 auto;width:100%;height:100%;min-height:120px;border:1px solid #dce8df;border-radius:15px;background:#fff;touch-action:none;cursor:crosshair}.whiteboard-footnote{margin:0;color:#6c8375;font-size:10px;line-height:1.4}
 @media(max-width:520px){.call-whiteboard-panel{inset:8px;padding:10px;border-radius:18px;gap:8px}.whiteboard-toolbar{gap:5px}.whiteboard-toolbar>button{min-width:32px;height:33px;padding:0 6px}.whiteboard-toolbar label{font-size:10px}.whiteboard-toolbar select{max-width:82px}.whiteboard-footnote{font-size:9px}}
 @media(prefers-color-scheme:dark){.call-whiteboard-panel{background:rgba(18,34,25,.98);color:#eef8f1}.whiteboard-header small,.whiteboard-toolbar label,.whiteboard-footnote{color:#a8c3b1}.whiteboard-header button{background:#263d2f;color:#eef8f1}.whiteboard-toolbar>button,.whiteboard-toolbar select{background:#203629;border-color:#365342;color:#e8f5eb}.whiteboard-toolbar>button.active{background:#175d40;border-color:#36b782;color:#fff}}
+
+
+/* Approved Video Call HUD: live network quality + glass particle atmosphere. */
+.call-panel-premium{
+  background:
+    radial-gradient(circle at 16% 18%,rgba(106,255,205,.12) 0 1px,transparent 2px),
+    radial-gradient(circle at 78% 24%,rgba(180,255,230,.16) 0 1px,transparent 2px),
+    radial-gradient(circle at 62% 72%,rgba(95,216,255,.12) 0 1.5px,transparent 2.5px),
+    radial-gradient(circle at 28% 83%,rgba(180,255,230,.12) 0 1px,transparent 2px),
+    radial-gradient(ellipse at 50% 36%,rgba(37,194,139,.19),transparent 38%),
+    linear-gradient(155deg,#10231b 0%,#08130f 58%,#10251d 100%);
+  background-size:180px 220px,240px 260px,210px 250px,280px 230px,auto,auto;
+}
+.call-hud-right{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.call-network-hud{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:8px 11px;border:1px solid rgba(255,255,255,.12);border-radius:99px;background:rgba(255,255,255,.07);color:rgba(238,255,246,.82);font-size:10px;font-weight:750;white-space:nowrap;backdrop-filter:blur(18px)}
+.call-network-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#9aa9a1;box-shadow:0 0 10px currentColor}
+.call-network-hud[data-quality="excellent"] .call-network-dot,.call-network-hud[data-quality="good"] .call-network-dot{background:#48d99b;color:#48d99b}
+.call-network-hud[data-quality="poor"] .call-network-dot{background:#f3bd55;color:#f3bd55}
+.call-network-hud[data-quality="lost"] .call-network-dot{background:#ff6874;color:#ff6874}
+.call-network-hud[data-quality="unknown"] .call-network-dot{background:#9aa9a1;color:#9aa9a1}
+.call-panel-premium:has(.call-remote-video) .call-network-hud,.call-panel-premium:has(.call-screen-share-video) .call-network-hud{background:rgba(7,18,13,.62);border-color:rgba(255,255,255,.17)}
+@media(max-width:420px){.call-screen-top{align-items:flex-start}.call-hud-right{flex-wrap:wrap}.call-network-hud,.call-security-label{font-size:9px;padding:7px 9px;min-height:31px}}
+@media(prefers-reduced-motion:reduce){.call-panel-premium{background-size:auto}}
