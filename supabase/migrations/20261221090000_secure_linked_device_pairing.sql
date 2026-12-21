@@ -26,7 +26,7 @@ create table if not exists public.device_pairing_requests (
   browser text,
   platform text,
   status text not null default 'pending'
-    check (status in ('pending','approved','completed','cancelled','expired')),
+    check (status in ('pending','approved','completing','completed','cancelled','expired')),
   approved_by uuid references auth.users(id) on delete cascade,
   device_id uuid references public.linked_devices(id) on delete set null,
   created_at timestamptz not null default now(),
