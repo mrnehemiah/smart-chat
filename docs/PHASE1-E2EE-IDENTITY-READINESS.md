@@ -16,11 +16,11 @@ Repository: mrnehemiah/smart-chat
 ## Production deployment observations
 
 Read-only inspection of Supabase project sbgppsuvajxvphuuzgbh on 2026-12-21 found:
-- The production migration list does not contain the E2EE linked-device key metadata or primary-device key-directory migrations.
-- The original migration filenames collided with an existing repository migration version. A source-only follow-up renames them to unique ordered versions `20261221120000` (linked-device public keys) and `20261221120100` (primary-device key directory). These corrected migrations are still not applied to production.
-- Edge Function linked-device-pair is ACTIVE at deployed version 1 with verify_jwt=false. The function source contains its own signed-in-user validation, but deployed source parity with GitHub main has not yet been verified.
-- Therefore the GitHub migrations and current main-branch function source must not be assumed deployed.
-- No production migration or function deployment is authorized by this audit.
+- The linked-device public-key metadata and primary-device key-directory migrations were successfully applied to production in dependency order. Supabase recorded them as `20261221083219` (`add_linked_device_e2ee_public_keys`) and `20261221083224` (`add_primary_e2ee_device_keys_and_directory`).
+- Production verification confirmed the primary key table exists with RLS enabled; `anon` and `authenticated` cannot select from it; only `service_role` can access it.
+- Both registration RPCs are executable by `service_role` only; `anon` and `authenticated` cannot execute them.
+- Edge Function `linked-device-pair` is ACTIVE at version 2 with `verify_jwt=false`. It performs its own Supabase Auth user validation for account-specific actions; public pairing start/poll/complete use short-lived proof material and rate limits.
+- Production deployment is complete for this identity-directory foundation only. It does not implement encrypted chat sessions or make messages E2EE.
 
 ## Phase 1 remaining work
 
@@ -30,8 +30,8 @@ Read-only inspection of Supabase project sbgppsuvajxvphuuzgbh on 2026-12-21 foun
 - Do not implement a custom ratchet, key agreement, signed-prekey scheme, or one-time-prekey scheme.
 
 ### P2. Authenticated device identity lifecycle
-- Verify deployed migration and Edge Function parity.
-- Review corrected migrations `20261221120000` then `20261221120100`; apply only after separate explicit production approval.
+- Keep migration history and deployed Edge Function version under regression monitoring.
+- Run authenticated multi-account tests for registration, directory authorization, duplicate registration, changed-key rejection, revoked-device rejection, and cross-account attempts.
 - Add safe key rotation/recovery semantics; preserve first-write-wins until a verified recovery flow exists.
 - Ensure device revocation prevents future key-directory publication and future session use.
 - Test primary and linked device registration, duplicate registration, changed-key rejection, revoked-device rejection, and cross-account attempts.

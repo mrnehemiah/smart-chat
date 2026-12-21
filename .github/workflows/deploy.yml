@@ -2,6 +2,8 @@ name: Deploy Smart Chat
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +21,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Node.js for isolated E2EE lab
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Build isolated E2EE lab
+        working-directory: e2ee-prototype
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          test -s dist/index.html
+          rm -rf node_modules
       - name: Validate files
         run: |
           test -s index.html
@@ -44,11 +57,14 @@ jobs:
           node --input-type=module --check < events.js
           node --input-type=module --check < devices.js
       - name: Configure Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
       - name: Upload site
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
       - name: Deploy
+        if: github.event_name != 'pull_request'
         id: deployment
         uses: actions/deploy-pages@v4
