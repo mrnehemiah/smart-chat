@@ -207,7 +207,7 @@
 .call-chat-reply.hidden{display:none}
 .call-chat-reply button{border:0;background:transparent;color:#fff;font-size:18px}
 .call-chat-form{display:flex;align-items:flex-end;gap:7px;padding:10px;border-top:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.12)}
-.call-chat-form textarea{flex:1;min-width:0;max-height:90px;resize:none;padding:10px 11px;border:1px solid rgba(255,255,255,.12);border-radius:14px;outline:none;background:rgba(255,255,255,.09);color:#fff;font:12px/1.4 inherit}
+.call-chat-form textarea{flex:1;min-width:0;max-height:90px;resize:none;padding:10px 11px;border:1px solid rgba(255,255,255,.12);border-radius:14px;outline:none;background:rgba(255,255,255,.09);color:#fff;font-size:12px;line-height:1.4;font-family:inherit}
 .call-chat-form textarea::placeholder{color:rgba(231,249,238,.45)}
 .call-chat-form>button{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font-size:19px}
 .call-chat-form>button[type="submit"]{background:linear-gradient(145deg,#37dfa0,#07895b);border:0}
