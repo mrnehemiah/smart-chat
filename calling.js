@@ -234,6 +234,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     setNetworkQuality(room.localParticipant.connectionQuality);
     await room.localParticipant.setMicrophoneEnabled(true);
     micEnabled = true;
+    await refreshAudioOutputs();
     if (type === "video") {
       await room.localParticipant.setCameraEnabled(true);
       cameraEnabled = true;
