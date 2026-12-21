@@ -177,7 +177,7 @@
 .call-reaction-panel button:active{transform:scale(.88);background:rgba(72,217,155,.2)}
 .call-reaction-panel button:focus-visible{outline:3px solid #62e8b2;outline-offset:2px}
 .call-reaction-floats{position:absolute;z-index:9;inset:0;overflow:hidden;pointer-events:none}
-.call-reaction-bubble{position:absolute;left:calc(35% + (var(--reaction-index,0) * 8%));bottom:24%;display:grid;place-items:center;width:62px;height:62px;border:1px solid rgba(255,255,255,.24);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.08));box-shadow:0 12px 34px rgba(0,0,0,.24),inset 0 1px 1px rgba(255,255,255,.35);font-size:38px;backdrop-filter:blur(18px);animation:call-reaction-float 2.2s cubic-bezier(.2,.7,.25,1) forwards}
+.call-reaction-bubble{position:absolute;left:35%;bottom:24%;display:grid;place-items:center;width:62px;height:62px;border:1px solid rgba(255,255,255,.24);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.08));box-shadow:0 12px 34px rgba(0,0,0,.24),inset 0 1px 1px rgba(255,255,255,.35);font-size:38px;backdrop-filter:blur(18px);animation:call-reaction-float 2.2s cubic-bezier(.2,.7,.25,1) forwards}
 .call-reaction-bubble:nth-child(2n){left:58%;animation-delay:80ms}
 .call-reaction-bubble:nth-child(3n){left:24%;animation-delay:140ms}
 @keyframes call-reaction-float{0%{opacity:0;transform:translate3d(0,30px,0) scale(.55) rotate(-10deg)}15%{opacity:1;transform:translate3d(0,0,0) scale(1.08) rotate(4deg)}70%{opacity:1;transform:translate3d(12px,-115px,0) scale(1) rotate(-3deg)}100%{opacity:0;transform:translate3d(-8px,-190px,0) scale(.78) rotate(8deg)}}
