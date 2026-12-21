@@ -45,6 +45,12 @@ export function initCalling({ supabase, conversationId, userId }) {
   const callChatReply = $("#call-chat-reply");
   const callChatReplyText = $("#call-chat-reply-text");
   const callChatReplyCancel = $("#call-chat-reply-cancel");
+  const participantsToggle = $("#call-participants-toggle");
+  const participantsPanel = $("#call-participants-panel");
+  const participantsClose = $("#call-participants-close");
+  const participantsList = $("#call-participants-list");
+  const participantsCount = $("#call-participants-count");
+  const raiseHandButton = $("#call-raise-hand");
   const micActivity = $("#call-mic-activity");
 
   let room = null;
@@ -65,6 +71,8 @@ export function initCalling({ supabase, conversationId, userId }) {
   let subscription = null;
   let callChatChannel = null;
   let callChatReplyTo = null;
+  const handRaisedBy = new Map();
+  let localHandRaised = false;
 
   function syncCallAvatar() {
     const image = $("#call-avatar-image");
@@ -146,6 +154,9 @@ export function initCalling({ supabase, conversationId, userId }) {
       showCallReaction(emoji, "Wewe");
       reactionPanel?.classList.add("hidden");
     closeCallChat();
+    closeCallParticipants();
+    handRaisedBy.clear();
+    localHandRaised = false;
     setCallChatReply(null);
     if (callChatChannel) { supabase.removeChannel(callChatChannel); callChatChannel = null; }
       reactionToggle?.setAttribute("aria-expanded", "false");
@@ -312,6 +323,58 @@ export function initCalling({ supabase, conversationId, userId }) {
       callChatFile.value = "";
     }
   }
+  function renderCallParticipants() {
+    if (!room || !participantsList) return;
+    const people = [room.localParticipant, ...room.remoteParticipants.values()];
+    if (participantsCount) participantsCount.textContent = people.length + " wameunganishwa";
+    participantsList.replaceChildren();
+    for (const participant of people) {
+      const isLocal = participant.identity === room.localParticipant.identity;
+      const isHost = participant.identity === activeSession?.created_by || (isLocal && activeSession?.created_by === userId);
+      const row = document.createElement("div");
+      row.className = "call-participant-row";
+      const avatar = document.createElement("span");
+      avatar.className = "call-participant-avatar";
+      avatar.textContent = (participant.name || participant.identity || "?").slice(0, 1).toUpperCase();
+      const info = document.createElement("span");
+      info.className = "call-participant-info";
+      const name = document.createElement("strong");
+      name.textContent = (isLocal ? "Wewe" : participant.name || participant.identity) + (handRaisedBy.get(participant.identity) ? " ✋" : "");
+      const role = document.createElement("small");
+      role.textContent = isHost ? "Host" : isLocal ? "Mshiriki" : "Amejiunga";
+      info.append(name, role);
+      row.append(avatar, info);
+      participantsList.append(row);
+    }
+    raiseHandButton?.setAttribute("aria-pressed", String(localHandRaised));
+    if (raiseHandButton) raiseHandButton.textContent = localHandRaised ? "✋ Shusha mkono" : "✋ Inua mkono";
+  }
+  async function toggleRaiseHand() {
+    if (!room) return;
+    localHandRaised = !localHandRaised;
+    handRaisedBy.set(room.localParticipant.identity, localHandRaised);
+    renderCallParticipants();
+    try {
+      await room.localParticipant.publishData(
+        new TextEncoder().encode(JSON.stringify({ app: "smartchat-call-hand", raised: localHandRaised })),
+        { reliable: true }
+      );
+    } catch (error) {
+      localHandRaised = !localHandRaised;
+      handRaisedBy.set(room.localParticipant.identity, localHandRaised);
+      renderCallParticipants();
+      setStatus("Hali ya mkono haikutumwa.");
+    }
+  }
+  function openCallParticipants() {
+    participantsPanel?.classList.remove("hidden");
+    participantsToggle?.setAttribute("aria-expanded", "true");
+    renderCallParticipants();
+  }
+  function closeCallParticipants() {
+    participantsPanel?.classList.add("hidden");
+    participantsToggle?.setAttribute("aria-expanded", "false");
+  }
   function setStatus(message) { if (status) status.textContent = message; }
   function setNetworkQuality(quality) {
     if (!networkHud || !networkLabel) return;
@@ -472,8 +535,9 @@ export function initCalling({ supabase, conversationId, userId }) {
     room.on(RoomEvent.ConnectionQualityChanged, (quality, participant) => {
       if (participant?.identity === room?.localParticipant?.identity) setNetworkQuality(quality);
     });
-    room.on(RoomEvent.DataReceived, (payload, participant) => { try { const packet=JSON.parse(new TextDecoder().decode(payload)); if(packet.app==="smartchat-call-reaction"){showCallReaction(packet.emoji, participant?.name || "Mshiriki");return;} if(packet.app==="zune-whiteboard-packet"){applyBoardEvent(JSON.parse(packet.json));return;} if(packet.app==="zune-whiteboard-chunk"&&packet.transferId&&Number.isInteger(packet.index)&&Number.isInteger(packet.total)){let transfer=boardTransfers.get(packet.transferId);if(!transfer){transfer={parts:new Array(packet.total),received:0};boardTransfers.set(packet.transferId,transfer);}if(!transfer.parts[packet.index]){transfer.parts[packet.index]=packet.chunk;transfer.received++;}if(transfer.received===transfer.parts.length){boardTransfers.delete(packet.transferId);applyBoardEvent(JSON.parse(transfer.parts.join("")));}} } catch (error) { console.warn("Invalid call data event:", error); } });
-    room.on(RoomEvent.ParticipantConnected, (participant) => { publishBoardEvent({type:"snapshot",operations:boardOperations},participant.identity); });
+    room.on(RoomEvent.DataReceived, (payload, participant) => { try { const packet=JSON.parse(new TextDecoder().decode(payload)); if(packet.app==="smartchat-call-reaction"){showCallReaction(packet.emoji, participant?.name || "Mshiriki");return;} if(packet.app==="smartchat-call-hand"&&participant?.identity){handRaisedBy.set(participant.identity,Boolean(packet.raised));renderCallParticipants();return;} if(packet.app==="zune-whiteboard-packet"){applyBoardEvent(JSON.parse(packet.json));return;} if(packet.app==="zune-whiteboard-chunk"&&packet.transferId&&Number.isInteger(packet.index)&&Number.isInteger(packet.total)){let transfer=boardTransfers.get(packet.transferId);if(!transfer){transfer={parts:new Array(packet.total),received:0};boardTransfers.set(packet.transferId,transfer);}if(!transfer.parts[packet.index]){transfer.parts[packet.index]=packet.chunk;transfer.received++;}if(transfer.received===transfer.parts.length){boardTransfers.delete(packet.transferId);applyBoardEvent(JSON.parse(transfer.parts.join("")));}} } catch (error) { console.warn("Invalid call data event:", error); } });
+    room.on(RoomEvent.ParticipantConnected, (participant) => { publishBoardEvent({type:"snapshot",operations:boardOperations},participant.identity); renderCallParticipants(); });
+    room.on(RoomEvent.ParticipantDisconnected, renderCallParticipants);
     room.on(RoomEvent.Reconnected, () => { publishBoardEvent({type:"snapshot",operations:boardOperations}); });
     room.on(RoomEvent.TrackUnsubscribed, (track) => track.detach().forEach((element) => element.remove()));
     room.on(RoomEvent.LocalTrackUnpublished, (publication) => {
@@ -506,6 +570,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     }
     activeSession = session;
     activeType = type;
+    renderCallParticipants();
     setupWhiteboard(); whiteboardButton?.classList.remove("hidden");
     title.textContent = type === "video" ? "Simu ya video" : "Simu ya sauti";
     setStatus("Umeunganishwa. Subiri mshiriki mwingine…");
@@ -693,6 +758,9 @@ export function initCalling({ supabase, conversationId, userId }) {
   hangupButton?.addEventListener("click", () => cleanup(true));
   noiseCancelButton?.addEventListener("click", toggleNoiseCancellation);
   callChatToggle?.addEventListener("click", openCallChat);
+  participantsToggle?.addEventListener("click", openCallParticipants);
+  participantsClose?.addEventListener("click", closeCallParticipants);
+  raiseHandButton?.addEventListener("click", toggleRaiseHand);
   callChatClose?.addEventListener("click", closeCallChat);
   callChatForm?.addEventListener("submit", sendCallChatMessage);
   callChatAttach?.addEventListener("click", () => callChatFile?.click());
