@@ -63,6 +63,8 @@ Implemented in this branch (code committed; runtime/device validation still pend
 - Sticky notes added to the shared whiteboard operation model and drawing renderer.
 - Cache-busting versions updated for the call CSS and calling module so clients fetch the new code.
 
+CI validation: PASS on GitHub Actions run `50767672098` for the PR head. The E2EE lab build and repository `Validate files` step passed, including `node --input-type=module --check < calling.js`. This validates the syntax/build checks only; it is not a live device or production deployment test.
+
 Not yet implemented/verified:
 - Advanced participant/host moderation and waiting room.
 - In-call rich chat and reactions.
