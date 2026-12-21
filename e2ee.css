@@ -15,3 +15,5 @@
 .e2ee-directory-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
 .e2ee-directory-actions button{white-space:nowrap}
 @media(max-width:420px){.e2ee-directory-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.e2ee-directory-actions button{width:100%}}
+
+.e2ee-lab-link{display:inline-block;margin-top:14px;padding:11px 15px;border-radius:12px;background:linear-gradient(135deg,#28a878,#146a4d);color:#fff;text-decoration:none;font-size:13px;font-weight:750}
