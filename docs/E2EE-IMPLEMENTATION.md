@@ -98,3 +98,11 @@ This branch is isolated from production. No production Supabase schema, RLS, Sto
 - The E2EE page displays the directory and allows copying public keys. Directory visibility does not authenticate a key: users must compare the complete fingerprint through an independent trusted channel.
 - This is a public-key directory foundation, not secure key agreement, session setup, message encryption, or automatic contact verification. Group-member directory lookup is intentionally excluded.
 - Migration 20261221110000 depends on migration 20261221100000 from PR #118, which adds the linked-device public-key columns. Apply migrations in timestamp order only after both are reviewed and explicitly approved. Migration and Edge Function updates are in PR review only. No production schema migration or function deployment has been applied.
+
+
+## Account- and device-bound local key verification (prepared)
+
+- Contact-directory entries now offer a Verify key action that loads the exact public key together with its server-derived Account ID and stable Device ID into the existing fingerprint-check flow.
+- A primary device is identified locally as `primary:<account-id>`; linked devices use their server-issued linked-device UUID. The user must still compare the complete fingerprint through a separate trusted channel and explicitly confirm before saving.
+- Local trust records now retain Account ID and Device ID alongside the public key and fingerprint. When a different fingerprint is presented for the same account/device pair, saving is blocked and a security warning is shown. Legacy manually pasted keys without account/device binding retain the label-based warning.
+- Trust remains local to this browser profile. This does not authenticate the contact's real-world identity, synchronize trust across devices, enforce trust during chat sending, or encrypt messages. No Supabase schema, RLS, Auth, Storage, Edge Function, secret, or production configuration changes are included.
