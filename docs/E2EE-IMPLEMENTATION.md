@@ -85,6 +85,6 @@ This branch is isolated from production. No production Supabase schema, RLS, Sto
 
 - A migration adds public E2EE key metadata columns to `linked_devices`. Private keys remain on clients and are never uploaded.
 - The `linked-device-pair` Edge Function adds an authenticated `register_e2ee_key` action. It requires a signed-in user, verifies that the target linked device belongs to that account and is not revoked, imports the submitted SPKI key as ECDSA P-256, and computes the SHA-256 fingerprint server-side.
-- The endpoint stores only the public SPKI key, algorithm, fingerprint, and update timestamp. It refuses to silently replace a previously registered fingerprint. It does not distribute keys, authenticate contacts, or encrypt messages.
+- The endpoint stores only the public SPKI key, algorithm, fingerprint, and update timestamp. A service-role-only database RPC performs the update atomically and refuses to silently replace a previously registered fingerprint, including concurrent registration attempts. It does not distribute keys, authenticate contacts, or encrypt messages.
 - This foundation currently covers already-registered linked devices. The E2EE page now attempts registration for an already-linked device and reports the result. Primary-device registration, key-directory reads limited to shared conversations, and key-change notifications remain pending.
 - Migration and Edge Function changes are prepared in this branch only. They have not been applied to production Supabase or deployed.
