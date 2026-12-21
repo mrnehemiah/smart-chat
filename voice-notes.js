@@ -32,7 +32,7 @@ async function uploadAndSend(blob){
  let uploadedPath=null,ctx=null;
  try{
   ctx=await getChatContext();const{data:{user:u},error:authError}=await ctx.supabase.auth.getUser();if(authError||!u||u.id!==ctx.userId)throw new Error("Akaunti ya chat haijathibitishwa. Ingia tena.");
-  const mime=blob.type||"audio/webm",ext=mime.includes("ogg")?"ogg":mime.includes("mp4")?"m4a":"webm",key=crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2),path=ctx.conversationId+"/"+u.id+"/"+key+"."+ext;
+  const mime=blob.type||"audio/webm",ext=mime.includes("ogg")?"ogg":mime.includes("mp4")?"m4a":"webm",key=crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2),path=u.id+"/"+ctx.conversationId+"/"+key+"."+ext;
   const{error:uploadError}=await ctx.supabase.storage.from("chat-media").upload(path,blob,{contentType:mime,upsert:false,cacheControl:"3600"});if(uploadError)throw uploadError;uploadedPath=path;
   const{error:insertError}=await ctx.supabase.from("messages").insert({conversation_id:ctx.conversationId,sender_id:u.id,message_type:"audio",media_path:path,media_name:"Voice message",media_mime_type:mime});if(insertError)throw insertError;
   resetPanel();
