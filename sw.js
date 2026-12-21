@@ -1,6 +1,6 @@
-const CACHE="smart-chat-calling-v51";
+const CACHE="smart-chat-calling-v52";
 const FILES=["./","./index.html","./signup.html","./home.html","./communities.html","./community-room.html","./communities.js?v=3","./community-room.js?v=5","./community.css?v=4","./groups.html","./groups.js?v=1","./groups.css?v=2","./home.js?v=8","./style.css?v=37",
-"./app-theme.css?v=1","./navigation-3d.css?v=2","./icon-3d.css?v=1","./chat.html","./chat.js?v=17","./voice-notes.css?v=4","./voice-notes.js?v=4","./chat-screen.css?v=19","./calling.js?v=4","./call-screen.css?v=5","./app.js?v=5","./signup.js?v=2","./manifest.webmanifest","./profile.html?v=6","./profile.js?v=6","./profile-features.js?v=4","./settings.html?v=1","./settings.js?v=2","./status.html","./status.js?v=7","./calls.html","./calls.js?v=2","./calls.css?v=1"];
+"./app-theme.css?v=1","./navigation-3d.css?v=2","./icon-3d.css?v=1","./chat.html","./chat.js?v=17","./voice-notes.css?v=5","./voice-notes.js?v=5","./chat-screen.css?v=19","./calling.js?v=4","./call-screen.css?v=5","./app.js?v=5","./signup.js?v=2","./manifest.webmanifest","./profile.html?v=6","./profile.js?v=6","./profile-features.js?v=4","./settings.html?v=1","./settings.js?v=2","./status.html","./status.js?v=7","./calls.html","./calls.js?v=2","./calls.css?v=1"];
 const STATIC_ASSET=/\.(?:html|css|js|webmanifest|svg|png|jpe?g|webp|ico|woff2?)$/i;
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("smart-chat-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
