@@ -44,7 +44,6 @@ function account(){
  row("file","Request account information","Get a copy of your account information","account-info-request")+
  row("trash","Delete account","Permanently delete your Smart Chat account","account-delete",true)+'</div>'+
  '<p class="settings-error" id="settings-error" aria-live="polite"></p>');
-}
 
 if(document.body.dataset.page==="account")account();
 
