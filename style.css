@@ -1488,3 +1488,8 @@ body.home-body:has(.chat-shell){
 .account-setting-item button,.account-setting-item a{flex:0 0 auto;padding:8px 12px;border:1px solid #cfeadb;border-radius:11px;background:#effaf4;color:#08794f;font-size:10px;font-weight:850;text-decoration:none}
 .account-settings-section .settings-primary{width:100%;margin-top:8px}.account-danger-section{border-color:#f2dfdf}.account-danger-section h3{color:#a33b3b}.account-setting-item .danger-outline{border-color:#f0cccc;background:#fff6f6;color:#b42318}
 @media(max-width:380px){.account-settings-section{padding:12px}.account-setting-item{gap:6px}.account-setting-item button,.account-setting-item a{padding:8px 9px}}
+
+
+/* Clear, full-size gear for Settings in the home overflow menu */
+.home-more-menu .home-more-item .home-settings-icon{width:39px;height:39px;flex-basis:39px;padding:5px;stroke-width:1.8;stroke-linejoin:round;}
+.home-more-menu .home-more-item .home-settings-icon circle{fill:rgba(9,48,42,.45);stroke:#d4fff0;stroke-width:1.7;}
