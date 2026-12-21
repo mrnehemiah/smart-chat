@@ -267,6 +267,7 @@ function notifications(){
   if(key==="push"){$("#nt-enable-push").onclick=enablePush;$("#nt-refresh-push").onclick=managePushDevices;managePushDevices();}
  }
   async function showCustomOverrides(){
+  if(prefs.custom.enabled===false){open("Custom Notifications","Custom notifications are turned off",'<p class="nt-note">Turn on “Allow custom notifications” in the Custom Notifications preferences to manage individual conversations.</p><button type="button" class="nt-secondary" id="nt-custom-back">Back</button>');$("#nt-custom-back").onclick=showOverview;return;}
   open("Custom Notifications","Set separate notification behavior for each contact or group",
    '<div class="nt-section-head"><button type="button" class="nt-back" id="nt-back" aria-label="Back">‹</button><div><b>Contact & group alerts</b><small>Overrides are saved to your Smart Chat account.</small></div></div><p class="nt-note">Choose a conversation, then adjust its alert behavior. These settings override your general notification defaults.</p><div class="nt-field"><span>Contact or group</span><select id="nt-custom-conversation"><option value="">Loading conversations…</option></select></div><div id="nt-custom-editor"><p class="nt-note">Select a conversation to customize its notifications.</p></div><p class="settings-error" id="nt-error" aria-live="polite"></p>');
   $("#nt-back").onclick=showOverview;
@@ -295,6 +296,7 @@ function notifications(){
    select.innerHTML='<option value="">Choose a contact or group</option>'+options.map(x=>'<option value="'+esc(x.id)+'">'+(x.type==="group"?"Group · ":"Contact · ")+esc(x.label)+'</option>').join("");
    function draw(){
     const id=select.value,record=options.find(x=>x.id===id);if(!record){editor.innerHTML='<p class="nt-note">Select a conversation to customize its notifications.</p>';return;}
+    if((record.type==="group"&&prefs.custom.perGroup===false)||(record.type!=="group"&&prefs.custom.perContact===false)){editor.innerHTML='<p class="nt-note">Individual overrides for this conversation type are disabled in Custom Notifications.</p>';return;}
     const old=byId.get(id)||{},n=old.notifications||{};
     const checked=(key,fallback)=>((n[key]??fallback)?"checked":"");
     const chosen=(key,fallback)=>String(n[key]??fallback);
