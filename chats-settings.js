@@ -62,8 +62,68 @@ async function saveLabels(){const chat=selected("organization-chat");if(!chat)re
 function b64(bytes){let out="";for(let i=0;i<bytes.length;i+=0x8000)out+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(out)}
 function unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 async function derive(pass,salt){const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
-async function exportEncryptedBackup(){const pass=$("#backup-pass").value;if(pass.length<10)return say("Passphrase iwe na angalau herufi 10.");if(settings.backup.destination==="drive")return say("Google Drive haijaunganishwa. Tumia Local encrypted file hadi OAuth isetiwe.");say("Inaandaa backup ya chats…");try{const member=await sb.from("conversation_members").select("conversation_id,role,joined_at,archived_at").eq("user_id",user.id);if(member.error)throw member.error;const ids=member.data.map(x=>x.conversation_id);const [conv,msg]=await Promise.all([ids.length?sb.from("conversations").select("id,type,title,photo_url,created_at,last_message_at").in("id",ids):Promise.resolve({data:[],error:null}),ids.length?sb.from("messages").select("id,conversation_id,sender_id,message_type,body,media_path,media_name,media_mime_type,media_size_bytes,reply_to_id,forwarded_from_id,edited_at,deleted_at,created_at,expires_at").in("conversation_id",ids).order("created_at"):Promise.resolve({data:[],error:null})]);if(conv.error||msg.error)throw conv.error||msg.error;const mediaFiles=[];let mediaBytes=0;if(settings.backup.includeMedia){for(const m of (msg.data||[]).filter(x=>x.media_path)){const file=await sb.storage.from("chat-media").download(m.media_path);if(file.error)throw new Error("Media backup imeshindikana kwa "+m.media_name+": "+file.error.message);const buf=new Uint8Array(await file.data.arrayBuffer());mediaBytes+=buf.byteLength;if(mediaBytes>100*1024*1024)throw new Error("Backup media imezidi 100 MB. Gawa backup kwa sehemu.");mediaFiles.push({path:m.media_path,name:m.media_name,mimeType:m.media_mime_type,base64:b64(buf)});}}const packageData={format:"smartchat-full-backup-v1",createdAt:new Date().toISOString(),userId:user.id,settings,memberships:member.data,conversations:conv.data,messages:msg.data,mediaFiles,mediaIncluded:settings.backup.includeMedia};const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await derive(pass,salt),plain=new TextEncoder().encode(JSON.stringify(packageData)),cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,plain),payload={format:"SCBACKUP1",kdf:"PBKDF2-SHA256-310000",cipher:"AES-256-GCM",salt:b64(salt),iv:b64(iv),ciphertext:b64(new Uint8Array(cipher))};const blob=new Blob([JSON.stringify(payload)],{type:"application/octet-stream"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="smartchat-encrypted-backup.scbackup";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);settings.backup.lastBackupAt=new Date().toISOString();await persist();say("Encrypted backup imeundwa ikiwa na ujumbe, metadata na media ulizochagua.");}catch(e){console.error(e);say("Backup imeshindikana: "+e.message)}}
-async function restoreEncryptedBackup(){const f=$("#backup-file").files?.[0],pass=$("#backup-pass").value;if(!f||pass.length<10)return say("Chagua backup file na passphrase.");try{const p=JSON.parse(await f.text());if(p.format!=="SCBACKUP1"||p.cipher!=="AES-256-GCM")throw Error("Backup format si sahihi.");const key=await derive(pass,unb64(p.salt)),plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(p.iv)},key,unb64(p.ciphertext)),data=JSON.parse(new TextDecoder().decode(plain));if(data.format!=="smartchat-full-backup-v1"||data.userId!==user.id)throw Error("Backup si ya akaunti hii.");settings=merge(JSON.parse(JSON.stringify(defaults)),data.settings||{});await persist();say("Preferences zimerejeshwa. Kurejesha ujumbe kwenye live chats kunahitaji secure server restore function; data haijabadilishwa kwenye chats.");}catch(e){say("Restore imeshindikana: passphrase au faili si sahihi.")}}
+async function exportEncryptedBackup(){
+ const pass=$("#backup-pass").value;
+ if(pass.length<10)return say("Passphrase iwe na angalau herufi 10.");
+ if(settings.backup.destination==="drive")return say("Google Drive haijaunganishwa. Tumia Local encrypted file hadi OAuth isetiwe.");
+ say("Inaandaa backup ya chats…");
+ try{
+  let payload,signature=null;
+  const server=await sb.functions.invoke("chat-backup",{body:{action:"export"}});
+  if(!server.error&&server.data?.payload){payload=server.data.payload;signature=server.data.signature;}
+  else{
+   const member=await sb.from("conversation_members").select("conversation_id,role,joined_at,archived_at").eq("user_id",user.id);
+   if(member.error)throw member.error;
+   const ids=member.data.map(x=>x.conversation_id);
+   const [conv,msg]=await Promise.all([
+    ids.length?sb.from("conversations").select("id,type,title,photo_url,created_at,last_message_at").in("id",ids):Promise.resolve({data:[],error:null}),
+    ids.length?sb.from("messages").select("id,conversation_id,sender_id,message_type,body,media_path,media_name,media_mime_type,media_size_bytes,reply_to_id,forwarded_from_id,edited_at,deleted_at,created_at,expires_at").in("conversation_id",ids).order("created_at"):Promise.resolve({data:[],error:null})
+   ]);
+   if(conv.error||msg.error)throw conv.error||msg.error;
+   const mediaFiles=[];let mediaBytes=0;
+   if(settings.backup.includeMedia)for(const m of (msg.data||[]).filter(x=>x.media_path)){
+    const file=await sb.storage.from("chat-media").download(m.media_path);
+    if(file.error)throw new Error("Media backup imeshindikana kwa "+m.media_name+": "+file.error.message);
+    const bytes=new Uint8Array(await file.data.arrayBuffer());mediaBytes+=bytes.byteLength;
+    if(mediaBytes>100*1024*1024)throw new Error("Backup media imezidi 100 MB. Gawa backup kwa sehemu.");
+    mediaFiles.push({path:m.media_path,ownerUserId:m.sender_id,name:m.media_name,mimeType:m.media_mime_type,base64:b64(bytes)});
+   }
+   payload={format:"smartchat-full-backup-v1",createdAt:new Date().toISOString(),userId:user.id,memberships:member.data,conversations:conv.data,messages:msg.data,mediaFiles,mediaIncluded:settings.backup.includeMedia};
+  }
+  const packageData={format:"smartchat-encrypted-backup-v2",createdAt:new Date().toISOString(),userId:user.id,payload,signature,localSettings:settings};
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await derive(pass,salt);
+  const plain=new TextEncoder().encode(JSON.stringify(packageData));
+  const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,plain);
+  const encrypted={format:"SCBACKUP1",kdf:"PBKDF2-SHA256-310000",cipher:"AES-256-GCM",salt:b64(salt),iv:b64(iv),ciphertext:b64(new Uint8Array(cipher))};
+  const blob=new Blob([JSON.stringify(encrypted)],{type:"application/octet-stream"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="smartchat-encrypted-backup.scbackup";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  settings.backup.lastBackupAt=new Date().toISOString();await persist();
+  say(signature?"Encrypted full backup imeundwa na kusainiwa na server.":"Encrypted local export imeundwa. Live restore itapatikana baada ya Edge Function deployment.");
+ }catch(e){console.error(e);say("Backup imeshindikana: "+e.message)}
+}
+async function restoreEncryptedBackup(){
+ const f=$("#backup-file").files?.[0],pass=$("#backup-pass").value;
+ if(!f||pass.length<10)return say("Chagua backup file na passphrase.");
+ try{
+  const p=JSON.parse(await f.text());
+  if(p.format!=="SCBACKUP1"||p.cipher!=="AES-256-GCM")throw Error("Backup format si sahihi.");
+  const key=await derive(pass,unb64(p.salt)),plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(p.iv)},key,unb64(p.ciphertext));
+  const data=JSON.parse(new TextDecoder().decode(plain));
+  if(data.userId!==user.id)throw Error("Backup si ya akaunti hii.");
+  if(data.payload&&data.signature){
+   const restored=await sb.functions.invoke("chat-backup",{body:{action:"restore",payload:data.payload,signature:data.signature}});
+   if(restored.error)throw new Error(restored.error.message);
+   settings=merge(JSON.parse(JSON.stringify(defaults)),data.localSettings||data.payload.settings||{});
+   await persist();
+   say("Backup imerejesha "+(restored.data?.restoredMessages||0)+" ujumbe na "+(restored.data?.restoredMedia||0)+" media.");
+  }else if(data.format==="smartchat-full-backup-v1"){
+   settings=merge(JSON.parse(JSON.stringify(defaults)),data.settings||{});
+   await persist();
+   say("Preferences zimerejeshwa. Full live-chat restore inahitaji backup ya server iliyosainiwa.");
+  }else throw Error("Muundo wa backup haujulikani.");
+ }catch(e){console.error(e);say("Restore imeshindikana: "+e.message)}
+}
+
 document.querySelectorAll(".cs-card").forEach(b=>b.addEventListener("click",()=>open(b.dataset.panel)));
 $("#cs-panel-back").addEventListener("click",back);
 document.querySelectorAll(".cs-tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".cs-tabs button").forEach(x=>x.classList.toggle("active",x===b));const filter=b.dataset.filter;document.querySelectorAll(".cs-card").forEach(x=>x.hidden=filter!=="all"&&x.dataset.category!==filter)}));
