@@ -14,6 +14,8 @@ export function initCalling({ supabase, conversationId, userId }) {
   const hangupButton = $("#call-hangup");
   const micButton = $("#call-mic");
   const cameraButton = $("#call-camera");
+  const cameraSwitchButton = $("#call-camera-switch");
+  const audioOutputSelect = $("#call-audio-output");
   const screenShareButton = $("#call-screen-share");
   const whiteboardButton = $("#call-whiteboard");
   const whiteboardPanel = $("#call-whiteboard-panel");
@@ -35,6 +37,7 @@ export function initCalling({ supabase, conversationId, userId }) {
   let incomingSession = null;
   let micEnabled = true;
   let cameraEnabled = false;
+  let cameraDevices = [];
   let screenShareEnabled = false;
   let whiteboardOpen = false, boardTool = "pen", boardColor = "#16865b", boardWidth = 4;
   let boardOperations = [], boardRedo = [], activeStroke = null, boardSequence = 0;
@@ -137,6 +140,74 @@ export function initCalling({ supabase, conversationId, userId }) {
   function setupWhiteboard(){if(!whiteboardCanvas||whiteboardCanvas.dataset.ready)return;whiteboardCanvas.dataset.ready="true";whiteboardCanvas.addEventListener("pointerdown",startBoardStroke);whiteboardCanvas.addEventListener("pointermove",moveBoardStroke);whiteboardCanvas.addEventListener("pointerup",finishBoardStroke);whiteboardCanvas.addEventListener("pointercancel",finishBoardStroke);whiteboardPanel?.querySelectorAll("[data-board-tool]").forEach(b=>b.addEventListener("click",()=>{boardTool=b.dataset.boardTool;whiteboardPanel.querySelectorAll("[data-board-tool]").forEach(x=>x.classList.toggle("active",x===b));}));whiteboardPanel?.querySelector("#board-color")?.addEventListener("input",e=>boardColor=e.target.value);whiteboardPanel?.querySelector("#board-width")?.addEventListener("change",e=>boardWidth=Number(e.target.value)||4);whiteboardPanel?.querySelector("#board-undo")?.addEventListener("click",undoBoard);whiteboardPanel?.querySelector("#board-redo")?.addEventListener("click",redoBoard);whiteboardPanel?.querySelector("#board-clear")?.addEventListener("click",clearBoard);whiteboardPanel?.querySelector("#board-export")?.addEventListener("click",()=>{redrawBoard();const a=document.createElement("a");a.download="zune-smartchat-whiteboard.png";a.href=whiteboardCanvas.toDataURL("image/png");a.click();});whiteboardPanel?.querySelector("#board-close")?.addEventListener("click",()=>setWhiteboardOpen(false));window.addEventListener("resize",()=>{if(whiteboardOpen)redrawBoard();});}
 
 
+  async function refreshAudioOutputs() {
+    if (!audioOutputSelect || !navigator.mediaDevices?.enumerateDevices) return;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const outputs = devices.filter(device => device.kind === "audiooutput");
+      audioOutputSelect.replaceChildren(new Option("Sauti", ""));
+      if (outputs.length < 2 || typeof room?.switchActiveDevice !== "function") {
+        audioOutputSelect.classList.add("hidden");
+        return;
+      }
+      for (const device of outputs) {
+        const option = new Option(device.label || "Kifaa cha sauti", device.deviceId);
+        audioOutputSelect.add(option);
+      }
+      audioOutputSelect.classList.remove("hidden");
+    } catch (error) {
+      audioOutputSelect.classList.add("hidden");
+      console.warn("Audio output enumeration unavailable:", error);
+    }
+  }
+  async function switchCamera() {
+    if (!room || activeType !== "video") return;
+    if (typeof room.switchActiveDevice !== "function" || !navigator.mediaDevices?.enumerateDevices) {
+      setStatus("Kubadilisha kamera hakupatikani kwenye kifaa hiki.");
+      return;
+    }
+    try {
+      cameraSwitchButton.disabled = true;
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      cameraDevices = devices.filter(device => device.kind === "videoinput");
+      if (cameraDevices.length < 2) {
+        setStatus("Kifaa hiki kina kamera moja tu inayopatikana.");
+        return;
+      }
+      const publication = [...room.localParticipant.videoTrackPublications.values()]
+        .find(item => item.source === Track.Source.Camera && item.track);
+      const currentId = publication?.track?.mediaStreamTrack?.getSettings?.().deviceId;
+      const currentIndex = Math.max(0, cameraDevices.findIndex(device => device.deviceId === currentId));
+      const next = cameraDevices[(currentIndex + 1) % cameraDevices.length];
+      await room.switchActiveDevice("videoinput", next.deviceId);
+      localMedia?.replaceChildren();
+      const updated = [...room.localParticipant.videoTrackPublications.values()]
+        .find(item => item.source === Track.Source.Camera && item.track);
+      if (updated?.track) attachTrack(updated.track, room.localParticipant, true);
+      setStatus("Kamera imebadilishwa.");
+    } catch (error) {
+      setStatus("Imeshindikana kubadilisha kamera. Angalia ruhusa za kifaa.");
+      console.warn("Camera switch failed:", error);
+    } finally {
+      cameraSwitchButton.disabled = false;
+    }
+  }
+  async function selectAudioOutput() {
+    const deviceId = audioOutputSelect?.value;
+    if (!room || !deviceId) return;
+    if (typeof room.switchActiveDevice !== "function") {
+      setStatus("Kubadilisha kifaa cha sauti hakupatikani.");
+      return;
+    }
+    try {
+      await room.switchActiveDevice("audiooutput", deviceId);
+      setStatus("Kifaa cha kutoa sauti kimebadilishwa.");
+    } catch (error) {
+      setStatus("Kifaa hiki hakiwezi kutumika kutoa sauti kwenye kivinjari hiki.");
+      console.warn("Audio output switch failed:", error);
+    }
+  }
+
   async function connectToSession(session, type) {
     const tokenData = await getToken(session.id);
     room = new Room({ adaptiveStream: true, dynacast: true });
@@ -159,6 +230,7 @@ export function initCalling({ supabase, conversationId, userId }) {
       if (activeSession) setStatus("Muunganisho wa simu umekatika.");
     });
     await room.connect(tokenData.serverUrl, tokenData.token);
+    await refreshAudioOutputs();
     setNetworkQuality(room.localParticipant.connectionQuality);
     await room.localParticipant.setMicrophoneEnabled(true);
     micEnabled = true;
@@ -182,6 +254,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     setMode("active");
     show();
     cameraButton?.classList.toggle("hidden", type !== "video");
+    cameraSwitchButton?.classList.toggle("hidden", type !== "video");
     screenShareButton?.classList.toggle("hidden", type !== "video");
     syncScreenShareButton();
   }
@@ -267,6 +340,8 @@ export function initCalling({ supabase, conversationId, userId }) {
     screenShareEnabled = false;
     syncScreenShareButton();
     screenShareButton?.classList.add("hidden");
+    cameraSwitchButton?.classList.add("hidden");
+    if (audioOutputSelect) { audioOutputSelect.value = ""; audioOutputSelect.classList.add("hidden"); }
     whiteboardButton?.classList.add("hidden"); setWhiteboardOpen(false); boardOperations=[]; boardRedo=[]; activeStroke=null;
     clearMedia();
     hideCallNotification();
@@ -363,6 +438,8 @@ export function initCalling({ supabase, conversationId, userId }) {
   });
   screenShareButton?.addEventListener("click", toggleScreenShare);
   whiteboardButton?.addEventListener("click", () => { if (room) { setupWhiteboard(); setWhiteboardOpen(!whiteboardOpen); } });
+  cameraSwitchButton?.addEventListener("click", switchCamera);
+  audioOutputSelect?.addEventListener("change", selectAudioOutput);
   cameraButton?.addEventListener("click", async () => {
     if (!room || activeType !== "video") return;
     try {
