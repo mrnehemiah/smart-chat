@@ -193,7 +193,7 @@ async function startSecondaryPairing() {
   const started = await callPair({ action: "start", ...info, device_fingerprint_hash: fingerprint, pairing_secret_hash: pairingSecretHash });
   $("#secondary-pair").hidden = false;
   $("#link-modal").hidden = true;
-  $("#pair-code").textContent = started.code.replace(/(\d{4})(\d{4})(\d{4})/, "$1 $2 $3");
+  $("#pair-code").textContent = started.code.replace(/(\d{3})(\d{3})/, "$1 $2");
   const qr = JSON.stringify({ pair_id: started.pair_id, code: started.code });
   const QRCode = await import("https://esm.sh/qrcode@1.5.4");
   await QRCode.toCanvas($("#pair-qr"), qr, { width: 240, margin: 1, color: { dark: "#17382e", light: "#ffffff" } });
