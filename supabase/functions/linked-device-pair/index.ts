@@ -9,7 +9,7 @@ const anon = createClient(url, anonKey, { auth: { persistSession: false, autoRef
 const allowedOrigins = new Set(["https://mrnehemiah.github.io", "http://localhost:5500", "http://127.0.0.1:5500"]);
 function responseHeaders(req: Request) {
   const origin = req.headers.get("Origin") || "";
-  const headers = new Headers({ "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json", "Vary": "Origin" });
+  const headers = new Headers({ "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json", "Cache-Control": "no-store", "Vary": "Origin" });
   if (allowedOrigins.has(origin)) headers.set("Access-Control-Allow-Origin", origin);
   return headers;
 }
