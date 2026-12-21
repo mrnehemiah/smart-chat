@@ -79,3 +79,13 @@ body.home-body:has(.chat-shell){padding:0!important;align-items:stretch!importan
 .message-edit-actions button{border:1px solid rgba(151,206,199,.25);border-radius:10px;padding:7px 12px;background:rgba(20,43,52,.9);color:#e7f5f0;font:inherit;font-size:12px;font-weight:600}
 .message-edit-actions .save-edit{background:linear-gradient(145deg,#8af0cc,#31bd91);color:#06372b;border-color:transparent}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+
+.forward-target-list{display:grid;gap:8px;max-height:min(52vh,440px);overflow:auto;margin-top:12px}
+.forward-target{display:flex;align-items:center;gap:11px;width:100%;min-height:58px;padding:9px 12px;border:1px solid rgba(151,206,199,.18);border-radius:14px;background:rgba(16,43,52,.72);color:#edf8f5;text-align:left}
+.forward-target:disabled{opacity:.55;cursor:wait}
+.forward-target-avatar{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:rgba(101,223,189,.15);color:#8af0cc}
+.forward-target>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}
+.forward-target b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.forward-target small{color:#9bb1b8;font-size:11px}
+.forward-target>span:last-child{font-size:22px;color:#8af0cc}
+.forward-target:focus-visible{outline:2px solid #8af0cc;outline-offset:2px}
