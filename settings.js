@@ -249,10 +249,11 @@ function notifications(){
   document.querySelectorAll("[data-notify-open]").forEach(b=>b.onclick=()=>showSection(b.dataset.notifyOpen));
  }
  function showSection(section){
+  if(section==="custom"){showCustomOverrides();return;}
   const item=sections.find(x=>x[0]===section);if(!item)return;
   const [key,title,desc]=item;
   const rows=config[key].map(([name,label,type,options])=>field(name,label,type,get(key,name),options||[],key)).join("");
-  open(title,desc,'<div class="nt-section-head"><button type="button" class="nt-back" id="nt-back" aria-label="Back">‹</button><div><b>'+title+'</b><small>'+desc+'</small></div></div><div class="nt-fields">'+rows+'</div>'+(key==="vibration"?'<button type="button" class="nt-secondary" id="nt-test-vibration">Test vibration</button>':"")+(key==="sounds"?'<button type="button" class="nt-secondary" id="nt-test-sound">Preview tone</button>':"")+(key==="light"?'<div class="nt-light-preview" id="nt-light-preview">Notification light preview</div>':"")+(key==="push"?'<p class="nt-note">Kuruhusu browser notifications pekee hakuhakikishi push delivery. Push server, service worker na device token lazima viwe vimeunganishwa.</p><button type="button" class="nt-secondary" id="nt-request-push">Request notification permission</button>':"")+'<button type="button" class="settings-primary nt-save" id="nt-save">Save changes</button><button type="button" class="nt-reset" id="nt-reset">Reset this section</button><p class="settings-error" id="nt-error" aria-live="polite"></p>');
+  open(title,desc,'<div class="nt-section-head"><button type="button" class="nt-back" id="nt-back" aria-label="Back">‹</button><div><b>'+title+'</b><small>'+desc+'</small></div></div><div class="nt-fields">'+rows+'</div>'+(key==="vibration"?'<button type="button" class="nt-secondary" id="nt-test-vibration">Test vibration</button>':"")+(key==="sounds"?'<button type="button" class="nt-secondary" id="nt-test-sound">Preview tone</button>':"")+(key==="light"?'<div class="nt-light-preview" id="nt-light-preview">Notification light preview</div>':"")+(key==="push"?'<p class="nt-note">Enable this browser as a push device. Delivery becomes active after secure VAPID keys are configured on the Supabase server.</p><button type="button" class="nt-secondary" id="nt-enable-push">Enable push on this device</button><button type="button" class="nt-secondary" id="nt-refresh-push">Manage registered devices</button><div id="nt-push-devices"></div>':"")+'<button type="button" class="settings-primary nt-save" id="nt-save">Save changes</button><button type="button" class="nt-reset" id="nt-reset">Reset this section</button><p class="settings-error" id="nt-error" aria-live="polite"></p>');
   $("#nt-back").onclick=showOverview;
   document.querySelectorAll("[data-pref]").forEach(el=>{
    el.addEventListener("input",()=>{const v=el.type==="checkbox"?el.checked:el.type==="range"||el.type==="number"?Number(el.value):el.value;set(key,el.dataset.pref,v);const badge=document.querySelector('[data-range-for="'+el.id+'"]');if(badge)badge.textContent=el.value;if(key==="light"&&el.type==="color")$("#nt-light-preview").style.background=el.value;});
@@ -263,8 +264,88 @@ function notifications(){
   if(key==="vibration")$("#nt-test-vibration").onclick=()=>{if(navigator.vibrate)navigator.vibrate([80,50,80]);else $("#nt-error").textContent="Kifaa au browser hii haiungi mkono vibration API."};
   if(key==="sounds")$("#nt-test-sound").onclick=()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error();const ctx=new C(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=660;gain.gain.value=Math.max(.02,Number(prefs.sounds.volume||75)/500);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.18);osc.onended=()=>ctx.close()}catch(e){$("#nt-error").textContent="Tone preview haipatikani kwenye browser hii."}};
   if(key==="light")$("#nt-light-preview").style.background=prefs.light.messageColor;
-  if(key==="push")$("#nt-request-push").onclick=async()=>{if(!("Notification" in window)){$("#nt-error").textContent="Browser hii haiungi mkono web notifications.";return}const permission=await Notification.requestPermission();$("#nt-error").textContent=permission==="granted"?"Ruhusa imetolewa. Push delivery bado inahitaji server subscription.":("Ruhusa ya notifications: "+permission)};
+  if(key==="push"){$("#nt-enable-push").onclick=enablePush;$("#nt-refresh-push").onclick=managePushDevices;managePushDevices();}
  }
+  async function showCustomOverrides(){
+  if(prefs.custom.enabled===false){open("Custom Notifications","Custom notifications are turned off",'<p class="nt-note">Turn on “Allow custom notifications” in the Custom Notifications preferences to manage individual conversations.</p><button type="button" class="nt-secondary" id="nt-custom-back">Back</button>');$("#nt-custom-back").onclick=showOverview;return;}
+  open("Custom Notifications","Set separate notification behavior for each contact or group",
+   '<div class="nt-section-head"><button type="button" class="nt-back" id="nt-back" aria-label="Back">‹</button><div><b>Contact & group alerts</b><small>Overrides are saved to your Smart Chat account.</small></div></div><p class="nt-note">Choose a conversation, then adjust its alert behavior. These settings override your general notification defaults.</p><div class="nt-field"><span>Contact or group</span><select id="nt-custom-conversation"><option value="">Loading conversations…</option></select></div><div id="nt-custom-editor"><p class="nt-note">Select a conversation to customize its notifications.</p></div><p class="settings-error" id="nt-error" aria-live="polite"></p>');
+  $("#nt-back").onclick=showOverview;
+  const select=$("#nt-custom-conversation"), editor=$("#nt-custom-editor"), error=$("#nt-error");
+  try{
+   const {data:members,error:memberError}=await sb.from("conversation_members").select("conversation_id").eq("user_id",user.id).limit(500);
+   if(memberError)throw memberError;
+   const ids=[...new Set((members||[]).map(x=>x.conversation_id).filter(Boolean))];
+   if(!ids.length){select.innerHTML='<option value="">No conversations yet</option>';return;}
+   const [{data:conversations,error:conversationError},{data:saved,error:savedError}]=await Promise.all([
+    sb.from("conversations").select("id,type,title").in("id",ids).order("updated_at",{ascending:false}).limit(500),
+    sb.from("chat_conversation_preferences").select("conversation_id,settings").eq("user_id",user.id).in("conversation_id",ids)
+   ]);
+   if(conversationError)throw conversationError;if(savedError)throw savedError;
+   const directIds=(conversations||[]).filter(x=>x.type==="direct").map(x=>x.id);
+   let names={};
+   if(directIds.length){
+    const {data:peers,error:peerError}=await sb.from("conversation_members").select("conversation_id,user_id").in("conversation_id",directIds).neq("user_id",user.id);
+    if(peerError)throw peerError;
+    const peerIds=[...new Set((peers||[]).map(x=>x.user_id))];
+    if(peerIds.length){const {data:profiles,error:profileError}=await sb.from("public_profiles").select("id,display_name,username").in("id",peerIds);if(profileError)throw profileError;for(const p of profiles||[])names[p.id]=p.display_name||p.username||"Contact";}
+    for(const p of peers||[])names[p.conversation_id]=names[p.user_id]||"Contact";
+   }
+   const byId=new Map((saved||[]).map(x=>[x.conversation_id,x.settings||{}]));
+   const options=(conversations||[]).map(c=>({id:c.id,label:c.type==="group"?(c.title||"Group"):(names[c.id]||"Contact"),type:c.type})).sort((a,b)=>a.label.localeCompare(b.label));
+   select.innerHTML='<option value="">Choose a contact or group</option>'+options.map(x=>'<option value="'+esc(x.id)+'">'+(x.type==="group"?"Group · ":"Contact · ")+esc(x.label)+'</option>').join("");
+   function draw(){
+    const id=select.value,record=options.find(x=>x.id===id);if(!record){editor.innerHTML='<p class="nt-note">Select a conversation to customize its notifications.</p>';return;}
+    if((record.type==="group"&&prefs.custom.perGroup===false)||(record.type!=="group"&&prefs.custom.perContact===false)){editor.innerHTML='<p class="nt-note">Individual overrides for this conversation type are disabled in Custom Notifications.</p>';return;}
+    const old=byId.get(id)||{},n=old.notifications||{};
+    const checked=(key,fallback)=>((n[key]??fallback)?"checked":"");
+    const chosen=(key,fallback)=>String(n[key]??fallback);
+    editor.innerHTML='<div class="nt-fields">'+
+     '<label class="nt-setting-row"><span>Enable notifications</span><input type="checkbox" id="nt-override-enabled" '+checked("enabled",true)+'><i class="nt-switch"></i></label>'+
+     '<label class="nt-setting-row"><span>Mute this conversation</span><input type="checkbox" id="nt-override-muted" '+checked("muted",false)+'><i class="nt-switch"></i></label>'+
+     '<label class="nt-setting-row"><span>Show message preview</span><input type="checkbox" id="nt-override-preview" '+checked("preview",true)+'><i class="nt-switch"></i></label>'+
+     '<label class="nt-setting-row"><span>Vibration</span><input type="checkbox" id="nt-override-vibration" '+checked("vibration",true)+'><i class="nt-switch"></i></label>'+
+     '<label class="nt-field"><span>Notification tone</span><select id="nt-override-tone">'+["smart-pop","soft-pulse","classic","system"].map(v=>'<option value="'+v+'" '+(chosen("tone","system")===v?"selected":"")+'>'+({"smart-pop":"Smart Pop","soft-pulse":"Soft Pulse","classic":"Classic","system":"System default"}[v])+'</option>').join("")+'</select></label>'+
+     '<label class="nt-field"><span>Priority</span><select id="nt-override-priority">'+["high","normal","low"].map(v=>'<option value="'+v+'" '+(chosen("priority","normal")===v?"selected":"")+'>'+v.charAt(0).toUpperCase()+v.slice(1)+'</option>').join("")+'</select></label>'+
+     (record.type==="group"?'<label class="nt-setting-row"><span>Allow mentions when muted</span><input type="checkbox" id="nt-override-mentions" '+checked("allowMentions",true)+'><i class="nt-switch"></i></label>':"")+
+     '</div><button type="button" class="settings-primary nt-save" id="nt-custom-save">Save changes</button><button type="button" class="nt-reset" id="nt-custom-reset">Remove custom override</button>';
+    $("#nt-custom-save").onclick=async()=>{const b=$("#nt-custom-save");b.disabled=true;try{
+      const notifications={enabled:$("#nt-override-enabled").checked,muted:$("#nt-override-muted").checked,preview:$("#nt-override-preview").checked,vibration:$("#nt-override-vibration").checked,tone:$("#nt-override-tone").value,priority:$("#nt-override-priority").value};
+      const mentions=$("#nt-override-mentions");if(mentions)notifications.allowMentions=mentions.checked;
+      const settings={...old,notifications};
+      const {error:saveError}=await sb.from("chat_conversation_preferences").upsert({user_id:user.id,conversation_id:id,settings,updated_at:new Date().toISOString()},{onConflict:"user_id,conversation_id"});
+      if(saveError)throw saveError;byId.set(id,settings);msg("Custom notification preferences saved to your account.");
+    }catch(e){error.textContent=e.message||"Could not save these settings."}finally{b.disabled=false}};
+    $("#nt-custom-reset").onclick=async()=>{const b=$("#nt-custom-reset");b.disabled=true;try{const {error:deleteError}=await sb.from("chat_conversation_preferences").delete().eq("user_id",user.id).eq("conversation_id",id);if(deleteError)throw deleteError;byId.delete(id);draw();msg("Custom override removed.");}catch(e){error.textContent=e.message}finally{b.disabled=false}};
+   }
+   select.onchange=draw;
+  }catch(e){error.textContent=e.message||"Could not load conversations."}
+ }
+  async function enablePush(){
+   const error=$("#nt-error");
+   if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){error.textContent="This browser does not support web push notifications.";return}
+   try{
+    const {data:keyData,error:keyError}=await sb.functions.invoke("push-notifications",{body:{action:"public_key"}});
+    if(keyError)throw keyError;
+    if(!keyData?.public_key){error.textContent="Push server is not configured yet. VAPID public/private keys must be added securely to Supabase before a device can subscribe.";return}
+    const permission=await Notification.requestPermission();if(permission!=="granted"){error.textContent="Notification permission: "+permission;return}
+    const registration=await navigator.serviceWorker.register("./sw.js");
+    let subscription=await registration.pushManager.getSubscription();
+    if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeVapidKey(keyData.public_key)});
+    const {error:saveError}=await sb.functions.invoke("push-notifications",{body:{action:"subscribe",subscription:subscription.toJSON(),device_name:(navigator.userAgent||"Browser").slice(0,120)}});
+    if(saveError)throw saveError;
+    error.textContent="This device is subscribed for push notifications.";
+   }catch(e){error.textContent=e.message||"Could not enable push notifications."}
+  }
+  function decodeVapidKey(value){const padding="=".repeat((4-value.length%4)%4),base=(value+padding).replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(base),c=>c.charCodeAt(0))}
+  async function managePushDevices(){
+   const error=$("#nt-error"),list=$("#nt-push-devices");if(!list)return;
+   try{const {data,error:e}=await sb.functions.invoke("push-notifications",{body:{action:"list"}});if(e)throw e;
+    const items=data?.devices||[];list.innerHTML=items.length?items.map((d,i)=>'<div class="nt-setting-row"><span>'+(d.device_name?esc(d.device_name):"Browser device "+(i+1))+'<small class="nt-device-endpoint">'+esc(d.created_at||"")+'</small></span><button type="button" class="nt-secondary" data-push-remove="'+esc(d.endpoint_id)+'">Remove</button></div>').join(""):'<p class="nt-note">No push devices are registered.</p>';
+    list.querySelectorAll("[data-push-remove]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const {error:removeError}=await sb.functions.invoke("push-notifications",{body:{action:"unsubscribe",endpoint_id:b.dataset.pushRemove}});if(removeError)throw removeError;await managePushDevices()}catch(e){error.textContent=e.message}finally{b.disabled=false}});
+   }catch(e){error.textContent=e.message||"Could not load push devices."}
+  }
+
  loadCloud().finally(showOverview);
 }
 function security(){location.href="./security.html"}

@@ -712,6 +712,7 @@ export function initCalling({ supabase, conversationId, userId }) {
       const row = Array.isArray(data) ? data[0] : data;
       if (!row?.session_id) throw new Error("Seva haikurudisha taarifa za simu.");
       activeSession = { id: row.session_id, created_by: userId };
+      supabase.functions.invoke("push-notifications",{body:{action:"call",session_id:row.session_id}}).then(({error:pushError})=>{if(pushError)console.warn("Incoming call push dispatch unavailable:",pushError.message)}).catch(e=>console.warn("Incoming call push dispatch unavailable:",e));
       const { data: session, error: sessionError } = await supabase
         .from("call_sessions").select("id,call_type,status,room_name,created_by")
         .eq("id", row.session_id).single();
