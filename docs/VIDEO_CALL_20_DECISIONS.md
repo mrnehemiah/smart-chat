@@ -62,9 +62,11 @@ Implemented in this branch (code committed; runtime/device validation still pend
 - Real-time floating emoji reactions broadcast over the existing LiveKit data channel.
 - Sticky notes added to the shared whiteboard operation model and drawing renderer.
 - In-call chat panel reads the current conversation messages, sends text with reply references, and supports image/video/audio/file attachments through the existing `chat-media` bucket with signed playback URLs. It also supports a heart reaction through the existing `message_reactions` table.
+- Participant roster lists the connected LiveKit participants and synchronizes hand-raise state through the existing data channel. Host/co-host permissions, waiting room and moderator actions remain unimplemented.
+- Post-call summary shows call duration, unique participant count, last observed network quality and whether recording was enabled. Transcript and full recording analytics are not available yet.
 - Cache-busting versions updated for the call CSS and calling module so clients fetch the new code.
 
-CI validation: PASS on GitHub Actions run `50767989318` for the current implementation head. The E2EE lab build and repository `Validate files` step passed, including `node --input-type=module --check < calling.js`. This validates the syntax/build checks only; it is not a live device or production deployment test.
+CI validation: PASS on GitHub Actions run `50768327812` for the participant roster and post-call summary implementation. The E2EE lab build and repository `Validate files` step passed, including `node --input-type=module --check < calling.js`. This validates the syntax/build checks only; it is not a live device or production deployment test.
 
 Not yet implemented/verified:
 - Advanced participant/host moderation and waiting room.
