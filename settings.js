@@ -199,7 +199,7 @@ async function statusAndCloseFriends(){
 }
 
 function chats(){open("Chats","Customize your conversations",'<div class="settings-info-tile"><strong>Chat themes and wallpaper</strong><small>Conversation appearance options are being connected.</small></div><div class="settings-info-tile"><strong>Chat backup</strong><small>Encrypted backup needs its secure backup service before it can be enabled.</small></div><div class="settings-info-tile"><strong>Chat transfer and history</strong><small>Transfer tools will be available after device-to-device transfer is connected.</small></div>')}
-function avatar(){location.href="./profile.html"}
+function avatar(){location.href="./avatar.html"}
 function invite(){const url=location.origin+location.pathname.replace(/settings\.html$/,"signup.html");const data={title:"Join me on Smart Chat",text:"Let's connect on Smart Chat.",url};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url).then(()=>msg("Invite link copied."),()=>msg(url));else msg(url)}
 const actions={account:()=>location.href="./account.html",privacy,security,notifications,language,storage,help,about,chats,avatar,invite,statusAndCloseFriends,linkedDevices:()=>location.href="./devices.html"};
 document.querySelectorAll("[data-settings]").forEach(b=>b.addEventListener("click",()=>actions[b.dataset.settings]?.()));$("#settings-back").onclick=()=>{if(document.body.dataset.page==="account"){location.href="./settings.html"}else if(document.body.classList.contains("privacy-screen-active")&&$("#settings-title").textContent!=="Privacy"){privacy()}else{home()}};
