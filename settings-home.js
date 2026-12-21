@@ -30,7 +30,7 @@ const icons={
 "info":'<circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-8h.01"/>'
 };
 const root=document.querySelector(".settings-detail");if(!root)return;
-document.querySelectorAll(".settings-group").forEach(n=>n.remove());
+document.querySelectorAll(".settings-group").forEach(n=>n.hidden=true);
 const banner=document.querySelector(".settings-account-banner");
 const search=document.createElement("div");search.className="settings-search-wrap";search.innerHTML='<label class="settings-search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="settings-search" type="search" placeholder="Search settings" aria-label="Search settings"></label>';
 banner.insertAdjacentElement("afterend",search);
