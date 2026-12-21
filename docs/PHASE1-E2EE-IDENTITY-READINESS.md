@@ -16,7 +16,8 @@ Repository: mrnehemiah/smart-chat
 ## Production deployment observations
 
 Read-only inspection of Supabase project sbgppsuvajxvphuuzgbh on 2026-12-21 found:
-- The migration list does not contain 20261221100000 (linked-device E2EE key metadata) or 20261221110000 (primary-device key directory).
+- The production migration list does not contain the E2EE linked-device key metadata or primary-device key-directory migrations.
+- The original migration filenames collided with an existing repository migration version. A source-only follow-up renames them to unique ordered versions `20261221120000` (linked-device public keys) and `20261221120100` (primary-device key directory). These corrected migrations are still not applied to production.
 - Edge Function linked-device-pair is ACTIVE at deployed version 1 with verify_jwt=false. The function source contains its own signed-in-user validation, but deployed source parity with GitHub main has not yet been verified.
 - Therefore the GitHub migrations and current main-branch function source must not be assumed deployed.
 - No production migration or function deployment is authorized by this audit.
@@ -30,7 +31,7 @@ Read-only inspection of Supabase project sbgppsuvajxvphuuzgbh on 2026-12-21 foun
 
 ### P2. Authenticated device identity lifecycle
 - Verify deployed migration and Edge Function parity.
-- Apply reviewed migrations in timestamp order only after separate explicit production approval.
+- Review corrected migrations `20261221120000` then `20261221120100`; apply only after separate explicit production approval.
 - Add safe key rotation/recovery semantics; preserve first-write-wins until a verified recovery flow exists.
 - Ensure device revocation prevents future key-directory publication and future session use.
 - Test primary and linked device registration, duplicate registration, changed-key rejection, revoked-device rejection, and cross-account attempts.
