@@ -1,0 +1,35 @@
+/* WhatsApp-inspired Notifications settings for Smart Chat */
+.nt-intro{margin:0 0 10px;padding:13px 2px;color:#74847c;font-size:13px;line-height:1.5}
+.nt-menu-row{width:100%;min-height:72px;display:flex;align-items:center;gap:14px;padding:11px 2px;border:0;border-bottom:1px solid #edf1ee;background:#fff;color:#26382f;text-align:left;cursor:pointer}
+.nt-menu-row:last-of-type{border-bottom:0}
+.nt-menu-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:50%;background:#eaf7f0;color:#078b68;font-size:22px}
+.nt-menu-copy{display:grid;gap:4px;flex:1;min-width:0}
+.nt-menu-copy b{font-size:14px;font-weight:650}
+.nt-menu-copy small{color:#84938b;font-size:11.5px;line-height:1.35}
+.nt-chevron{color:#9ba9a1;font-size:25px;font-weight:300}
+.nt-footnote,.nt-note{margin:13px 2px;color:#87958e;font-size:11px;line-height:1.5}
+.nt-section-head{display:flex;align-items:center;gap:12px;margin:0 0 13px;padding:3px 0 14px;border-bottom:1px solid #eaf0ec}
+.nt-section-head>div{display:grid;gap:4px}
+.nt-section-head b{font-size:16px;color:#263b30}
+.nt-section-head small{font-size:11px;color:#87958e;line-height:1.4}
+.nt-back{width:38px;height:38px;flex:0 0 38px;border:0;border-radius:50%;background:#eaf7f0;color:#078b68;font-size:26px;cursor:pointer}
+.nt-fields{display:grid}
+.nt-setting-row{min-height:59px;display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid #edf1ee;color:#2e4037;font-size:13px}
+.nt-setting-row input{position:absolute;opacity:0;pointer-events:none}
+.nt-switch{position:relative;width:42px;height:24px;flex:0 0 42px;border-radius:20px;background:#cbd5cf;transition:background .18s}
+.nt-switch:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0002;transition:transform .18s}
+.nt-setting-row input:checked+.nt-switch{background:#20a36f}
+.nt-setting-row input:checked+.nt-switch:after{transform:translateX(18px)}
+.nt-setting-row input:focus-visible+.nt-switch{outline:3px solid #a5e8c7;outline-offset:3px}
+.nt-field{display:grid;gap:8px;padding:13px 0;border-bottom:1px solid #edf1ee;color:#34473d;font-size:13px}
+.nt-field>span{display:flex;justify-content:space-between;gap:10px}
+.nt-field>span b{color:#078b68;font-size:12px}
+.nt-field select,.nt-field input[type=number]{width:100%;min-height:43px;padding:0 12px;border:1px solid #e2ebe5;border-radius:10px;background:#fff;color:#2c4036;font:inherit}
+.nt-field input[type=range]{width:100%;accent-color:#078b68}
+.nt-color-row{min-height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf1ee;color:#34473d;font-size:13px}
+.nt-color-row input{width:43px;height:34px;padding:2px;border:1px solid #e5ece7;border-radius:8px;background:#fff}
+.nt-secondary{width:100%;min-height:43px;margin:13px 0 0;border:1px solid #dcebe2;border-radius:12px;background:#f5fbf7;color:#087f55;font-weight:650}
+.nt-light-preview{display:grid;place-items:center;min-height:54px;margin:14px 0 0;border-radius:12px;background:#16a36b;color:#fff;font-size:12px;font-weight:650}
+.nt-save{margin-top:18px}
+.nt-reset{width:100%;min-height:42px;margin-top:8px;border:0;background:transparent;color:#78877f;font-size:12px}
+@media(prefers-reduced-motion:no-preference){.nt-menu-row,.nt-switch,.nt-switch:after{transition:all .18s ease}.nt-menu-row:active{background:#f5faf7}}
