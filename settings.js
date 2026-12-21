@@ -173,7 +173,100 @@ function privacyDetail(key){
 }
 const themes=[["emerald","Emerald"],["ocean","Ocean"],["sunset","Sunset"],["lavender","Lavender"],["dark","Dark"]];
 function appearance(){const t=profile.profile_theme||{background_type:"gradient",background_value:"emerald"};open("Appearance",labels.appearance,'<p class="settings-help-copy">Chagua mandhari ya Profile yako. Mabadiliko yanahifadhiwa kwenye akaunti yako.</p><div class="settings-theme-grid">'+themes.map(([v,l])=>'<label class="theme-choice"><input type="radio" name="theme" value="'+v+'" '+((t.background_value||"emerald")===v?"checked":"")+'><span class="theme-swatch theme-'+v+'"></span><b>'+l+'</b></label>').join("")+'</div>'+field("Profile background photo (optional)","background-photo","","file")+'<button class="settings-primary" id="theme-save">Hifadhi Muonekano</button>'+errorLine());$("#theme-save").onclick=async()=>{const b=$("#theme-save"),file=$("#background-photo").files[0];b.disabled=true;try{const value=document.querySelector('input[name="theme"]:checked')?.value||"emerald";let patch={profile_theme:{background_type:"gradient",background_value:value}};if(file){if(!file.type.startsWith("image/")||file.size>5*1024*1024)throw Error("Picha lazima iwe chini ya MB 5.");const ext=(file.name.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,"");const path=user.id+"/profile/background-"+Date.now()+"."+ext;const{error}=await sb.storage.from("chat-media").upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;patch.profile_background_path=path;patch.profile_theme={background_type:"photo",background_value:"photo"}}await save(patch);msg("Muonekano umehifadhiwa.");$("#settings-error").textContent="Mabadiliko yamehifadhiwa."}catch(e){$("#settings-error").textContent=e.message}finally{b.disabled=false}}}
-function notifications(){const defs=[["messages","Ujumbe mpya"],["calls","Simu zinazoingia"],["status","Status mpya"],["groups","Shughuli za Jamii"]],prefs=JSON.parse(localStorage.getItem("smartchat-notification-settings")||"{}");open("Notifications",labels.notifications,'<p class="settings-help-copy">Mapendeleo haya yanahifadhiwa kwenye kifaa hiki. Upokeaji wa push notifications utategemea huduma ya arifa ya SmartChat.</p>'+defs.map(([k,l])=>'<label class="settings-toggle-row"><span>'+l+'</span><input type="checkbox" data-notify="'+k+'" '+(prefs[k]===false?"":"checked")+'><i></i></label>').join("")+'<button class="settings-primary" id="notify-save">Hifadhi Arifa</button>');$("#notify-save").onclick=()=>{const next={};defs.forEach(([k])=>next[k]=document.querySelector('[data-notify="'+k+'"]').checked);localStorage.setItem("smartchat-notification-settings",JSON.stringify(next));msg("Mapendeleo ya arifa yamehifadhiwa kwenye kifaa hiki.")}}
+function notifications(){
+ const defaults={
+  messages:{enabled:true,tone:"smart-pop",vibration:true,preview:true,popup:true,priority:"high"},
+  groups:{enabled:true,mode:"all",tone:"soft-pulse",vibration:true,preview:true,muteUntil:""},
+  calls:{enabled:true,voiceTone:"classic-ring",videoTone:"video-ring",vibration:true,missed:true,fullScreen:true},
+  sounds:{enabled:true,volume:75,messageTone:"smart-pop",groupTone:"soft-pulse",callTone:"classic-ring"},
+  vibration:{enabled:true,intensity:70,duration:350,messagePattern:"short",groupPattern:"double",callPattern:"heartbeat"},
+  preview:{messages:true,groups:true,lockScreen:"sender-and-message",hideSensitive:false},
+  light:{enabled:true,messageColor:"#16a36b",groupColor:"#4b91d1",callColor:"#9a70d6",duration:1500,pattern:"pulse"},
+  custom:{enabled:true,perContact:true,perGroup:true,priority:true,allowMentionsWhenMuted:true},
+  inApp:{enabled:true,banners:true,preview:true,sound:false,vibration:false,position:"top",duration:4},
+  push:{enabled:true,messages:true,groups:true,calls:true,mediaPreview:false,privacy:"private",priority:"high"}
+ };
+ let prefs=JSON.parse(localStorage.getItem("smartchat-notification-settings-v2")||"null")||structuredClone(defaults);
+ let cloudReady=false;
+ const clone=x=>JSON.parse(JSON.stringify(x));
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const sections=[
+  ["messages","Message Notifications","Ujumbe binafsi, preview, sauti na mtetemo","message"],
+  ["groups","Group Notifications","Mentions, replies, sauti na mute","users"],
+  ["calls","Call Notifications","Voice calls, video calls na missed calls","phone"],
+  ["sounds","Notification Sounds","Chagua na jaribu sauti za arifa","music"],
+  ["vibration","Vibration","Intensity, duration na vibration patterns","vibrate"],
+  ["preview","Notification Preview","Faragha ya ujumbe kwenye lock screen","eye"],
+  ["light","Notification Light","Rangi na mwonekano wa mwanga","light"],
+  ["custom","Custom Notifications","Mapendeleo tofauti kwa mtu na kundi","sliders"],
+  ["inApp","In-App Notifications","Banner zinazoonekana ndani ya Smart Chat","bell"],
+  ["push","Push Notifications","Arifa za kifaa hata app ikiwa nyuma","send"]
+ ];
+ const field=(key,label,type,value,options=[])=>{
+  const id="notify-"+key;
+  if(type==="toggle")return '<label class="nt-setting-row"><span>'+label+'</span><input id="'+id+'" type="checkbox" data-pref="'+key+'" '+(value?"checked":"")+'><i class="nt-switch"></i></label>';
+  if(type==="select")return '<label class="nt-field"><span>'+label+'</span><select id="'+id+'" data-pref="'+key+'">'+options.map(([v,t])=>'<option value="'+esc(v)+'" '+(String(value)===String(v)?"selected":"")+'>'+esc(t)+'</option>').join("")+'</select></label>';
+  if(type==="range")return '<label class="nt-field"><span>'+label+' <b data-range-for="'+id+'">'+esc(value)+'</b></span><input id="'+id+'" type="range" min="0" max="100" value="'+Number(value)||0+'" data-pref="'+key+'"></label>';
+  if(type==="number")return '<label class="nt-field"><span>'+label+'</span><input id="'+id+'" type="number" min="1" max="30" value="'+Number(value)||1+'" data-pref="'+key+'"></label>';
+  if(type==="color")return '<label class="nt-color-row"><span>'+label+'</span><input id="'+id+'" type="color" value="'+esc(value)+'" data-pref="'+key+'"></label>';
+  return "";
+ };
+ const config={
+  messages:[["enabled","Message Notifications","toggle"],["tone","Notification tone","select",[["smart-pop","Smart Pop"],["soft-pulse","Soft Pulse"],["classic","Classic"],["system","System default"]]],["vibration","Vibration","toggle"],["preview","Show message preview","toggle"],["popup","Show pop-up banner","toggle"],["priority","Priority","select",[["high","High"],["normal","Normal"],["low","Low"]]]],
+  groups:[["enabled","Group Notifications","toggle"],["mode","Notify me about","select",[["all","All messages"],["mentions","Mentions only"],["replies","Replies and mentions"],["off","Off"]]],["tone","Group notification tone","select",[["soft-pulse","Soft Pulse"],["smart-pop","Smart Pop"],["classic","Classic"],["system","System default"]]],["vibration","Vibration","toggle"],["preview","Show message preview","toggle"]],
+  calls:[["enabled","Incoming call notifications","toggle"],["voiceTone","Voice call ringtone","select",[["classic-ring","Classic Ring"],["gentle-ring","Gentle Ring"],["system","System default"]]],["videoTone","Video call ringtone","select",[["video-ring","Video Ring"],["classic-ring","Classic Ring"],["system","System default"]]],["vibration","Vibration","toggle"],["missed","Missed call notifications","toggle"],["fullScreen","Full-screen incoming call","toggle"]],
+  sounds:[["enabled","Notification sounds","toggle"],["volume","Notification volume","range"],["messageTone","Message tone","select",[["smart-pop","Smart Pop"],["soft-pulse","Soft Pulse"],["classic","Classic"],["system","System default"]]],["groupTone","Group tone","select",[["soft-pulse","Soft Pulse"],["smart-pop","Smart Pop"],["classic","Classic"],["system","System default"]]],["callTone","Call ringtone","select",[["classic-ring","Classic Ring"],["gentle-ring","Gentle Ring"],["system","System default"]]]],
+  vibration:[["enabled","Vibration","toggle"],["intensity","Vibration intensity","range"],["duration","Vibration duration (ms)","number"],["messagePattern","Message pattern","select",[["short","Short"],["double","Double"],["long","Long"]]],["groupPattern","Group pattern","select",[["double","Double"],["short","Short"],["long","Long"]]],["callPattern","Call pattern","select",[["heartbeat","Heartbeat"],["long","Long"],["double","Double"]]]],
+  preview:[["messages","Message preview","toggle"],["groups","Group preview","toggle"],["lockScreen","Lock screen display","select",[["sender-and-message","Name and message"],["sender-only","Name only"],["hide-all","Hide all content"]]],["hideSensitive","Hide sensitive content","toggle"]],
+  light:[["enabled","Notification light","toggle"],["messageColor","Message light color","color"],["groupColor","Group light color","color"],["callColor","Call light color","color"],["duration","Light duration (ms)","number"],["pattern","Light pattern","select",[["pulse","Pulse"],["flash","Flash"],["steady","Steady"]]]],
+  custom:[["enabled","Allow custom notifications","toggle"],["perContact","Customize each contact","toggle"],["perGroup","Customize each group","toggle"],["priority","Allow priority overrides","toggle"],["allowMentionsWhenMuted","Allow mentions when group is muted","toggle"]],
+  inApp:[["enabled","In-app notifications","toggle"],["banners","Floating banners","toggle"],["preview","Show message preview","toggle"],["sound","Play sound in app","toggle"],["vibration","Vibrate in app","toggle"],["position","Banner position","select",[["top","Top"],["bottom","Bottom"]]],["duration","Banner duration (seconds)","number"]],
+  push:[["enabled","Push notifications","toggle"],["messages","New messages","toggle"],["groups","Group activity","toggle"],["calls","Incoming calls","toggle"],["mediaPreview","Show media previews","toggle"],["privacy","Lock-screen privacy","select",[["private","Private — hide content"],["sender","Show sender only"],["full","Show message and sender"]]],["priority","Delivery priority","select",[["high","High"],["normal","Normal"]]]]
+ };
+ const saveCloud=async()=>{
+  localStorage.setItem("smartchat-notification-settings-v2",JSON.stringify(prefs));
+  try{
+   const {error}=await sb.from("notification_preferences").upsert({user_id:user.id,preferences:prefs,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+   if(error)throw error;
+   cloudReady=true;msg("Notification settings zimehifadhiwa kwenye akaunti yako.");
+  }catch(e){
+   cloudReady=false;msg("Zimehifadhiwa kwenye kifaa hiki. Cloud sync itaanza baada ya migration ya notification_preferences kutumika.");
+   console.warn("Notification preferences cloud sync pending:",e);
+  }
+ };
+ const get=(section,key)=>prefs[section]?.[key];
+ const set=(section,key,value)=>{prefs[section]??={};prefs[section][key]=value};
+ async function loadCloud(){
+  try{
+   const {data,error}=await sb.from("notification_preferences").select("preferences").eq("user_id",user.id).maybeSingle();
+   if(error)throw error;
+   if(data?.preferences)prefs={...clone(defaults),...data.preferences};
+   cloudReady=true;
+  }catch(e){cloudReady=false;console.warn("Notification preferences table not ready:",e)}
+ }
+ function showOverview(){
+  open("Notifications","Customize your alerts and privacy",'<div class="nt-intro">Dhibiti ujumbe, vikundi, simu na arifa za Smart Chat.</div>'+sections.map(([key,title,desc,ico])=>'<button type="button" class="nt-menu-row" data-notify-open="'+key+'"><span class="nt-menu-icon">'+({message:"▤",users:"♧",phone:"⌕",music:"♫",vibrate:"〰",eye:"◉",light:"✦",sliders:"☷",bell:"♧",send:"➤"}[ico])+'</span><span class="nt-menu-copy"><b>'+title+'</b><small>'+desc+'</small></span><span class="nt-chevron">›</span></button>').join("")+'<p class="nt-footnote" id="nt-sync-state">'+(cloudReady?"Synced with your account":"Saved on this device · Cloud sync pending")+'</p>');
+  document.querySelectorAll("[data-notify-open]").forEach(b=>b.onclick=()=>showSection(b.dataset.notifyOpen));
+ }
+ function showSection(section){
+  const item=sections.find(x=>x[0]===section);if(!item)return;
+  const [key,title,desc]=item;
+  const rows=config[key].map(([name,label,type,options])=>field(name,label,type,get(key,name),options||[])).join("");
+  open(title,desc,'<div class="nt-section-head"><button type="button" class="nt-back" id="nt-back" aria-label="Back">‹</button><div><b>'+title+'</b><small>'+desc+'</small></div></div><div class="nt-fields">'+rows+'</div>'+(key==="vibration"?'<button type="button" class="nt-secondary" id="nt-test-vibration">Test vibration</button>':"")+(key==="sounds"?'<button type="button" class="nt-secondary" id="nt-test-sound">Preview tone</button>':"")+(key==="light"?'<div class="nt-light-preview" id="nt-light-preview">Notification light preview</div>':"")+(key==="push"?'<p class="nt-note">Kuruhusu browser notifications pekee hakuhakikishi push delivery. Push server, service worker na device token lazima viwe vimeunganishwa.</p><button type="button" class="nt-secondary" id="nt-request-push">Request notification permission</button>':"")+'<button type="button" class="settings-primary nt-save" id="nt-save">Save changes</button><button type="button" class="nt-reset" id="nt-reset">Reset this section</button><p class="settings-error" id="nt-error" aria-live="polite"></p>');
+  $("#nt-back").onclick=showOverview;
+  document.querySelectorAll("[data-pref]").forEach(el=>{
+   el.addEventListener("input",()=>{const v=el.type==="checkbox"?el.checked:el.type==="range"||el.type==="number"?Number(el.value):el.value;set(key,el.dataset.pref,v);const badge=document.querySelector('[data-range-for="'+el.id+'"]');if(badge)badge.textContent=el.value;if(key==="light"&&el.type==="color")$("#nt-light-preview").style.background=el.value;});
+   el.addEventListener("change",()=>{const v=el.type==="checkbox"?el.checked:el.type==="range"||el.type==="number"?Number(el.value):el.value;set(key,el.dataset.pref,v);});
+  });
+  $("#nt-save").onclick=async()=>{const b=$("#nt-save");b.disabled=true;try{await saveCloud();}finally{b.disabled=false}};
+  $("#nt-reset").onclick=()=>{prefs[key]=clone(defaults[key]);showSection(key);msg("Mipangilio ya sehemu hii imerudishwa kwenye default. Bonyeza Save changes kuhifadhi.")};
+  if(key==="vibration")$("#nt-test-vibration").onclick=()=>{if(navigator.vibrate)navigator.vibrate([80,50,80]);else $("#nt-error").textContent="Kifaa au browser hii haiungi mkono vibration API."};
+  if(key==="sounds")$("#nt-test-sound").onclick=()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error();const ctx=new C(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=660;gain.gain.value=Math.max(.02,Number(prefs.sounds.volume||75)/500);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.18);osc.onended=()=>ctx.close()}catch(e){$("#nt-error").textContent="Tone preview haipatikani kwenye browser hii."}};
+  if(key==="light")$("#nt-light-preview").style.background=prefs.light.messageColor;
+  if(key==="push")$("#nt-request-push").onclick=async()=>{if(!("Notification" in window)){$("#nt-error").textContent="Browser hii haiungi mkono web notifications.";return}const permission=await Notification.requestPermission();$("#nt-error").textContent=permission==="granted"?"Ruhusa imetolewa. Push delivery bado inahitaji server subscription.":("Ruhusa ya notifications: "+permission)};
+ }
+ loadCloud().finally(showOverview);
+}
 function security(){location.href="./security.html"}
 function language(){open("Language",labels.language,'<p class="settings-help-copy">Lugha za SmartChat.</p><label class="settings-choice-row"><span>Kiswahili</span><input type="radio" name="language" value="sw" checked></label><label class="settings-choice-row"><span>English</span><input type="radio" name="language" value="en"></label><p class="settings-help-copy">Mipangilio ya lugha ya programu nzima bado haijaunganishwa.</p>')}
 function storage(){open("Storage & Data",labels.storage,'<div class="settings-info-tile"><span>Profile photos & music</span><strong>SmartChat Storage</strong></div><div class="settings-info-tile"><span>Notification preferences</span><strong>Kwenye kifaa hiki</strong></div><p class="settings-help-copy">Usimamizi wa nafasi ya media na matumizi ya data bado haujaunganishwa.</p>')}
