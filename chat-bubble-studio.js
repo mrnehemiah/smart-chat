@@ -4,7 +4,7 @@ const authStorage={getItem:k=>localStorage.getItem(k)??sessionStorage.getItem(k)
 const sb=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:authStorage}});
 const defaults={version:1,light:{outA:"#a3f0d4",outB:"#65dcb8",incoming:"#e8f1ee",outText:"#07352a",inText:"#20352e"},dark:{outA:"#a3f0d4",outB:"#65dcb8",incoming:"#23434a",outText:"#07352a",inText:"#e9f7f3"},shape:19,width:76,spacing:9,font:14,animation:true,grouping:true,quickReaction:"❤️",doubleTap:true,haptics:true,privacy:{hideNotificationPreview:false,copyRestriction:false,forwardRestriction:false,screenshotNotice:true},presets:[]};
 const clone=()=>JSON.parse(JSON.stringify(defaults)),merge=(a,b)=>{Object.entries(b||{}).forEach(([k,v])=>{a[k]=v&&typeof v==="object"&&!Array.isArray(v)?merge(a[k]&&typeof a[k]==="object"?a[k]:{},v):v});return a};
-let prefs=merge(clone(),JSON.parse(localStorage.getItem(STORE)||"{}")),me=null,previewMode="dark";
+let prefs=merge(clone(),(()=>{try{return JSON.parse(localStorage.getItem(STORE)||"{}")}catch{return{}}})()),me=null,previewMode="dark";
 const $=s=>document.querySelector(s),status=$("#bs-status");\nfunction syncPrivacyToWorker(){if(!("serviceWorker" in navigator))return;navigator.serviceWorker.ready.then(reg=>(navigator.serviceWorker.controller||reg.active)?.postMessage({type:"SMARTCHAT_PRIVACY_SETTINGS",hideNotificationPreview:!!prefs.privacy?.hideNotificationPreview})).catch(()=>{})}
 function getPath(path){return path.split(".").reduce((o,k)=>o?.[k],prefs)}
 function setPath(path,value){const keys=path.split("."),last=keys.pop(),target=keys.reduce((o,k)=>o[k]??(o[k]={}),prefs);target[last]=value}
