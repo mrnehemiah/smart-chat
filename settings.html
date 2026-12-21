@@ -82,7 +82,7 @@ body.settings-rebuilt{min-height:100vh;color:var(--st-ink);background:radial-gra
 <button class="settings-row" data-settings="about"><i class="settings-icon slate"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-8h.01"/></svg></i><span class="settings-row-copy"><strong>About</strong><small>App version, terms and privacy policy</small></span><b class="settings-chevron">›</b></button>
 </section>
 
-<section class="settings-detail hidden" id="settings-detail"><header><button id="settings-back" type="button" aria-label="Back">‹</button><div><h2 id="settings-title">Settings</h2><small id="settings-subtitle"></small></div></header><div id="settings-content"></div></section>
+<section class="settings-detail hidden" id="settings-detail"><header><button id="settings-back" type="button" aria-label="Back">‹</button><div><h2 id="settings-title">Settings</h2><small id="settings-subtitle"></small></div><button class="privacy-header-search" id="settings-privacy-search-toggle" type="button" aria-label="Search privacy settings">Search</button></header><div id="settings-content"></div></section>
 <p class="settings-message" id="settings-message" aria-live="polite"></p>
 <div class="settings-version">SMART CHAT · SETTINGS</div>
 </main>
@@ -99,6 +99,6 @@ body.settings-rebuilt{min-height:100vh;color:var(--st-ink);background:radial-gra
 <script>
 (()=>{const card=document.getElementById("settings-profile-card");if(!card)return;const go=()=>{location.href="./account.html"};card.addEventListener("click",go)})();
 </script>
-<script type="module" src="./settings.js?v=7"></script>
+<script type="module" src="./settings.js?v=8"></script>
 </body>
 </html>
