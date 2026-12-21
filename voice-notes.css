@@ -136,7 +136,7 @@
  position:relative;
 }
 .voice-recorder.is-recording .voice-recorder-top time:before,.voice-recorder.is-paused .voice-recorder-top time:before,.voice-recorder.is-locked .voice-recorder-top time:before{
- content:"";position:absolute;inset:4px;border-radius:50%;background:#f8fffb;z-index:0;
+ content:"";position:absolute;inset:4px;border-radius:50%;background:#f8fffb;z-index:-1;
 }
 .voice-recorder.is-recording .voice-recorder-top time,.voice-recorder.is-paused .voice-recorder-top time,.voice-recorder.is-locked .voice-recorder-top time{isolation:isolate}
 .voice-recorder.is-recording .voice-wave,.voice-recorder.is-paused .voice-wave,.voice-recorder.is-locked .voice-wave{height:54px;gap:3px;align-items:center}
