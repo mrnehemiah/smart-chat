@@ -34,6 +34,7 @@ function account(){
  '<div class="account-settings-section"><h3>SECURITY</h3>'+
  row("shield","Security notifications","Alerts for new logins and important changes","account-security-notices")+
  row("key","Passkeys","Use your device security to sign in","account-passkeys")+
+ row("lock","Change password","Update your account password","account-change-password")+
  row("lock","Two-step verification","Add extra protection to your account","account-mfa")+'</div>'+
  '<div class="account-settings-section"><h3>ACCOUNT DETAILS</h3>'+
  row("mail","Email address",esc(email),"account-change-email")+
