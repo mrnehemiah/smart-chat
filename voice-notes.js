@@ -1,5 +1,4 @@
-import{createClient}from"https://esm.sh/@supabase/supabase-js@2.49.1";
-const sb=createClient("https://sbgppsuvajxvphuuzgbh.supabase.co","sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy",{auth:{persistSession:true,autoRefreshToken:true,storage:{getItem:k=>localStorage.getItem(k)??sessionStorage.getItem(k),setItem:(k,v)=>(sessionStorage.getItem(k)&&!localStorage.getItem(k)?sessionStorage:localStorage).setItem(k,v),removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k);}}}});
+let chatContext=window.__smartChatContext||null;const chatContextReady=new Promise(resolve=>{if(chatContext){resolve(chatContext);return;}window.addEventListener("smartchat:ready",()=>{chatContext=window.__smartChatContext||null;resolve(chatContext);},{once:true});});async function getChatContext(){const ctx=await chatContextReady;if(!ctx?.supabase||!ctx.userId||!ctx.conversationId)throw new Error("Chat bado haijathibitisha akaunti. Fungua tena mazungumzo kisha ujaribu.");return ctx;}
 const $=s=>document.querySelector(s),params=new URLSearchParams(location.search),conversationId=params.get("id");
 const mic=$("#record-audio"),panel=$("#voice-recorder"),label=$("#voice-recorder-label"),clock=$("#voice-recorder-time"),hint=$("#voice-recorder-hint"),wave=$("#voice-wave");
 let user=null,recorder=null,stream=null,chunks=[],startedAt=0,elapsedBeforePause=0,timer=null,locked=false,pointerDown=false,releasePending=false,startPromise=null,previewBlob=null,previewUrl=null,sendBusy=false,cancelled=false;
@@ -13,7 +12,7 @@ function supportedMime(){return["audio/webm;codecs=opus","audio/ogg;codecs=opus"
 async function startRecording(){
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){alert("Kifaa hiki hakitumii kurekodi sauti kupitia kivinjari hiki.");return;}
  try{
-  const{data:{user:u},error}=await sb.auth.getUser();if(error||!u)throw new Error("Ingia tena ili kutuma ujumbe wa sauti.");user=u;
+  const ctx=await getChatContext();const{data:{user:u},error}=await ctx.supabase.auth.getUser();if(error||!u||u.id!==ctx.userId)throw new Error("Akaunti ya chat haijathibitishwa. Ingia tena.");user=u;
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   chunks=[];cancelled=false;locked=false;elapsedBeforePause=0;const mime=supportedMime();recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
   recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};
@@ -30,12 +29,12 @@ async function uploadAndSend(blob){
  if(!blob||!blob.size||sendBusy)return;sendBusy=true;showPanel();panel.classList.add("is-uploading");label.textContent="Inatuma ujumbe wa sauti…";hint.textContent="Tafadhali subiri wakati sauti inapakiwa.";$("#voice-recording-controls").classList.add("hidden");$("#voice-preview-controls").classList.add("hidden");
  let uploadedPath=null;
  try{
-  const{data:{user:u},error:authError}=await sb.auth.getUser();if(authError||!u)throw new Error("Ingia tena ili kutuma sauti.");
-  const mime=blob.type||"audio/webm",ext=mime.includes("ogg")?"ogg":mime.includes("mp4")?"m4a":"webm",key=crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2),path=conversationId+"/"+u.id+"/"+key+"."+ext;
-  const{error:uploadError}=await sb.storage.from("chat-media").upload(path,blob,{contentType:mime,upsert:false,cacheControl:"3600"});if(uploadError)throw uploadError;uploadedPath=path;
-  const{error:insertError}=await sb.from("messages").insert({conversation_id:conversationId,sender_id:u.id,message_type:"audio",media_path:path,media_name:"Voice message",media_mime_type:mime});if(insertError)throw insertError;
+  const ctx=await getChatContext();const{data:{user:u},error:authError}=await ctx.supabase.auth.getUser();if(authError||!u||u.id!==ctx.userId)throw new Error("Akaunti ya chat haijathibitishwa. Ingia tena.");
+  const mime=blob.type||"audio/webm",ext=mime.includes("ogg")?"ogg":mime.includes("mp4")?"m4a":"webm",key=crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2),path=ctx.conversationId+"/"+u.id+"/"+key+"."+ext;
+  const{error:uploadError}=await ctx.supabase.storage.from("chat-media").upload(path,blob,{contentType:mime,upsert:false,cacheControl:"3600"});if(uploadError)throw uploadError;uploadedPath=path;
+  const{error:insertError}=await ctx.supabase.from("messages").insert({conversation_id:ctx.conversationId,sender_id:u.id,message_type:"audio",media_path:path,media_name:"Voice message",media_mime_type:mime});if(insertError)throw insertError;
   resetPanel();
- }catch(e){if(uploadedPath){await sb.storage.from("chat-media").remove([uploadedPath]).catch(()=>{});}panel.classList.remove("is-uploading");showPreview();hint.textContent="Haikutumwa: "+(e?.message||"Hitilafu. Bonyeza Tuma sauti kujaribu tena.");$("#voice-send").textContent="Jaribu tena";}
+ }catch(e){if(uploadedPath){await ctx.supabase.storage.from("chat-media").remove([uploadedPath]).catch(()=>{});}panel.classList.remove("is-uploading");showPreview();hint.textContent="Haikutumwa: "+(e?.message||"Hitilafu. Bonyeza Tuma sauti kujaribu tena.");$("#voice-send").textContent="Jaribu tena";}
  finally{sendBusy=false;}
 }
 mic?.addEventListener("pointerdown",e=>{if($("#message-input").value.trim()||(recorder&&recorder.state!=="inactive"))return;e.preventDefault();if(panel.classList.contains("is-preview")||panel.classList.contains("is-uploading"))return;pointerDown=true;locked=false;releasePending=false;try{mic.setPointerCapture(e.pointerId);}catch{}startPromise=startRecording();});
