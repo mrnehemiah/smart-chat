@@ -75,7 +75,29 @@ const privacyFields=[
 ];
 const privacyChoices=[["everyone","Everyone"],["my_contacts","My Contacts"],["contacts_except","My Contacts Except…"],["nobody","Nobody"]];
 const privacyNames=Object.fromEntries(privacyChoices);
+function ensurePrivacyStyles(){
+ if(document.getElementById("smartchat-privacy-styles"))return;
+ const style=document.createElement("style");style.id="smartchat-privacy-styles";
+ style.textContent=`
+ .privacy-page-intro{display:flex;align-items:center;gap:14px;padding:17px;margin:4px 0 22px;border:1px solid rgba(112,126,255,.18);border-radius:20px;background:linear-gradient(135deg,rgba(83,105,255,.12),rgba(22,190,164,.08))}
+ .privacy-shield,.privacy-detail-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#536dfe,#18bda4);color:#fff;font-size:22px;box-shadow:0 8px 22px rgba(75,103,240,.24)}
+ .privacy-page-intro strong{display:block;font-size:15px}.privacy-page-intro p{margin:4px 0 0;font-size:12px;line-height:1.5;opacity:.72}
+ .privacy-settings-section{margin:0 0 20px}.privacy-settings-section h3{font-size:10px;letter-spacing:1.25px;font-weight:800;opacity:.58;margin:0 0 9px;padding:0 3px}
+ .privacy-setting-row{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:14px 12px;border:1px solid rgba(128,140,165,.14);border-radius:15px;background:var(--settings-card,rgba(128,140,165,.055));color:inherit;margin:0 0 8px;cursor:pointer}
+ .privacy-setting-row:active{transform:scale(.99)}.privacy-setting-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.privacy-setting-copy b{font-size:13px;font-weight:700}.privacy-setting-copy small{font-size:11px;line-height:1.4;opacity:.62}
+ .privacy-setting-value{font-size:11px;font-weight:700;color:var(--accent,#6678f5);white-space:nowrap}.privacy-setting-chevron{font-size:23px;opacity:.45;line-height:1}
+ .privacy-footnote{font-size:11px;line-height:1.6;margin:4px 2px 18px}.privacy-detail-icon{margin:8px auto 18px;width:54px;height:54px;border-radius:18px}
+ .privacy-choice-list{display:grid;gap:9px;margin:16px 0}.privacy-choice-row{display:flex;align-items:center;gap:13px;padding:15px 13px;border:1px solid rgba(128,140,165,.17);border-radius:15px;cursor:pointer;background:var(--settings-card,rgba(128,140,165,.05))}
+ .privacy-choice-row:has(input:checked){border-color:#6578f5;background:rgba(101,120,245,.09)}.privacy-choice-radio input{position:absolute;opacity:0;pointer-events:none}
+ .privacy-choice-radio i{width:19px;height:19px;border:2px solid rgba(128,140,165,.55);border-radius:50%;display:block;position:relative}
+ .privacy-choice-radio input:checked+i{border-color:#6678f5}.privacy-choice-radio input:checked+i:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#6678f5}
+ .privacy-choice-row>span:last-child{display:flex;flex-direction:column;gap:4px}.privacy-choice-row b{font-size:13px}.privacy-choice-row small{font-size:11px;opacity:.62}
+ @media(max-width:420px){.privacy-setting-row{padding:13px 10px;gap:7px}.privacy-setting-value{font-size:10px}}
+ `;
+ document.head.appendChild(style);
+}
 function privacy(){
+ ensurePrivacyStyles();
  const p=profile.profile_privacy||{};
  const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  const groups=["WHO CAN SEE MY PERSONAL INFORMATION","MESSAGING & CONNECTIONS"];
@@ -84,7 +106,7 @@ function privacy(){
  open("Privacy",labels.privacy,
  '<div class="privacy-page-intro"><div class="privacy-shield">✦</div><div><strong>Your privacy, your choice</strong><p>Chagua nani anaweza kuona taarifa zako na kuwasiliana nawe.</p></div></div>'+
  groups.map(g=>'<section class="privacy-settings-section"><h3>'+g+'</h3>'+privacyFields.filter(x=>x[2]===g).map(row).join("")+'</section>').join("")+
- '<section class="privacy-settings-section"><h3>MESSAGING & CONNECTIONS</h3>'+
+ '<section class="privacy-settings-section">'+
  '<button type="button" class="privacy-setting-row" data-privacy-open="blocked_contacts"><span class="privacy-setting-copy"><b>Blocked Contacts</b><small>Manage people you have blocked.</small></span><span class="privacy-setting-value">Manage</span><span class="privacy-setting-chevron">›</span></button></section>'+
  '<p class="settings-help-copy privacy-footnote">Your choices are saved to your Smart Chat account. Some audience options need the Contacts feature to be fully connected.</p>'+errorLine());
  document.querySelectorAll("[data-privacy-open]").forEach(b=>b.onclick=()=>privacyDetail(b.dataset.privacyOpen));
