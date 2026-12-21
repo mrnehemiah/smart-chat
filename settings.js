@@ -230,8 +230,8 @@ function notifications(){
    if(error)throw error;
    cloudReady=true;msg("Notification settings zimehifadhiwa kwenye akaunti yako.");
   }catch(e){
-   cloudReady=false;msg("Zimehifadhiwa kwenye kifaa hiki. Cloud sync itaanza baada ya migration ya notification_preferences kutumika.");
-   console.warn("Notification preferences cloud sync pending:",e);
+   cloudReady=false;msg("Zimehifadhiwa kwenye kifaa hiki. Usawazishaji wa akaunti haukupatikana; jaribu tena baadaye.");
+   console.warn("Notification preferences cloud sync failed:",e);
   }
  };
  const get=(section,key)=>prefs[section]?.[key];
@@ -245,7 +245,7 @@ function notifications(){
   }catch(e){cloudReady=false;console.warn("Notification preferences table not ready:",e)}
  }
  function showOverview(){
-  open("Notifications","Customize your alerts and privacy",'<div class="nt-intro">Dhibiti ujumbe, vikundi, simu na arifa za Smart Chat.</div>'+sections.map(([key,title,desc,ico])=>'<button type="button" class="nt-menu-row" data-notify-open="'+key+'"><span class="nt-menu-icon">'+({message:"▤",users:"♧",phone:"⌕",music:"♫",vibrate:"〰",eye:"◉",light:"✦",sliders:"☷",bell:"♧",send:"➤"}[ico])+'</span><span class="nt-menu-copy"><b>'+title+'</b><small>'+desc+'</small></span><span class="nt-chevron">›</span></button>').join("")+'<p class="nt-footnote" id="nt-sync-state">'+(cloudReady?"Synced with your account":"Saved on this device · Cloud sync pending")+'</p>');
+  open("Notifications","Customize your alerts and privacy",'<div class="nt-intro">Dhibiti ujumbe, vikundi, simu na arifa za Smart Chat.</div>'+sections.map(([key,title,desc,ico])=>'<button type="button" class="nt-menu-row" data-notify-open="'+key+'"><span class="nt-menu-icon">'+({message:"▤",users:"♧",phone:"⌕",music:"♫",vibrate:"〰",eye:"◉",light:"✦",sliders:"☷",bell:"♧",send:"➤"}[ico])+'</span><span class="nt-menu-copy"><b>'+title+'</b><small>'+desc+'</small></span><span class="nt-chevron">›</span></button>').join("")+'<p class="nt-footnote" id="nt-sync-state">'+(cloudReady?"Synced with your account":"Device storage active · Account sync unavailable")+'</p>');
   document.querySelectorAll("[data-notify-open]").forEach(b=>b.onclick=()=>showSection(b.dataset.notifyOpen));
  }
  function showSection(section){
