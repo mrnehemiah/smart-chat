@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1b23"><title>Account — Smart Chat</title>
+<link rel="stylesheet" href="./style.css?v=26"><link rel="stylesheet" href="./navigation-3d.css?v=2"><link rel="stylesheet" href="./icon-3d.css?v=1"><link rel="stylesheet" href="./app-theme.css?v=1"><link rel="stylesheet" href="./language.css?v=1">
+<style>
+body.premium-settings-body{background:radial-gradient(ellipse at 50% -12%,#174b43 0,#102e32 42%,#0b1b23 100%);color:#173c32;min-height:100vh}
+.premium-settings{width:min(100%,760px);margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(35px + env(safe-area-inset-bottom))}
+.premium-settings-top{display:flex;align-items:center;gap:14px;padding:8px 4px 20px;color:#f4fffa}
+.premium-settings-top>a{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:#dff8ed;color:#078d6b;box-shadow:0 6px 18px #0002;text-decoration:none}
+.premium-settings-top>a svg{width:23px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.premium-settings-top h1{font-size:25px;line-height:1.15;margin:0;font-weight:800;letter-spacing:-.5px}.premium-settings-top p{font-size:13px;color:#b9d1c8;margin:6px 0 0}
+.settings-detail{margin:0;padding:0;border:0;background:transparent;box-shadow:none}.settings-detail>header{display:none}
+.account-settings-hero{display:flex;align-items:center;gap:14px;padding:17px;margin:0 0 14px;border:1px solid #dceee4;border-radius:20px;background:linear-gradient(130deg,#e9fbf1,#fff);box-shadow:0 8px 22px #164d3310}
+.account-settings-avatar{width:55px;height:55px;flex:0 0 55px;display:grid;place-items:center;border-radius:19px;background:linear-gradient(145deg,#b9efd0,#53bd8b);color:#075b40;font-size:23px;font-weight:850;box-shadow:inset 0 2px 2px #ffffffa6,0 5px 12px #08764e20}
+.account-settings-hero>div:last-child{display:grid;gap:4px;min-width:0}.account-settings-hero strong{font-size:15px;color:#183c2e}.account-settings-hero small{font-size:11px;color:#70877a;overflow-wrap:anywhere}.account-settings-hero span{font-size:9px;letter-spacing:1.3px;color:#12815a;font-weight:850}
+.account-settings-section{margin:12px 0;padding:15px;border:1px solid #e5eee8;border-radius:19px;background:#fff;box-shadow:0 6px 18px #173e2a08}
+.account-settings-section h3{margin:0 0 12px;color:#214c38;font-size:12px;font-weight:850;letter-spacing:.02em}
+.account-setting-item{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #edf3ef}
+.account-setting-item>span{display:grid;gap:4px;min-width:0}.account-setting-item b{font-size:12px;color:#213d30}.account-setting-item small{font-size:10px;line-height:1.45;color:#788b80;overflow-wrap:anywhere}
+.account-setting-item button,.account-setting-item a{flex:0 0 auto;padding:8px 12px;border:1px solid #cfeadb;border-radius:11px;background:#effaf4;color:#08794f;font-size:10px;font-weight:850;text-decoration:none}
+.account-settings-section .settings-primary{width:100%;margin-top:8px}.account-danger-section{border-color:#f2dfdf}.account-danger-section h3{color:#a33b3b}.account-setting-item .danger-outline{border-color:#f0cccc;background:#fff6f6;color:#b42318}
+@media(max-width:380px){.account-settings-section{padding:12px}.account-setting-item{gap:6px}.account-setting-item button,.account-setting-item a{padding:8px 9px}}
+
+
+/* Clear, full-size gear for Settings in the home overflow menu */
+.home-more-menu .home-more-item .home-settings-icon{width:39px;height:39px;flex-basis:39px;padding:5px;stroke-width:1.8;stroke-linejoin:round;}
+.home-more-menu .home-more-item .home-settings-icon circle{fill:rgba(9,48,42,.45);stroke:#d4fff0;stroke-width:1.7;}
+
+</style></head>
+<body class="home-body premium-settings-body" data-page="account">
+<main class="home-shell premium-settings">
+<header class="premium-settings-top"><a href="./settings.html" aria-label="Back to Settings"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a><div><h1>Account</h1><p>Manage your Smart Chat account</p></div></header>
+<section class="settings-detail" id="settings-detail"><header><button id="settings-back" aria-label="Back">‹</button><div><h2 id="settings-title">Account</h2><small id="settings-subtitle">Manage your Smart Chat account</small></div></header><div id="settings-content"></div></section>
+<p class="settings-message" id="settings-message" aria-live="polite"></p>
+</main>
+<script type="module" src="./settings.js?v=5"></script>
+</body></html>
