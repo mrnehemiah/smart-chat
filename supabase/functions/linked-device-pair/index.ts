@@ -9,7 +9,7 @@ const anon = createClient(url, anonKey, { auth: { persistSession: false, autoRef
 const allowedOrigins = new Set(["https://mrnehemiah.github.io", "http://localhost:5500", "http://127.0.0.1:5500"]);
 function responseHeaders(req: Request) {
   const origin = req.headers.get("Origin") || "";
-  const headers = new Headers({ "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json", "Vary": "Origin" });
+  const headers = new Headers({ "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json", "Cache-Control": "no-store", "Vary": "Origin" });
   if (allowedOrigins.has(origin)) headers.set("Access-Control-Allow-Origin", origin);
   return headers;
 }
@@ -125,6 +125,78 @@ Deno.serve(async req => {
       if (!approved) return json(req, { error: "Pairing code is invalid, expired, or already used." }, 410);
       return json(req, { status: "approved", device_name: approved.device_name });
     }
+    if (action === "register_primary_e2ee_key") {
+      const publicKey = String(body.public_key_spki || "");
+      if (publicKey.length < 80 || publicKey.length > 2048 || !/^[A-Za-z0-9+/]+={0,2}$/.test(publicKey) || publicKey.length % 4 !== 0) {
+        return json(req, { error: "Invalid primary-device public key." }, 400);
+      }
+      let keyBytes: Uint8Array;
+      try {
+        const binary = atob(publicKey);
+        keyBytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+        await crypto.subtle.importKey("spki", keyBytes, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+      } catch {
+        return json(req, { error: "Public key is not a valid ECDSA P-256 SPKI key." }, 400);
+      }
+      const digest = await crypto.subtle.digest("SHA-256", keyBytes);
+      const fingerprint = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase().match(/.{1,4}/g)!.join(" ");
+      const { data: registered, error: registerError } = await admin.rpc("register_primary_e2ee_device_key", {
+        p_user_id: user.id, p_public_key_spki: publicKey, p_fingerprint: fingerprint
+      });
+      if (registerError) throw registerError;
+      if (registered !== true) return json(req, { error: "A different primary-device identity is already registered. Key replacement requires a separate verified recovery process." }, 409);
+      return json(req, { registered: true, device_kind: "primary", fingerprint, algorithm: "ECDSA-P256" });
+    }
+
+    if (action === "list_contact_keys") {
+      const { data: rateAllowed, error: rateError } = await admin.rpc("consume_linked_device_pairing_rate_limit", {
+        p_bucket_key: await hash("e2ee-directory:" + user.id), p_limit: 20, p_window_seconds: 60
+      });
+      if (rateError) throw rateError;
+      if (rateAllowed !== true) return json(req, { error: "Too many key-directory requests. Try again shortly." }, 429);
+      const { data: memberships, error: membershipError } = await admin
+        .from("conversation_members").select("conversation_id").eq("user_id", user.id).limit(1000);
+      if (membershipError) throw membershipError;
+      const conversationIds = [...new Set((memberships || []).map(row => row.conversation_id).filter(Boolean))];
+      if (!conversationIds.length) return json(req, { contacts: [] });
+      const { data: directConversations, error: directError } = await admin
+        .from("conversations").select("id").in("id", conversationIds).eq("type", "direct").limit(250);
+      if (directError) throw directError;
+      const directIds = (directConversations || []).map(row => row.id);
+      if (!directIds.length) return json(req, { contacts: [] });
+      const { data: peers, error: peersError } = await admin
+        .from("conversation_members").select("user_id,conversation_id")
+        .in("conversation_id", directIds).neq("user_id", user.id).limit(500);
+      if (peersError) throw peersError;
+      const contactIds = [...new Set((peers || []).map(row => row.user_id).filter(Boolean))].slice(0, 100);
+      if (!contactIds.length) return json(req, { contacts: [] });
+      const [primaryResult, linkedResult] = await Promise.all([
+        admin.from("e2ee_primary_device_keys").select("user_id,public_key_spki,fingerprint,key_algorithm,updated_at").in("user_id", contactIds),
+        admin.from("linked_devices").select("id,user_id,device_name,e2ee_public_key,e2ee_fingerprint,e2ee_key_algorithm,e2ee_key_updated_at")
+          .in("user_id", contactIds).is("revoked_at", null).not("e2ee_public_key", "is", null)
+      ]);
+      if (primaryResult.error) throw primaryResult.error;
+      if (linkedResult.error) throw linkedResult.error;
+      const contacts = contactIds.map(userId => {
+        const keys = [];
+        const primary = (primaryResult.data || []).find(row => row.user_id === userId);
+        if (primary) keys.push({
+          device_kind: "primary", device_id: null, device_name: "Primary device",
+          public_key_spki: primary.public_key_spki, fingerprint: primary.fingerprint,
+          key_algorithm: primary.key_algorithm, updated_at: primary.updated_at
+        });
+        for (const device of (linkedResult.data || []).filter(row => row.user_id === userId)) {
+          keys.push({
+            device_kind: "linked", device_id: device.id, device_name: device.device_name || "Linked device",
+            public_key_spki: device.e2ee_public_key, fingerprint: device.e2ee_fingerprint,
+            key_algorithm: device.e2ee_key_algorithm, updated_at: device.e2ee_key_updated_at
+          });
+        }
+        return { user_id: userId, keys };
+      });
+      return json(req, { contacts });
+    }
+
     if (action === "register_e2ee_key") {
       const deviceId = String(body.device_id || "");
       const publicKey = String(body.public_key_spki || "");
