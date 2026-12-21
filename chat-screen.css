@@ -76,6 +76,6 @@ body.home-body:has(.chat-shell){padding:0!important;align-items:stretch!importan
 .message-edit-form textarea{width:100%;min-height:76px;resize:vertical;box-sizing:border-box;padding:10px 11px;border:1px solid rgba(101,223,189,.38);border-radius:12px;background:rgba(7,25,32,.42);color:inherit;font:inherit;outline:none}
 .message-edit-form textarea:focus{border-color:#8af0cc;box-shadow:0 0 0 3px rgba(101,223,189,.13)}
 .message-edit-actions{display:flex;justify-content:flex-end;gap:8px}
-.message-edit-actions button{border:1px solid rgba(151,206,199,.25);border-radius:10px;padding:7px 12px;background:rgba(20,43,52,.9);color:#e7f5f0;font:600 12px inherit}
+.message-edit-actions button{border:1px solid rgba(151,206,199,.25);border-radius:10px;padding:7px 12px;background:rgba(20,43,52,.9);color:#e7f5f0;font:inherit;font-size:12px;font-weight:600}
 .message-edit-actions .save-edit{background:linear-gradient(145deg,#8af0cc,#31bd91);color:#06372b;border-color:transparent}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
