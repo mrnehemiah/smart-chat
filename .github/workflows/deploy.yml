@@ -60,6 +60,13 @@ jobs:
           node --check signup.js
           node --check profile.js
           node --check profile-features.js
+          node --input-type=module --check < edit-profile.js
+          test -s profile-3d.css
+          test -s edit-profile.html
+          test -s edit-profile.css
+          grep -q 'profile-3d.css' profile.html
+          grep -q 'edit-profile.js' edit-profile.html
+          grep -q 'create_direct_conversation' profile.js
           node --check settings.js
           node --input-type=module --check < status.js
           test -s broadcast.html
