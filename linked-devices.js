@@ -110,8 +110,8 @@ async function loadDevices() {
         '<span class="ld-device-actions"><button class="ld-device-logout" type="button" data-revoke="' + escapeHtml(device.id) + '">Log out</button></span></article>';
     }).join("") || '<div class="ld-empty"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="14" height="12" rx="2"/><path d="M7 20h6m-3-4v4m9-12h2v12h-7v-2"/></svg>No linked devices yet.<br>Choose Link a Device to connect a desktop, browser or tablet.</div>';
     $("#logout-all").hidden = active.length === 0;
-    $("#link-device").disabled = active.length >= 4;
-    $("#link-device").textContent = active.length >= 4 ? "4 devices linked" : "Link a Device";
+    $("#link-device").disabled = active.length >= 5;
+    $("#link-device").textContent = active.length >= 5 ? "5 devices linked" : "Link a Device";
   } catch (error) {
     host.innerHTML = '<p class="ld-empty">' + escapeHtml(error.message) + '</p>';
   }
@@ -125,7 +125,7 @@ async function revokeDevice(id) {
   } catch (error) { toast(error.message); }
 }
 async function revokeAll() {
-  if (!confirm("Log out all linked devices? This will remove all four linked-device registrations.")) return;
+  if (!confirm("Log out all linked devices? This will remove all five linked-device registrations.")) return;
   try {
     await callPair({ action: "revoke_all" });
     toast("All linked devices have been removed.");
@@ -146,7 +146,7 @@ function parsePairCode(raw) {
     if (code) return { pair_id: url.searchParams.get("pair_id") || undefined, code };
   } catch {}
   const code = value.replace(/\D/g, "");
-  if (code.length === 12) return { code };
+  if (code.length === 6) return { code };
   throw new Error("This QR code or linking code is not valid.");
 }
 async function approveCode(raw) {
@@ -253,7 +253,7 @@ $("#submit-code").addEventListener("click", async () => {
   try { await approveCode($("#manual-code").value); }
   catch (error) { setError(error.message); }
 });
-$("#manual-code").addEventListener("input", () => { $("#manual-code").value = $("#manual-code").value.replace(/\D/g, "").slice(0, 12); });
+$("#manual-code").addEventListener("input", () => { $("#manual-code").value = $("#manual-code").value.replace(/\D/g, "").slice(0, 6); });
 $("#refresh-devices").addEventListener("click", loadDevices);
 $("#logout-all").addEventListener("click", revokeAll);
 $("#devices-list").addEventListener("click", event => {
