@@ -51,6 +51,12 @@ export function initCalling({ supabase, conversationId, userId }) {
   const participantsList = $("#call-participants-list");
   const participantsCount = $("#call-participants-count");
   const raiseHandButton = $("#call-raise-hand");
+  const callEndSummary = $("#call-end-summary");
+  const callEndDuration = $("#call-end-duration");
+  const callEndParticipants = $("#call-end-participants");
+  const callEndNetwork = $("#call-end-network");
+  const callEndClose = $("#call-end-close");
+  const callEndRedial = $("#call-end-redial");
   const micActivity = $("#call-mic-activity");
 
   let room = null;
@@ -73,6 +79,10 @@ export function initCalling({ supabase, conversationId, userId }) {
   let callChatReplyTo = null;
   const handRaisedBy = new Map();
   let localHandRaised = false;
+  let callStartedAt = 0;
+  let callParticipantIds = new Set();
+  let lastEndedCallType = "video";
+  let lastCallNetworkQuality = "unknown";
 
   function syncCallAvatar() {
     const image = $("#call-avatar-image");
@@ -385,6 +395,7 @@ export function initCalling({ supabase, conversationId, userId }) {
       : raw.includes("poor") || numeric === 2 ? "poor"
       : raw.includes("lost") || numeric === 3 ? "lost" : "unknown";
     const labels = { excellent: "Mtandao: bora", good: "Mtandao: mzuri", poor: "Mtandao: dhaifu", lost: "Mtandao: umepotea", unknown: "Mtandao: unasubiri" };
+    lastCallNetworkQuality = level;
     networkHud.dataset.quality = level;
     networkLabel.textContent = labels[level];
     networkHud.title = "Ubora wa muunganisho wa LiveKit";
@@ -536,7 +547,7 @@ export function initCalling({ supabase, conversationId, userId }) {
       if (participant?.identity === room?.localParticipant?.identity) setNetworkQuality(quality);
     });
     room.on(RoomEvent.DataReceived, (payload, participant) => { try { const packet=JSON.parse(new TextDecoder().decode(payload)); if(packet.app==="smartchat-call-reaction"){showCallReaction(packet.emoji, participant?.name || "Mshiriki");return;} if(packet.app==="smartchat-call-hand"&&participant?.identity){handRaisedBy.set(participant.identity,Boolean(packet.raised));renderCallParticipants();return;} if(packet.app==="zune-whiteboard-packet"){applyBoardEvent(JSON.parse(packet.json));return;} if(packet.app==="zune-whiteboard-chunk"&&packet.transferId&&Number.isInteger(packet.index)&&Number.isInteger(packet.total)){let transfer=boardTransfers.get(packet.transferId);if(!transfer){transfer={parts:new Array(packet.total),received:0};boardTransfers.set(packet.transferId,transfer);}if(!transfer.parts[packet.index]){transfer.parts[packet.index]=packet.chunk;transfer.received++;}if(transfer.received===transfer.parts.length){boardTransfers.delete(packet.transferId);applyBoardEvent(JSON.parse(transfer.parts.join("")));}} } catch (error) { console.warn("Invalid call data event:", error); } });
-    room.on(RoomEvent.ParticipantConnected, (participant) => { publishBoardEvent({type:"snapshot",operations:boardOperations},participant.identity); renderCallParticipants(); });
+    room.on(RoomEvent.ParticipantConnected, (participant) => { callParticipantIds.add(participant.identity); publishBoardEvent({type:"snapshot",operations:boardOperations},participant.identity); renderCallParticipants(); });
     room.on(RoomEvent.ParticipantDisconnected, renderCallParticipants);
     room.on(RoomEvent.Reconnected, () => { publishBoardEvent({type:"snapshot",operations:boardOperations}); });
     room.on(RoomEvent.TrackUnsubscribed, (track) => track.detach().forEach((element) => element.remove()));
@@ -551,6 +562,9 @@ export function initCalling({ supabase, conversationId, userId }) {
       if (activeSession) setStatus("Muunganisho wa simu umekatika.");
     });
     await room.connect(tokenData.serverUrl, tokenData.token);
+    callStartedAt = Date.now();
+    callParticipantIds = new Set([room.localParticipant.identity, ...[...room.remoteParticipants.values()].map(participant => participant.identity)]);
+    lastEndedCallType = type;
     await refreshAudioOutputs();
     setNetworkQuality(room.localParticipant.connectionQuality);
     await room.localParticipant.setMicrophoneEnabled(true, microphoneCaptureOptions());
@@ -585,6 +599,7 @@ export function initCalling({ supabase, conversationId, userId }) {
     if (busy || activeSession) return;
     busy = true;
     try {
+      callEndSummary?.classList.add("hidden");
       setMode("active");
       title.textContent = type === "video" ? "Simu ya video" : "Simu ya sauti";
       setStatus("Inapiga simu…");
@@ -640,8 +655,9 @@ export function initCalling({ supabase, conversationId, userId }) {
     if (error) alert("Imeshindikana kukataa simu: " + error.message);
     hide();
   }
-  async function cleanup(updateServer = true) {
+  async function cleanup(updateServer = true, showSummary = false) {
     const session = activeSession || incomingSession;
+    const summary = showSummary && activeSession && callStartedAt ? { duration: Math.max(0, Date.now() - callStartedAt), participants: Math.max(1, callParticipantIds.size), quality: lastCallNetworkQuality, type: activeType || lastEndedCallType } : null;
     const wasCaller = session?.created_by === userId;
     if (room) {
       try { if (screenShareEnabled) await room.localParticipant.setScreenShareEnabled(false); } catch {}
@@ -675,6 +691,19 @@ export function initCalling({ supabase, conversationId, userId }) {
     clearMedia();
     hideCallNotification();
     hide();
+    callStartedAt = 0;
+    callParticipantIds.clear();
+    if (summary) {
+      const totalSeconds = Math.floor(summary.duration / 1000);
+      const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+      const seconds = String(totalSeconds % 60).padStart(2, "0");
+      if (callEndDuration) callEndDuration.textContent = minutes + ":" + seconds;
+      if (callEndParticipants) callEndParticipants.textContent = String(summary.participants);
+      const qualityLabels = { excellent: "Bora", good: "Mzuri", poor: "Dhaifu", lost: "Umepotea", unknown: "Haijaripotiwa" };
+      if (callEndNetwork) callEndNetwork.textContent = qualityLabels[summary.quality] || qualityLabels.unknown;
+      lastEndedCallType = summary.type;
+      callEndSummary?.classList.remove("hidden");
+    }
   }
   async function showIncoming(session) {
     if (!session || activeSession || incomingSession || session.created_by === userId) return;
@@ -755,12 +784,14 @@ export function initCalling({ supabase, conversationId, userId }) {
   notificationAnswer?.addEventListener("click", acceptIncoming);
   notificationDecline?.addEventListener("click", declineIncoming);
   declineButton?.addEventListener("click", declineIncoming);
-  hangupButton?.addEventListener("click", () => cleanup(true));
+  hangupButton?.addEventListener("click", () => cleanup(true, true));
   noiseCancelButton?.addEventListener("click", toggleNoiseCancellation);
   callChatToggle?.addEventListener("click", openCallChat);
   participantsToggle?.addEventListener("click", openCallParticipants);
   participantsClose?.addEventListener("click", closeCallParticipants);
   raiseHandButton?.addEventListener("click", toggleRaiseHand);
+  callEndClose?.addEventListener("click", () => callEndSummary?.classList.add("hidden"));
+  callEndRedial?.addEventListener("click", () => { callEndSummary?.classList.add("hidden"); start(lastEndedCallType); });
   callChatClose?.addEventListener("click", closeCallChat);
   callChatForm?.addEventListener("submit", sendCallChatMessage);
   callChatAttach?.addEventListener("click", () => callChatFile?.click());
@@ -812,13 +843,13 @@ export function initCalling({ supabase, conversationId, userId }) {
       if (session.created_by !== userId && session.status === "ringing") await showIncoming(session);
       if (activeSession?.id === sessionId && ["ended", "declined", "missed"].includes(session.status)) {
         setStatus("Simu imeisha.");
-        await cleanup(false);
+        await cleanup(false, true);
       }
     })
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "call_sessions", filter: "conversation_id=eq." + conversationId }, async (payload) => {
       if (activeSession?.id === payload.new?.id && ["ended", "declined", "missed"].includes(payload.new.status)) {
         setStatus("Simu imeisha.");
-        await cleanup(false);
+        await cleanup(false, true);
       }
     })
     .subscribe();
