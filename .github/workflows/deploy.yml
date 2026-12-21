@@ -10,7 +10,7 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'production' }}
   cancel-in-progress: true
 jobs:
   deploy:
@@ -62,6 +62,10 @@ jobs:
           node --input-type=module --check < starred.js
           node --input-type=module --check < events.js
           node --input-type=module --check < devices.js
+          node --input-type=module --check < linked-devices.js
+          test -s linked-devices.css
+          test -s supabase/functions/linked-device-pair/index.ts
+          test -s supabase/migrations/20261221150000_linked_devices_limit_five.sql
       - name: Configure Pages
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
