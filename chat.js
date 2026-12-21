@@ -142,7 +142,34 @@ $("#messages").addEventListener("click",async e=>{const b=e.target.closest("[dat
  if(action==="cancel-edit"){await loadMessages();return;}
  if(action==="save-edit"){const form=b.closest("[data-edit-form]"),area=form?.querySelector("textarea"),next=area?.value.trim();if(!next){alert("Ujumbe hauwezi kuwa mtupu.");return;}const{error}=await sb.from("messages").update({body:next,edited_at:new Date().toISOString()}).eq("id",msgId).eq("sender_id",me);if(error)throw error;await loadMessages();return;}
  if(action==="delete"){if(!confirm("Una uhakika unataka kufuta ujumbe huu?"))return;const{error}=await sb.from("messages").update({deleted_at:new Date().toISOString()}).eq("id",msgId).eq("sender_id",me);if(error)throw error;await loadMessages();}
- if(action==="forward"){const{data:m,error}=await sb.from("messages").select("body,message_type,media_path,media_name,media_mime_type,media_size_bytes").eq("id",msgId).single();if(error)throw error;const{data:members,error:meErr}=await sb.from("conversation_members").select("conversation_id").eq("user_id",me);if(meErr)throw meErr;const ids=[...new Set((members||[]).map(x=>x.conversation_id).filter(x=>x!==id))];if(!ids.length){alert("Hakuna mazungumzo mengine ya kusambazia.");return;}const{data:convs,error:cvErr}=await sb.from("conversations").select("id,title,type").in("id",ids);if(cvErr)throw cvErr;const options=(convs||[]).map((c,i)=>(i+1)+". "+(c.title|| (c.type==="group"?"Kikundi":"Mazungumzo"))).join("\n");const choice=Number(prompt("Chagua mazungumzo ya kusambazia:\n"+options));const target=convs?.[choice-1];if(!target)return;const payload={conversation_id:target.id,sender_id:me,message_type:m.message_type,body:m.body,media_path:m.media_path,media_name:m.media_name,media_mime_type:m.media_mime_type,media_size_bytes:m.media_size_bytes,forwarded_from_id:msgId};const{error:sendErr}=await sb.from("messages").insert(payload);if(sendErr)throw sendErr;alert("Ujumbe umesambazwa.");}
+ if(action==="forward"){
+  const{data:m,error}=await sb.from("messages").select("body,message_type,media_path,media_name,media_mime_type,media_size_bytes").eq("id",msgId).single();
+  if(error)throw error;
+  const{data:members,error:memberError}=await sb.from("conversation_members").select("conversation_id").eq("user_id",me);
+  if(memberError)throw memberError;
+  const ids=[...new Set((members||[]).map(x=>x.conversation_id).filter(x=>x!==id))];
+  if(!ids.length){openTool("Sambaza ujumbe",'<p class="chat-tool-empty">Huna mazungumzo mengine ya kusambazia kwa sasa.</p>');return;}
+  const{data:convs,error:conversationError}=await sb.from("conversations").select("id,title,type").in("id",ids);
+  if(conversationError)throw conversationError;
+  const targets=(convs||[]).sort((a,b)=>(a.title||"").localeCompare(b.title||""));
+  if(!targets.length){openTool("Sambaza ujumbe",'<p class="chat-tool-empty">Hakuna mazungumzo yanayopatikana.</p>');return;}
+  openTool("Sambaza ujumbe",'<p class="chat-tool-note">Chagua chat au kundi unalotaka kutuma ujumbe huu.</p><div class="forward-target-list">'+targets.map(c=>'<button type="button" class="forward-target" data-forward-target="'+esc(c.id)+'"><span class="forward-target-avatar">'+(c.type==="group"?"👥":"●")+'</span><span><b>'+esc(c.title||(c.type==="group"?"Kikundi":"Mazungumzo"))+'</b><small>'+(c.type==="group"?"Group":"Chat")+'</small></span><span aria-hidden="true">›</span></button>').join("")+'</div><p id="forward-status" class="chat-tool-note" role="status" aria-live="polite"></p>');
+  toolPanel.querySelectorAll("[data-forward-target]").forEach(button=>button.addEventListener("click",async()=>{
+    if(button.disabled)return;
+    button.disabled=true;
+    const status=$("#forward-status");
+    if(status)status.textContent="Inasambaza ujumbe…";
+    try{
+      const payload={conversation_id:button.dataset.forwardTarget,sender_id:me,message_type:m.message_type,body:m.body,media_path:m.media_path,media_name:m.media_name,media_mime_type:m.media_mime_type,media_size_bytes:m.media_size_bytes,forwarded_from_id:msgId};
+      const{error:sendError}=await sb.from("messages").insert(payload);
+      if(sendError)throw sendError;
+      openTool("Ujumbe umesambazwa",'<p class="chat-tool-empty">Ujumbe umetumwa kwenye mazungumzo uliyochagua.</p>');
+    }catch(error){
+      button.disabled=false;
+      if(status)status.textContent=error.message||"Imeshindikana kusambaza ujumbe. Jaribu tena.";
+    }
+  }));
+}
  }catch(err){alert("Kitendo kimeshindikana: "+err.message);}
 });
 $("#cancel-reply").addEventListener("click",()=>{replyTarget=null;$("#reply-preview").classList.add("hidden");$("#reply-preview").textContent="";});
