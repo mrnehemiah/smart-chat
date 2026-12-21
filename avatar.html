@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1b23">
 <title>Avatar — Smart Chat</title>
-<link rel="stylesheet" href="./style.css?v=28"><link rel="stylesheet" href="./navigation-3d.css?v=2"><link rel="stylesheet" href="./icon-3d.css?v=1"><link rel="stylesheet" href="./app-theme.css?v=1">
+
 <style>
 :root{--av-ink:#153b31;--av-muted:#71877d;--av-green:#078b68;--av-line:#e5f0e9}
 .avatar-page{max-width:760px;margin:auto;padding:18px 16px 110px;color:var(--av-ink)}
@@ -28,11 +28,11 @@
 @media(prefers-color-scheme:dark){.avatar-page{color:#e2f3e9}.avatar-preview-card,.avatar-section{background:#172b23;border-color:#294438}.avatar-preview-card{background:radial-gradient(circle at 50% 30%,#254b3a,#172b23 75%)}.avatar-preview{background:linear-gradient(145deg,#254b3a,#193b30)}.avatar-control label{color:#c5dfd0}.avatar-control select{background:#20372d;color:#e2f3e9;border-color:#345343}.avatar-top p,.avatar-preview-card p,.avatar-note{color:#9ab0a4}.avatar-back{background:#203b30;color:#7ee0b2}.avatar-secondary{background:#203b30;color:#8de0b8;border-color:#345343}}
 </style>
 </head>
-<body class="home-body">
+<body style="display:block!important;visibility:visible!important;background:#f3faf5!important;margin:0!important;min-height:100vh">
 <main class="avatar-page">
 <header class="avatar-top"><a class="avatar-back" href="./settings.html" aria-label="Rudi Settings">‹</a><div><h1>Avatar</h1><p>Tengeneza utambulisho wako wa kidijitali</p></div></header>
 <section class="avatar-preview-card">
-<div class="avatar-preview" id="avatar-preview" aria-label="Muonekano wa Avatar"></div>
+<div class="avatar-preview" id="avatar-preview" aria-label="Muonekano wa Avatar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 170" role="img"><circle cx="80" cy="80" r="79" fill="#d9f5e5"/><path d="M42 158Q44 126 63 122L80 134 97 122Q116 126 120 158" fill="#087f68"/><rect x="70" y="108" width="20" height="24" rx="9" fill="#9b6046"/><ellipse cx="80" cy="76" rx="38" ry="46" fill="#9b6046"/><path d="M42 72Q34 30 61 24Q91 12 111 34Q124 48 116 73L105 57Q78 67 49 56Z" fill="#241b1a"/><circle cx="60" cy="78" r="2.5"/><circle cx="100" cy="78" r="2.5"/><path d="M70 100Q80 108 91 100" fill="none" stroke="#713d35" stroke-width="3" stroke-linecap="round"/></svg></div>
 <h2 id="avatar-display-name">My Avatar</h2><p>Live preview · Smart Chat</p>
 </section>
 <section class="avatar-section">
@@ -65,5 +65,5 @@
 <div class="avatar-actions"><button class="avatar-action avatar-primary" id="avatar-use-profile" type="button">Tumia kama Profile Picture</button><button class="avatar-action avatar-secondary" id="avatar-open-profile" type="button">Fungua Profile</button></div>
 </section>
 </main>
-<script type="module" src="./avatar.js?v=1"></script>
+<script type="module" src="./avatar.js?v=2"></script>
 </body></html>
