@@ -8,7 +8,7 @@
 <title>Chat — SmartChat</title>
 <link rel="stylesheet" href="./icon-3d.css?v=1">  <link rel="stylesheet" href="./app-theme.css?v=1">
 <link rel="stylesheet" href="./chat-screen.css?v=22">
-<link rel="stylesheet" href="./voice-notes.css?v=2">
+<link rel="stylesheet" href="./voice-notes.css?v=3">
 <link rel="stylesheet" href="./language.css?v=2"><script src="./language-runtime.js?v=2"></script>
 </head>
 <body class="home-body" data-tab="messages">
@@ -72,7 +72,14 @@
  <div class="voice-recorder-top"><span class="voice-live-dot"></span><strong id="voice-recorder-label">Inarekodi sauti</strong><time id="voice-recorder-time">00:00</time></div>
  <div class="voice-wave" id="voice-wave" aria-hidden="true"><i style="--bar:8px"></i><i style="--bar:25px"></i><i style="--bar:19px"></i><i style="--bar:13px"></i><i style="--bar:30px"></i><i style="--bar:24px"></i><i style="--bar:18px"></i><i style="--bar:12px"></i><i style="--bar:29px"></i><i style="--bar:23px"></i><i style="--bar:17px"></i><i style="--bar:11px"></i><i style="--bar:28px"></i><i style="--bar:22px"></i><i style="--bar:16px"></i><i style="--bar:10px"></i><i style="--bar:27px"></i><i style="--bar:21px"></i><i style="--bar:15px"></i><i style="--bar:9px"></i><i style="--bar:26px"></i><i style="--bar:20px"></i><i style="--bar:14px"></i><i style="--bar:8px"></i><i style="--bar:25px"></i><i style="--bar:19px"></i><i style="--bar:13px"></i><i style="--bar:30px"></i><i style="--bar:24px"></i><i style="--bar:18px"></i></div>
  <div class="voice-recorder-controls" id="voice-recording-controls"><button type="button" id="voice-pause">Pause</button><button type="button" id="voice-stop">Maliza</button><button type="button" id="voice-cancel">Futa</button></div>
- <div class="voice-preview-controls hidden" id="voice-preview-controls"><audio id="voice-preview-audio" controls></audio><button type="button" id="voice-discard">Futa</button><button type="button" id="voice-send">Tuma sauti</button></div>
+ <div class="voice-preview-controls hidden" id="voice-preview-controls">
+  <audio id="voice-preview-audio" preload="metadata"></audio>
+  <div class="voice-preview-player">
+   <button type="button" id="voice-play-toggle" class="voice-play-toggle" aria-label="Cheza rekodi"><svg viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg></button>
+   <div class="voice-preview-track"><div class="voice-preview-wave" aria-hidden="true"><i style="--h:8px"></i><i style="--h:25px"></i><i style="--h:20px"></i><i style="--h:15px"></i><i style="--h:10px"></i><i style="--h:27px"></i><i style="--h:22px"></i><i style="--h:17px"></i><i style="--h:12px"></i><i style="--h:29px"></i><i style="--h:24px"></i><i style="--h:19px"></i><i style="--h:14px"></i><i style="--h:9px"></i><i style="--h:26px"></i><i style="--h:21px"></i><i style="--h:16px"></i><i style="--h:11px"></i><i style="--h:28px"></i><i style="--h:23px"></i><i style="--h:18px"></i><i style="--h:13px"></i><i style="--h:8px"></i><i style="--h:25px"></i><i style="--h:20px"></i><i style="--h:15px"></i><i style="--h:10px"></i><i style="--h:27px"></i><i style="--h:22px"></i><i style="--h:17px"></i><i style="--h:12px"></i><i style="--h:29px"></i><i style="--h:24px"></i><i style="--h:19px"></i></div><input id="voice-seek" type="range" min="0" max="1000" value="0" aria-label="Nafasi ya kusikiliza rekodi"><div class="voice-preview-times"><span id="voice-current-time">00:00</span><span id="voice-total-time">00:00</span></div></div>
+  </div>
+  <div class="voice-preview-actions"><button type="button" id="voice-discard" class="voice-discard">Futa</button><button type="button" id="voice-send" class="voice-send">Tuma sauti</button></div>
+ </div>
  <small id="voice-recorder-hint">Shikilia kipaza sauti; telezesha juu kufunga kurekodi.</small>
 </section>
 <form id="composer" class="composer">
@@ -143,7 +150,7 @@
 <section id="call-end-summary" class="call-end-summary hidden" role="dialog" aria-modal="true" aria-labelledby="call-end-title"><div class="call-end-card"><div class="call-end-icon">✓</div><h2 id="call-end-title">Muhtasari wa simu</h2><p>Simu imekamilika</p><div class="call-end-stats"><div><small>Muda wa simu</small><strong id="call-end-duration">00:00</strong></div><div><small>Washiriki</small><strong id="call-end-participants">1</strong></div><div><small>Ubora wa mtandao</small><strong id="call-end-network">Haijaripotiwa</strong></div></div><div class="call-end-recording" id="call-end-recording">Recording haikuwashwa kwenye simu hii.</div><div class="call-end-actions"><button id="call-end-close" type="button">Rudi kwenye chat</button><button id="call-end-redial" type="button">Piga tena</button></div></div></section>
 <style>.file-transfer{margin:8px 12px;padding:12px 14px;border:1px solid rgba(101,223,189,.2);border-radius:16px;background:linear-gradient(145deg,rgba(29,53,64,.98),rgba(15,32,42,.98));box-shadow:0 8px 20px rgba(0,0,0,.2)}.file-transfer.hidden{display:none}.file-transfer-head,.file-transfer-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}.file-transfer-head{font-size:13px}.file-transfer-head span,.file-transfer small{color:#9bb1b8}.file-transfer-track{height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:10px 0}.file-transfer-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#65dfbd,#0b9874);transition:width .2s}.file-transfer-actions button{border:1px solid rgba(151,206,199,.2);border-radius:10px;padding:7px 12px;color:#65dfbd;background:#1b303b;font-weight:600}</style>
 <script type="module" src="./chat.js?v=28"></script>
-<script type="module" src="./voice-notes.js?v=3"></script>
+<script type="module" src="./voice-notes.js?v=4"></script>
 <script type="module" src="./chat-translation.js?v=2"></script>
   <script type="module" src="./linked-device-heartbeat.js?v=2"></script>
 </body></html>
