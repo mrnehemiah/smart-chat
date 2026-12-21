@@ -19,6 +19,9 @@ begin
         (e2ee_public_key is null and e2ee_fingerprint is null and e2ee_key_algorithm is null and e2ee_key_updated_at is null)
         or
         (e2ee_public_key is not null
+          and e2ee_fingerprint is not null
+          and e2ee_key_algorithm is not null
+          and e2ee_key_updated_at is not null
           and e2ee_fingerprint ~ '^([A-F0-9]{4} ){15}[A-F0-9]{4}$'
           and e2ee_key_algorithm = 'ECDSA-P256'
           and e2ee_key_updated_at is not null)
