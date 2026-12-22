@@ -209,6 +209,8 @@ async function loadGroups() {
   $("#groups").innerHTML = rows.join("") || '<p class="hint">No groups yet.</p>';
 }
 
+async function applyGlobalDisappearingDefault(conversationId){try{let settings={};const{data:row,error}=await sb.from("user_chat_settings").select("settings").eq("user_id",me).maybeSingle();if(!error&&row?.settings)settings=row.settings;else{try{settings=JSON.parse(localStorage.getItem("smartchat.chat-settings.v1")||"{}");}catch{settings={};}}const seconds=Number(settings.disappearing?.globalSeconds||0);if(seconds>0){const{error:saveError}=await sb.from("conversation_disappearing_settings").upsert({conversation_id:conversationId,duration_seconds:seconds,updated_by:me},{onConflict:"conversation_id"});if(saveError)console.warn("Could not apply global disappearing-message default:",saveError.message);}}catch(error){console.warn("Could not read global disappearing-message default:",error.message);}}
+
 $("#create-group").addEventListener("click", async () => {
   const button = $("#create-group");
   const title = $("#group-name").value.trim();
@@ -262,6 +264,7 @@ $("#create-group").addEventListener("click", async () => {
     if (result.error) throw result.error;
     const createdId = Array.isArray(result.data) ? result.data[0] : result.data;
     if (createdId !== groupId) throw new Error("The server did not confirm the expected group ID.");
+    await applyGlobalDisappearingDefault(groupId);
     location.href = `./chat.html?id=${encodeURIComponent(groupId)}`;
   } catch (error) {
     if (uploadedPath) {
