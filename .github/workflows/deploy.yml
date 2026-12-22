@@ -36,6 +36,8 @@ jobs:
           deno check supabase/functions/livekit-token/index.ts
           deno check supabase/functions/livekit-recording/index.ts
           deno check supabase/functions/push-notifications/index.ts
+          deno check supabase/functions/zune-event-ingest/index.ts
+          deno check supabase/functions/zune-account-link/index.ts
       - name: Build isolated E2EE lab
         working-directory: e2ee-prototype
         run: |
@@ -57,6 +59,8 @@ jobs:
           node --input-type=module --check < calling.js
           node --check sw.js
           node --check home.js
+          test -s zune-updates.html
+          node --input-type=module --check < zune-updates.js
           node --check signup.js
           node --check profile.js
           node --check profile-features.js
