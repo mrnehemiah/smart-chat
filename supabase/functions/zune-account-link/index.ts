@@ -10,9 +10,17 @@ if (![chatUrl, chatAnon, chatService, zuneUrl, zuneAnon].every(Boolean)) throw n
 const chatAuth = createClient(chatUrl, chatAnon, { auth: { persistSession: false, autoRefreshToken: false } });
 const zuneAuth = createClient(zuneUrl, zuneAnon, { auth: { persistSession: false, autoRefreshToken: false } });
 const admin = createClient(chatUrl, chatService, { auth: { persistSession: false, autoRefreshToken: false } });
-const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "https://mrnehemiah.github.io",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-zune-authorization",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Cache-Control": "no-store",
+  "Vary": "Origin"
+};
+const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   try {
     const chatToken = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
