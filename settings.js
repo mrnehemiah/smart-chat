@@ -74,7 +74,7 @@ const privacyFields=[
  ["read_receipts","Read Receipts","MESSAGING & CONNECTIONS","Choose whether people can see when you have read their messages.","everyone"],
  ["groups_invitations","Groups & Invitations","MESSAGING & CONNECTIONS","Control who can add you to groups and send group invitations.","everyone"]
 ];
-const privacyChoices=[["everyone","Everyone"],["my_contacts","My Contacts"],["contacts_except","My Contacts Except…"],["nobody","Nobody"]];
+const privacyChoices=[["everyone","Everyone"],["my_contacts","My Contacts"],["contacts_except","My Contacts Except… (not available yet)"],["nobody","Nobody"]];
 const privacyNames=Object.fromEntries(privacyChoices);
 function ensurePrivacyStyles(){
  if(document.getElementById("smartchat-privacy-styles"))return;
@@ -154,7 +154,7 @@ function privacyDetail(key){
  const current=p[k]||def;
  open(label,desc,
  '<div class="privacy-detail-icon">✦</div><p class="settings-help-copy">Who can see '+label.toLowerCase()+'?</p>'+
- '<div class="privacy-choice-list">'+privacyChoices.map(([v,l])=>'<label class="privacy-choice-row"><span class="privacy-choice-radio"><input type="radio" name="privacy-choice" value="'+v+'" '+(current===v?"checked":"")+'><i></i></span><span><b>'+l+'</b><small>'+({everyone:"Anyone on Smart Chat",my_contacts:"People in your contacts",contacts_except:"Choose contacts to exclude",nobody:"No one"}[v])+'</small></span></label>').join("")+'</div>'+
+ '<div class="privacy-choice-list">'+privacyChoices.map(([v,l])=>'<label class="privacy-choice-row"><span class="privacy-choice-radio"><input type="radio" name="privacy-choice" value="'+v+'" '+(current===v?"checked":"")+(v==="contacts_except"?" disabled":"")+'><i></i></span><span><b>'+l+'</b><small>'+({everyone:"Anyone on Smart Chat",my_contacts:"People in your contacts",contacts_except:"Contact exclusion is not configured yet",nobody:"No one"}[v])+'</small></span></label>').join("")+'</div>'+
  (key==="read_receipts"?'<p class="settings-help-copy">When read receipts are off, you will not see read receipts from other people in one-to-one chats.</p>':"")+
  (key==="groups_invitations"?'<p class="settings-help-copy">Group invitation enforcement will apply when the Groups service is connected.</p>':"")+
  '<button class="settings-primary" id="privacy-option-save">Save choice</button>'+errorLine());
@@ -162,6 +162,7 @@ function privacyDetail(key){
  $("#privacy-option-save").onclick=async()=>{
   const selected=document.querySelector('input[name="privacy-choice"]:checked')?.value;
   if(!selected)return;
+  if(selected==="contacts_except"){$("#settings-error").textContent="My Contacts Except haijawashwa bado kwa sababu orodha ya contacts wa kuondoa haijaunganishwa.";return;}
   const b=$("#privacy-option-save");b.disabled=true;
   try{
    const next={...(profile.profile_privacy||{}),[k]:selected};
