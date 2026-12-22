@@ -8,3 +8,10 @@ verify_jwt = false
 
 [functions.push-notifications]
 verify_jwt = true
+
+# These endpoints validate their own independent credentials.
+[functions.zune-event-ingest]
+verify_jwt = false
+
+[functions.zune-account-link]
+verify_jwt = false
