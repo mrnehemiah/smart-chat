@@ -225,7 +225,23 @@ function notifications(){
   inApp:[["enabled","In-app notifications","toggle"],["banners","Floating banners","toggle"],["preview","Show message preview","toggle"],["sound","Play sound in app","toggle"],["vibration","Vibrate in app","toggle"],["position","Banner position","select",[["top","Top"],["bottom","Bottom"]]],["duration","Banner duration (seconds)","number"]],
   push:[["enabled","Push notifications","toggle"],["messages","New messages","toggle"],["groups","Group activity","toggle"],["calls","Incoming calls","toggle"],["mediaPreview","Show media previews","toggle"],["privacy","Lock-screen privacy","select",[["private","Private — hide content"],["sender","Show sender only"],["full","Show message and sender"]]],["priority","Delivery priority","select",[["high","High"],["normal","Normal"]]]]
  };
- const saveCloud=async()=>{
+ const syncNotificationPrivacy=(source)=>{
+  if(source==="preview"){
+   const privatePreview=prefs.preview.hideSensitive||prefs.preview.lockScreen==="hide-all"||prefs.preview.messages===false||prefs.preview.groups===false;
+   prefs.push.privacy=privatePreview?"private":prefs.preview.lockScreen==="sender-only"?"sender":"full";
+  }else if(source==="push"){
+   prefs.preview.lockScreen=prefs.push.privacy==="full"?"sender-and-message":prefs.push.privacy==="sender"?"sender-only":"hide-all";
+   prefs.preview.hideSensitive=prefs.push.privacy==="private";
+  }
+  const hide=prefs.push.privacy==="private";
+  try{
+   const message={type:"SMARTCHAT_PRIVACY_SETTINGS",hideNotificationPreview:hide};
+   navigator.serviceWorker?.controller?.postMessage(message);
+   navigator.serviceWorker?.getRegistration?.().then(reg=>reg?.active?.postMessage(message)).catch(()=>{});
+  }catch{}
+ };
+ const saveCloud=async(source)=>{
+  syncNotificationPrivacy(source);
   localStorage.setItem("smartchat-notification-settings-v2",JSON.stringify(prefs));
   try{
    const {error}=await sb.from("notification_preferences").upsert({user_id:user.id,preferences:prefs,updated_at:new Date().toISOString()},{onConflict:"user_id"});
@@ -243,6 +259,7 @@ function notifications(){
    const {data,error}=await sb.from("notification_preferences").select("preferences").eq("user_id",user.id).maybeSingle();
    if(error)throw error;
    if(data?.preferences)prefs=Object.fromEntries(Object.entries(defaults).map(([section,base])=>[section,{...base,...(data.preferences[section]||{})}]));
+   syncNotificationPrivacy("push");
    cloudReady=true;
   }catch(e){cloudReady=false;console.warn("Notification preferences table not ready:",e)}
  }
@@ -261,7 +278,7 @@ function notifications(){
    el.addEventListener("input",()=>{const v=el.type==="checkbox"?el.checked:el.type==="range"||el.type==="number"?Number(el.value):el.value;set(key,el.dataset.pref,v);const badge=document.querySelector('[data-range-for="'+el.id+'"]');if(badge)badge.textContent=el.value;if(key==="light"&&el.type==="color")$("#nt-light-preview").style.background=el.value;});
    el.addEventListener("change",()=>{const v=el.type==="checkbox"?el.checked:el.type==="range"||el.type==="number"?Number(el.value):el.value;set(key,el.dataset.pref,v);});
   });
-  $("#nt-save").onclick=async()=>{const b=$("#nt-save");b.disabled=true;try{await saveCloud();}finally{b.disabled=false}};
+  $("#nt-save").onclick=async()=>{const b=$("#nt-save");b.disabled=true;try{await saveCloud(key);}finally{b.disabled=false}};
   $("#nt-reset").onclick=()=>{prefs[key]=clone(defaults[key]);showSection(key);msg("Mipangilio ya sehemu hii imerudishwa kwenye default. Bonyeza Save changes kuhifadhi.")};
   if(key==="vibration")$("#nt-test-vibration").onclick=()=>{if(navigator.vibrate)navigator.vibrate([80,50,80]);else $("#nt-error").textContent="Kifaa au browser hii haiungi mkono vibration API."};
   if(key==="sounds")$("#nt-test-sound").onclick=()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error();const ctx=new C(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=660;gain.gain.value=Math.max(.02,Number(prefs.sounds.volume||75)/500);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.18);osc.onended=()=>ctx.close()}catch(e){$("#nt-error").textContent="Tone preview haipatikani kwenye browser hii."}};
