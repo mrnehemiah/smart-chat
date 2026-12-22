@@ -430,3 +430,16 @@ body.premium-profile-body .profile-shell{
   width:min(100%,760px)!important;transform:translateX(-50%)!important;
  }
 }
+
+
+/* Profile refinement: compact, consistent icon scale and utility actions */
+.premium-profile-actions button svg{width:18px!important;height:18px!important;flex:0 0 18px;stroke-width:1.75!important;}
+.profile-preview-icon svg,.profile-settings-entry .profile-preview-icon svg{width:17px!important;height:17px!important;}
+.premium-back svg,.premium-more svg{width:17px!important;height:17px!important;}
+.premium-edit-profile svg{width:15px!important;height:15px!important;}
+.premium-cover-edit svg{width:15px!important;height:15px!important;}
+.premium-profile-body .bottom-nav .nav-item svg{width:18px!important;height:18px!important;}
+.profile-settings-secondary{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:40px;padding:9px 12px;margin-top:7px;border:1px solid rgba(151,206,199,.14);border-radius:12px;background:rgba(26,53,63,.55);color:#c7e6dc;font-size:12px;font-weight:650;text-align:left;}
+.profile-settings-secondary:active{transform:scale(.985);background:rgba(106,226,193,.13);}
+#account-id-row strong{font-size:11px;letter-spacing:.035em;overflow-wrap:anywhere;}
+@media(max-width:390px){.premium-profile-actions button svg{width:17px!important;height:17px!important;flex-basis:17px}.profile-settings-secondary{min-height:38px}}
