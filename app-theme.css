@@ -1,96 +1,151 @@
-/* Smart Chat unified deep-teal / mint theme — shared across every app section */
-:root{
- color-scheme:dark;
- --sc-bg:#09171e;--sc-bg-2:#0d1d26;--sc-surface:#172d38;--sc-surface-2:#1d3742;
- --sc-border:rgba(151,206,199,.18);--sc-text:#edf8f5;--sc-muted:#9bb1b8;
- --sc-mint:#65dfbd;--sc-green:#0b9874;--sc-gradient:linear-gradient(110deg,#65dfbd,#0b9874);
- --sc-shadow:0 8px 24px rgba(0,0,0,.24);
+:root {
+  --sc-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sc-radius-card: 18px;
+  --sc-radius-control: 12px;
+  --sc-radius-pill: 999px;
+  --sc-blur: 14px;
+  --sc-border-w: 1px;
+  --sc-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sc-motion-speed: 220ms;
+  --sc-density-pad: 1rem;
+  --sc-card-bg: linear-gradient(155deg, rgba(29, 53, 64, 0.92), rgba(15, 32, 42, 0.96));
+  --sc-header-bg: rgba(13, 30, 40, 0.84);
+  --sc-accent-ink: #06271f;
+  --sc-accent-grad: linear-gradient(110deg, #65dfbd, #0b9874);
+  --sc-ring: 0 0 0 1px rgba(151, 206, 199, 0.18);
+  --sc-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  --sc-bg-layer:
+    radial-gradient(ellipse at 78% 0%, rgba(20, 111, 100, 0.24), transparent 45%),
+    linear-gradient(155deg, #0b1b23 0%, #10232d 52%, #101e2a 100%);
+  --sc-text: #edf8f5;
+  --sc-muted: #9bb1b8;
+  --sc-mint: #65dfbd;
 }
-html{background:var(--sc-bg)!important}
-body,body.home-body{
- color:var(--sc-text)!important;
- background:radial-gradient(ellipse at 78% 0%,rgba(20,111,100,.24),transparent 42%),linear-gradient(155deg,#0b1b23 0%,#10232d 52%,#101e2a 100%)!important;
-}
-body :where(h1,h2,h3,h4,strong,b,label,legend){color:var(--sc-text)}
-body :where(p,small,.muted,.subtitle,.description,.helper-text){color:var(--sc-muted)}
-body :where(input,textarea,select){
- color:var(--sc-text)!important;background:#1b303b!important;
- border-color:var(--sc-border)!important;
-}
-body :where(input,textarea,select)::placeholder{color:#829ba4!important}
-body :where(button,.button,.btn,[role=button]){
- border-color:var(--sc-border);
-}
-body :where(.card,.panel,.modal,.sheet,.dialog,.menu,.dropdown,.popover,.settings-card,.profile-card,.status-card,.community-card,.group-card,.call-card,.voice-card,.section-card,.form-card){
- color:var(--sc-text)!important;
- background:linear-gradient(155deg,rgba(29,53,64,.97),rgba(15,32,42,.98))!important;
- border-color:var(--sc-border)!important;
- box-shadow:var(--sc-shadow);
-}
-body :where(.top-bar,.page-header,.app-header,.section-header,.toolbar,.bottom-nav,.tab-bar,.nav-bar){
- color:var(--sc-text)!important;
- background:rgba(13,30,40,.96)!important;
- border-color:var(--sc-border)!important;
-}
-body :where(.primary-button,.primary-btn,.btn-primary,.submit-button,.send-button,.save-button,.create-button,.continue-button){
- color:#06271f!important;background:var(--sc-gradient)!important;
- border:1px solid rgba(153,255,222,.34)!important;
- box-shadow:0 7px 18px rgba(4,155,113,.22),inset 0 1px 1px rgba(255,255,255,.38)!important;
-}
-body :where(.icon-button,.action-button,.secondary-button,.btn-secondary,.tab-button,.filter-chip){
- color:var(--sc-mint)!important;
- background:linear-gradient(145deg,#294650,#172f39)!important;
- border:1px solid var(--sc-border)!important;
- box-shadow:0 5px 12px rgba(0,0,0,.2),inset 0 1px 1px rgba(255,255,255,.1)!important;
-}
-body :where(.active,.selected,[aria-selected=true],[aria-pressed=true]){
- --sc-current:var(--sc-mint);
-}
-body :where(.tab-button.active,.filter-chip.active,.nav-item.active,.selected){
- color:#06271f!important;background:var(--sc-gradient)!important;
- border-color:rgba(153,255,222,.48)!important;
-}
-body :where(a){color:var(--sc-mint)}
-body :where(hr,.divider,.separator){border-color:var(--sc-border)!important;background-color:var(--sc-border)!important}
-body :where(.list-item,.setting-row,.profile-row,.contact-row,.call-row,.status-row,.community-row,.group-row){
- color:var(--sc-text)!important;border-color:var(--sc-border)!important;
-}
-body :where(.badge,.count-badge,.unread-badge,.online-badge){background:var(--sc-gradient)!important;color:#06271f!important}
-body :where(.avatar,.avatar-wrap,.profile-avatar,.contact-avatar){
- border-color:rgba(137,231,203,.3)!important;
- box-shadow:0 5px 14px rgba(0,0,0,.22),0 0 0 2px rgba(101,223,189,.08)!important;
-}
-body :where(svg){accent-color:var(--sc-mint)}
-body :where(.empty-state,.empty-message,.loading-state){color:var(--sc-muted)!important}
-body :where(.switch input:checked + span,.toggle input:checked + span,.checkbox:checked){
- accent-color:#17b98b;
-}
-::selection{color:#06271f;background:#65dfbd}
-@media(prefers-reduced-motion:reduce){body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
+/* 1. MINT GLASS (Default) */
+:root[data-sc-theme="mint-glass"] {
+  color-scheme: dark;
+  --sc-radius-card: 18px;
+  --sc-blur: 16px;
+  --sc-card-bg: linear-gradient(155deg, rgba(29, 53, 64, 0.82), rgba(15, 32, 42, 0.9));
+  --sc-header-bg: rgba(13, 30, 40, 0.76);
+  --sc-accent-grad: linear-gradient(110deg, #65dfbd, #0b9874);
+  --sc-accent-ink: #06271f;
+  --sc-text: #edf8f5;
+  --sc-muted: #9bb1b8;
+  --sc-mint: #65dfbd;
+}
 
-/* Restore the approved Smart Chat home palette: deep navy, teal glass and mint */
-body.home-body{background:radial-gradient(ellipse at 78% 0%,rgba(20,111,100,.24),transparent 42%),linear-gradient(155deg,#0b1b23 0%,#10232d 52%,#101e2a 100%)!important;color:#edf8f5!important}
-body.home-body .home-shell{background:transparent!important;color:#edf8f5!important;box-shadow:none!important}
-body.home-body .home-header .wordmark{color:#f2faf6!important;text-shadow:0 8px 30px rgba(0,0,0,.22)}
-body.home-body .home-header .wordmark span+span{color:#64ddb1!important}
-body.home-body .home-header p{color:#9db2bc!important}
-body.home-body .home-actions button,body.home-body .home-actions a{color:#78dfc1!important;background:linear-gradient(145deg,#294650,#172f39)!important;border:1px solid rgba(151,206,199,.18)!important;box-shadow:0 5px 12px rgba(0,0,0,.2),inset 0 1px 1px rgba(255,255,255,.1)!important}
-body.home-body .home-search{background:linear-gradient(145deg,#243743,#1b2c37)!important;border:1px solid rgba(151,206,199,.18)!important;color:#70daba!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.12)!important}
-body.home-body .home-search input{color:#edf8f5!important}
-body.home-body .home-search input::placeholder{color:#829ba4!important}
-body.home-body .home-filter{border-bottom-color:rgba(151,197,194,.15)!important}
-body.home-body .home-filter .filter-chip{color:#78dfc1!important;background:linear-gradient(145deg,#294650,#172f39)!important;border:1px solid rgba(151,206,199,.18)!important;box-shadow:0 5px 12px rgba(0,0,0,.2),inset 0 1px 1px rgba(255,255,255,.1)!important}
-body.home-body .home-filter .filter-chip.active{color:#06271f!important;background:linear-gradient(145deg,#65e2bf,#0b9874)!important;border-color:rgba(153,255,222,.48)!important}
-body.home-body .home-content{background:transparent!important;color:#edf8f5!important}
-body.home-body .chat-row{background:transparent!important;border-bottom-color:rgba(151,197,194,.14)!important}
-body.home-body .chat-info strong{color:#edf8f5!important}
-body.home-body .chat-info small,body.home-body .chat-time{color:#9db2b8!important}
-body.home-body .chat-avatar{color:#72dfbf!important;background:linear-gradient(145deg,#31535a,#16333b)!important;border:1px solid rgba(151,206,199,.18)!important}
-body.home-body .empty-chat h2{color:#f0faf7!important}
-body.home-body .empty-chat p{color:#9db2b8!important}
-body.home-body .empty-chat-icon{color:#72dfbf!important;background:linear-gradient(145deg,#294650,#172f39)!important}
-body.home-body .bottom-nav{background:rgba(13,30,40,.96)!important;border-color:rgba(151,206,199,.18)!important;box-shadow:0 -8px 28px rgba(0,0,0,.24)!important}
-body.home-body .bottom-nav .nav-item{color:#9aafb5!important;background:linear-gradient(150deg,rgba(48,72,81,.8),rgba(20,40,49,.9))!important;border:1px solid rgba(148,190,188,.13)!important}
-body.home-body .bottom-nav .nav-item.active{color:#092920!important;background:linear-gradient(145deg,#65e2bf,#0b9a75)!important;border-color:rgba(146,245,215,.65)!important}
-body.home-body .home-new-chat-fab{color:#06271f!important;background:linear-gradient(145deg,#65e2bf,#0b9874)!important}
+/* 2. OBSIDIAN OLED (Sharp, flat, high-contrast) */
+:root[data-sc-theme="obsidian-oled"] {
+  color-scheme: dark;
+  --sc-radius-card: 10px;
+  --sc-radius-control: 8px;
+  --sc-blur: 0px;
+  --sc-motion-speed: 120ms;
+  --sc-density-pad: 0.85rem;
+  --sc-card-bg: #0a0d12;
+  --sc-header-bg: rgba(6, 8, 12, 0.96);
+  --sc-ring: 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --sc-shadow: none;
+  --sc-accent-grad: linear-gradient(110deg, #e2e8f0, #94a3b8);
+  --sc-accent-ink: #07090d;
+  --sc-bg-layer: #040609;
+  --sc-text: #f8fafc;
+  --sc-muted: #8b95a5;
+  --sc-mint: #e2e8f0;
+}
+
+/* 3. PAPER EDITORIAL (Daylight, crisp ink, airy spacing) */
+:root[data-sc-theme="paper-editorial"] {
+  color-scheme: light;
+  --sc-font-sans: "Georgia", "Iowan Old Style", ui-serif, serif;
+  --sc-radius-card: 14px;
+  --sc-radius-control: 10px;
+  --sc-blur: 0px;
+  --sc-density-pad: 1.15rem;
+  --sc-card-bg: #fcfbf7;
+  --sc-header-bg: rgba(245, 243, 238, 0.92);
+  --sc-ring: 0 0 0 1px rgba(24, 34, 32, 0.14);
+  --sc-shadow: 0 6px 18px rgba(24, 34, 32, 0.06);
+  --sc-accent-grad: linear-gradient(110deg, #164e43, #0f766e);
+  --sc-accent-ink: #f7faf9;
+  --sc-bg-layer: linear-gradient(180deg, #f5f3ee 0%, #ece9e0 100%);
+  --sc-text: #14201e;
+  --sc-muted: #586966;
+  --sc-mint: #0f766e;
+}
+
+/* 4. AURORA BENTO (Sculpted, vibrant mesh, pill controls) */
+:root[data-sc-theme="aurora-bento"] {
+  color-scheme: dark;
+  --sc-radius-card: 26px;
+  --sc-radius-control: 18px;
+  --sc-blur: 20px;
+  --sc-motion-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sc-motion-speed: 320ms;
+  --sc-card-bg: linear-gradient(145deg, rgba(44, 34, 78, 0.72), rgba(16, 36, 56, 0.85));
+  --sc-header-bg: rgba(20, 18, 42, 0.72);
+  --sc-ring: 0 0 0 1px rgba(196, 181, 253, 0.24);
+  --sc-shadow: 0 16px 36px rgba(9, 10, 28, 0.42);
+  --sc-accent-grad: linear-gradient(120deg, #a78bfa, #34d399);
+  --sc-accent-ink: #09131a;
+  --sc-bg-layer:
+    radial-gradient(circle at 15% 10%, rgba(139, 92, 246, 0.28), transparent 45%),
+    radial-gradient(circle at 88% 20%, rgba(16, 185, 129, 0.22), transparent 42%),
+    #0b0e1d;
+  --sc-text: #f3f4ff;
+  --sc-muted: #a9aecb;
+  --sc-mint: #6ee7b7;
+}
+
+/* Utumiaji wa muundo kwenye kurasa na kadi */
+body,
+body.home-body {
+  font-family: var(--sc-font-sans);
+  color: var(--sc-text);
+  background: var(--sc-bg-layer);
+  transition: background var(--sc-motion-speed) var(--sc-motion-ease), color var(--sc-motion-speed) var(--sc-motion-ease);
+}
+
+:where(.profile-preview-card, .card, .panel, .profile-sheet) {
+  border-radius: var(--sc-radius-card);
+  padding: var(--sc-density-pad);
+  background: var(--sc-card-bg);
+  box-shadow: var(--sc-ring), var(--sc-shadow);
+  backdrop-filter: blur(var(--sc-blur));
+  -webkit-backdrop-filter: blur(var(--sc-blur));
+  transition: transform var(--sc-motion-speed) var(--sc-motion-ease), box-shadow var(--sc-motion-speed) var(--sc-motion-ease);
+}
+
+:where(button, .button, .btn, input, select, textarea) {
+  border-radius: var(--sc-radius-control);
+  transition: transform var(--sc-motion-speed) var(--sc-motion-ease), background var(--sc-motion-speed) var(--sc-motion-ease);
+}
+
+:where(.filter-chip, .premium-edit-profile) {
+  border-radius: var(--sc-radius-pill);
+}
+
+:where(.top-bar, .bottom-nav, .premium-profile-top) {
+  background: var(--sc-header-bg);
+  backdrop-filter: blur(var(--sc-blur));
+  -webkit-backdrop-filter: blur(var(--sc-blur));
+}
+
+:where(.primary-button, .tab-button.active, .filter-chip.active, .nav-item.active) {
+  background: var(--sc-accent-grad);
+  color: var(--sc-accent-ink);
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--sc-mint);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sc-motion-speed: 0.01ms;
+    --sc-blur: 0px;
+  }
+}
