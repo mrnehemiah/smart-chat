@@ -1,0 +1,148 @@
+/* Tokens za mwendo (zinafuata theme ya sasa) */
+:root {
+  --sc-stagger-step: 55ms;
+  --sc-stagger-max: 320ms;
+  --sc-enter-y: 12px;
+  --sc-press-scale: 0.97;
+}
+
+@keyframes sc-card-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--sc-enter-y), 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sc-chip-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Staggered entrance kwa kadi za wasifu */
+.profile-layout-match > .profile-preview-card,
+.premium-profile-hero {
+  animation: sc-card-enter var(--sc-motion-speed, 220ms) var(--sc-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+/* Mfuatano wa kadi (hadi kadi 6; baada ya hapo hukaa kwenye --sc-stagger-max) */
+.profile-layout-match > .profile-preview-card:nth-child(1) { animation-delay: calc(1 * var(--sc-stagger-step)); }
+.profile-layout-match > .profile-preview-card:nth-child(2) { animation-delay: calc(2 * var(--sc-stagger-step)); }
+.profile-layout-match > .profile-preview-card:nth-child(3) { animation-delay: calc(3 * var(--sc-stagger-step)); }
+.profile-layout-match > .profile-preview-card:nth-child(4) { animation-delay: calc(4 * var(--sc-stagger-step)); }
+.profile-layout-match > .profile-preview-card:nth-child(5) { animation-delay: calc(5 * var(--sc-stagger-step)); }
+.profile-layout-match > .profile-preview-card:nth-child(n + 6) { animation-delay: var(--sc-stagger-max); }
+
+/* Vitufe vya vitendo kuingia kwa mfuatano mwepesi */
+.premium-profile-actions > button,
+.public-profile-actions > button {
+  animation: sc-chip-pop var(--sc-motion-speed, 220ms) var(--sc-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.premium-profile-actions > button:nth-child(1) { animation-delay: 40ms; }
+.premium-profile-actions > button:nth-child(2) { animation-delay: 80ms; }
+.premium-profile-actions > button:nth-child(3) { animation-delay: 120ms; }
+.premium-profile-actions > button:nth-child(4) { animation-delay: 160ms; }
+.premium-profile-actions > button:nth-child(5) { animation-delay: 200ms; }
+.premium-profile-actions > button:nth-child(6) { animation-delay: 240ms; }
+
+/* Micro-interactions: hover, press, na icons */
+:where(.premium-profile-actions button, .public-profile-actions button, .profile-settings-secondary, .premium-edit-profile, .nav-item) {
+  transform: translateZ(0);
+  transition:
+    transform var(--sc-motion-speed, 220ms) var(--sc-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    box-shadow var(--sc-motion-speed, 220ms) var(--sc-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color var(--sc-motion-speed, 220ms) ease;
+}
+
+:where(.premium-profile-actions button, .public-profile-actions button, .profile-settings-secondary, .premium-edit-profile, .nav-item):hover {
+  transform: translateY(-2px);
+}
+
+:where(.premium-profile-actions button, .public-profile-actions button, .profile-settings-secondary, .premium-edit-profile, .nav-item, .profile-settings-entry):active {
+  transform: scale(var(--sc-press-scale));
+}
+
+/* Mshale wa settings kusogea kidogo ukigusa kadi */
+.profile-settings-entry .profile-settings-arrow {
+  transition: transform var(--sc-motion-speed, 220ms) var(--sc-motion-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.profile-settings-entry:hover .profile-settings-arrow {
+  transform: translateX(4px);
+}
+
+/* Media tabs: mwonekano wa haraka bila kuruka */
+.profile-media-tabs [role="tab"] {
+  position: relative;
+  transition: color 160ms ease, background 160ms ease;
+}
+.profile-media-tabs [role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--sc-mint, #65dfbd);
+}
+
+/* Kuheshimu prefers-reduced-motion kikamilifu */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sc-stagger-step: 0ms;
+    --sc-stagger-max: 0ms;
+    --sc-enter-y: 0px;
+    --sc-press-scale: 1;
+  }
+
+  .profile-layout-match > .profile-preview-card,
+  .premium-profile-hero,
+  .premium-profile-actions > button,
+  .public-profile-actions > button {
+    animation: none !important;
+    animation-delay: 0ms !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  :where(
+    .premium-profile-actions button,
+    .public-profile-actions button,
+    .profile-settings-secondary,
+    .premium-edit-profile,
+    .profile-settings-entry,
+    .profile-settings-entry .profile-settings-arrow,
+    .profile-media-tabs [role="tab"],
+    .nav-item
+  ) {
+    transition: none !important;
+  }
+
+  :where(
+    .premium-profile-actions button,
+    .public-profile-actions button,
+    .profile-settings-secondary,
+    .premium-edit-profile,
+    .nav-item
+  ):hover,
+  :where(
+    .premium-profile-actions button,
+    .public-profile-actions button,
+    .profile-settings-secondary,
+    .premium-edit-profile,
+    .profile-settings-entry,
+    .nav-item
+  ):active {
+    transform: none !important;
+  }
+}
