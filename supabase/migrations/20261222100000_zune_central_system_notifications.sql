@@ -17,6 +17,7 @@ create index if not exists zune_identity_links_active_zune_idx
 alter table public.zune_identity_links enable row level security;
 revoke all on public.zune_identity_links from anon, authenticated, public;
 grant select on public.zune_identity_links to authenticated;
+grant all on public.zune_identity_links to service_role;
 drop policy if exists "Users can view their own ZUNE link" on public.zune_identity_links;
 create policy "Users can view their own ZUNE link"
   on public.zune_identity_links for select to authenticated
@@ -52,6 +53,7 @@ create index if not exists zune_system_notifications_unread_idx
 alter table public.zune_system_notifications enable row level security;
 revoke all on public.zune_system_notifications from anon, public;
 grant select, update on public.zune_system_notifications to authenticated;
+grant all on public.zune_system_notifications to service_role;
 drop policy if exists "Users read their ZUNE system notifications" on public.zune_system_notifications;
 create policy "Users read their ZUNE system notifications"
   on public.zune_system_notifications for select to authenticated
