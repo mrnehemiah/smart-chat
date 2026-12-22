@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1b23"><title>ZUNE Updates — Smart Chat</title>
+<link rel="stylesheet" href="./style.css?v=41"><link rel="stylesheet" href="./icon-3d.css?v=1">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:var(--app-bg,#0b1b23);color:var(--app-text,#eef6f4);font-family:Inter,system-ui,sans-serif}
+.zu-shell{max-width:760px;margin:0 auto;min-height:100dvh;padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.zu-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}.zu-back{width:42px;height:42px;border:1px solid #ffffff20;border-radius:15px;background:#ffffff0b;color:inherit;font-size:20px}.zu-head h1{font-size:21px;margin:0}.zu-head p{margin:3px 0 0;color:#aabbb8;font-size:12px}
+.zu-tools{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.zu-chip,.zu-settings{border:1px solid #ffffff20;background:#ffffff0b;color:inherit;border-radius:999px;padding:9px 13px;font-size:12px}.zu-chip[aria-pressed=true]{background:#087b58;border-color:#24a87b;color:white}.zu-settings{margin-left:auto;border-radius:13px}
+.zu-list{display:grid;gap:10px}.zu-item{display:flex;gap:12px;padding:14px;border:1px solid #ffffff16;border-radius:17px;background:#ffffff08}.zu-item.unread{border-color:#19a87970;background:#0d8a5a12}.zu-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#15966c24;font-size:18px;flex:none}.zu-main{min-width:0;flex:1}.zu-line{display:flex;align-items:flex-start;gap:8px}.zu-title{font-size:14px;font-weight:750;flex:1}.zu-time{font-size:10px;color:#9db0ac;white-space:nowrap}.zu-body{font-size:12px;line-height:1.55;color:#c2d0cd;margin:5px 0 9px;white-space:pre-wrap;overflow-wrap:anywhere}.zu-foot{display:flex;gap:12px;align-items:center}.zu-foot button,.zu-foot a{font-size:11px;color:#72d6ad;text-decoration:none;background:none;border:0;padding:0}.zu-empty{padding:35px 18px;text-align:center;border:1px dashed #ffffff24;border-radius:18px;color:#aebdb9;font-size:13px}.zu-error{padding:12px;border-radius:12px;background:#7f1d1d33;color:#fecaca;font-size:12px}
+.zu-panel{margin:14px 0;padding:16px;border:1px solid #ffffff20;border-radius:17px;background:#ffffff0a}.zu-panel h2{font-size:15px;margin:0 0 10px}.zu-pref{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #ffffff12;font-size:12px}.zu-pref input{accent-color:#18a875;width:18px;height:18px}.zu-hint{color:#9db0ac;font-size:11px;line-height:1.5}.zu-hidden{display:none!important}
+@media(min-width:600px){.zu-shell{padding-top:28px}.zu-item{padding:16px}}
+</style>
+</head>
+<body>
+<main class="zu-shell">
+<header class="zu-head"><button class="zu-back" type="button" aria-label="Rudi" onclick="history.back()">‹</button><div><h1>ZUNE Updates</h1><p>Taarifa kutoka huduma zote za ZUNE</p></div><button id="zu-settings-toggle" class="zu-settings" type="button" aria-expanded="false">Mipangilio</button></header>
+<section id="zu-settings" class="zu-panel zu-hidden" aria-label="Notification preferences">
+<h2>Mapendeleo ya taarifa</h2><p class="zu-hint">Chagua aina za taarifa unazotaka kuonyeshwa kwenye Smart Chat. Tahadhari muhimu za usalama zinaweza kuendelea kuonekana.</p>
+<div id="zu-category-prefs"></div>
+<div class="zu-pref"><span>Arifa ndani ya Smart Chat</span><input id="zu-in-app" type="checkbox" checked></div>
+<p class="zu-hint">Push notifications za matukio ya mifumo mingine zitawezeshwa baada ya kukamilika kwa server-side delivery integration.</p>
+<button id="zu-save-prefs" class="zu-settings" type="button">Hifadhi mapendeleo</button><span id="zu-pref-status" class="zu-hint" role="status"></span>
+</section>
+<nav class="zu-tools" aria-label="Filters"><button class="zu-chip" data-filter="all" aria-pressed="true">Zote</button><button class="zu-chip" data-filter="unread" aria-pressed="false">Hazijasomwa</button><button class="zu-chip" data-filter="important" aria-pressed="false">Muhimu</button><span id="zu-count" class="zu-hint"></span></nav>
+<div id="zu-error" class="zu-error zu-hidden" role="alert"></div>
+<section id="zu-list" class="zu-list" aria-live="polite"><div class="zu-empty">Inapakia taarifa…</div></section>
+</main>
+<script type="module" src="./zune-updates.js?v=1"></script>
+</body></html>
