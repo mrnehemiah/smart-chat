@@ -25,7 +25,7 @@ The account-link Edge Function requires:
 - Both accounts to have a verified email or phone.
 - Neither identity to be actively linked to another account.
 
-This endpoint does not infer a match from names, email addresses or phone numbers. A user-facing dual-session linking screen and unlink control must be wired before public rollout.
+This endpoint does not infer a match from names, email addresses or phone numbers. The ZUNE Account Connected Services branch adds dual-session link/status/unlink controls; both repository PRs must be merged and deployed together before public rollout. Events for unlinked users are queued and assigned after verified linking.
 
 ## Deployment order
 1. Review and approve Smart Chat migration; apply it to the Smart Chat project.
@@ -43,5 +43,5 @@ This endpoint does not infer a match from names, email addresses or phone number
 - The existing Smart Chat push function is not yet wired to ZUNE system-event notifications; push delivery remains a separate rollout step. In-app inbox and category preferences are the first supported channel.
 - The current source dispatch listens to rows inserted into the shared `public.notifications` table. Workflows that do not create a row there need an explicit server-side event adapter before they are covered.
 - Category mapping is based on notification type prefixes and must be checked against each producer's actual event types before production.
-- ZUNE Account dual-session linking UI, unlink UI, and user-facing confirmation remain to be completed.
+- ZUNE Account dual-session linking controls are implemented in a separate open PR and are not live until that PR and the Smart Chat PR are merged and deployed.
 - No production schema, Edge Function, secret, RLS policy or deployment has been changed by this source branch.
