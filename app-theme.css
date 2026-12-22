@@ -275,3 +275,56 @@ input, select, textarea {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+
+/* Profile surface follows the same adaptive palette while retaining its existing layout. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-sc-mode="dark"]) .premium-profile-body {
+    background: var(--sc-page-gradient) !important;
+    color: var(--sc-text-primary) !important;
+  }
+  :root:not([data-sc-mode="dark"]) .premium-profile-top {
+    background: rgba(255,255,255,.92) !important;
+    border-bottom-color: var(--sc-border) !important;
+  }
+  :root:not([data-sc-mode="dark"]) .premium-profile-top h1,
+  :root:not([data-sc-mode="dark"]) .premium-profile-top p,
+  :root:not([data-sc-mode="dark"]) .premium-name-line h2 {
+    color: var(--sc-text-primary) !important;
+  }
+  :root:not([data-sc-mode="dark"]) .premium-profile-hero {
+    background: var(--sc-surface) !important;
+    border-color: var(--sc-border) !important;
+    box-shadow: var(--sc-card-shadow) !important;
+  }
+  :root:not([data-sc-mode="dark"]) .premium-identity-copy .profile-username,
+  :root:not([data-sc-mode="dark"]) .premium-presence {
+    color: var(--sc-text-secondary) !important;
+  }
+  :root:not([data-sc-mode="dark"]) .premium-profile-actions {
+    background: var(--sc-surface) !important;
+    border-color: var(--sc-border) !important;
+  }
+}
+:root[data-sc-mode="light"] .premium-profile-body {
+  background: var(--sc-page-gradient) !important;
+  color: var(--sc-text-primary) !important;
+}
+:root[data-sc-mode="light"] .premium-profile-top {
+  background: rgba(255,255,255,.92) !important;
+  border-bottom-color: var(--sc-border) !important;
+}
+:root[data-sc-mode="light"] .premium-profile-top h1,
+:root[data-sc-mode="light"] .premium-profile-top p,
+:root[data-sc-mode="light"] .premium-name-line h2 { color: var(--sc-text-primary) !important; }
+:root[data-sc-mode="light"] .premium-profile-hero {
+  background: var(--sc-surface) !important;
+  border-color: var(--sc-border) !important;
+  box-shadow: var(--sc-card-shadow) !important;
+}
+:root[data-sc-mode="light"] .premium-identity-copy .profile-username,
+:root[data-sc-mode="light"] .premium-presence { color: var(--sc-text-secondary) !important; }
+:root[data-sc-mode="light"] .premium-profile-actions {
+  background: var(--sc-surface) !important;
+  border-color: var(--sc-border) !important;
+}
