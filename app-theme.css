@@ -149,3 +149,129 @@ body.home-body {
     --sc-blur: 0px;
   }
 }
+
+
+/* Smart Chat unified adaptive design system — December 2026
+   Auto follows the device appearance. Existing feature-specific layouts remain intact. */
+:root {
+  color-scheme: light;
+  --sc-bg: #f4f7f6;
+  --sc-bg-elevated: #ffffff;
+  --sc-surface: #ffffff;
+  --sc-surface-soft: #f0f5f2;
+  --sc-surface-raised: #e8f0ec;
+  --sc-text-primary: #172b24;
+  --sc-text-secondary: #60736a;
+  --sc-text-muted: #899991;
+  --sc-border: #e1eae5;
+  --sc-border-strong: #ccdcd3;
+  --sc-accent: #087f5b;
+  --sc-accent-strong: #066849;
+  --sc-accent-soft: #e5f5ed;
+  --sc-accent-contrast: #ffffff;
+  --sc-danger: #c44747;
+  --sc-warning: #a66a17;
+  --sc-success: #16845c;
+  --sc-page-gradient: radial-gradient(ellipse at 50% -12%, #e0f3e9 0, transparent 52%), #f4f7f6;
+  --sc-card-shadow: 0 8px 26px rgba(24, 55, 40, .07);
+  --sc-control-shadow: 0 3px 9px rgba(24, 55, 40, .06);
+  --sc-icon-size: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-sc-mode="light"]) {
+    color-scheme: dark;
+    --sc-bg: #0d1714;
+    --sc-bg-elevated: #14221c;
+    --sc-surface: #172720;
+    --sc-surface-soft: #1c3027;
+    --sc-surface-raised: #243b30;
+    --sc-text-primary: #edf7f1;
+    --sc-text-secondary: #b1c5b9;
+    --sc-text-muted: #82988b;
+    --sc-border: #294338;
+    --sc-border-strong: #385747;
+    --sc-accent: #55c99a;
+    --sc-accent-strong: #79ddb0;
+    --sc-accent-soft: #193d2d;
+    --sc-accent-contrast: #082116;
+    --sc-danger: #ff8585;
+    --sc-warning: #e8b66b;
+    --sc-success: #70d7a5;
+    --sc-page-gradient: radial-gradient(ellipse at 50% -12%, #173c2b 0, transparent 54%), #0d1714;
+    --sc-card-shadow: 0 10px 30px rgba(0, 0, 0, .22);
+    --sc-control-shadow: 0 3px 10px rgba(0, 0, 0, .16);
+  }
+}
+:root[data-sc-mode="dark"] {
+  color-scheme: dark;
+  --sc-bg: #0d1714; --sc-bg-elevated: #14221c; --sc-surface: #172720;
+  --sc-surface-soft: #1c3027; --sc-surface-raised: #243b30;
+  --sc-text-primary: #edf7f1; --sc-text-secondary: #b1c5b9; --sc-text-muted: #82988b;
+  --sc-border: #294338; --sc-border-strong: #385747; --sc-accent: #55c99a;
+  --sc-accent-strong: #79ddb0; --sc-accent-soft: #193d2d; --sc-accent-contrast: #082116;
+  --sc-page-gradient: radial-gradient(ellipse at 50% -12%, #173c2b 0, transparent 54%), #0d1714;
+  --sc-card-shadow: 0 10px 30px rgba(0,0,0,.22); --sc-control-shadow: 0 3px 10px rgba(0,0,0,.16);
+}
+:root[data-sc-mode="light"] { color-scheme: light; }
+
+/* Apply shared tokens to the common app shell and controls without touching feature logic. */
+body.home-body {
+  color: var(--sc-text-primary);
+  background: var(--sc-page-gradient);
+}
+.home-shell, .chat-shell {
+  color: var(--sc-text-primary);
+  background: var(--sc-bg-elevated);
+  box-shadow: var(--sc-card-shadow);
+}
+.home-header, .chat-header, .settings-detail, .people-modal,
+.settings-card, .settings-section, .community-card, .calls-card {
+  color: var(--sc-text-primary);
+  background-color: var(--sc-surface);
+  border-color: var(--sc-border);
+}
+.home-search, .people-search, .home-filter, .filter-chip,
+.settings-info-tile, .settings-row, .chat-row, .person-result {
+  color: var(--sc-text-secondary);
+  border-color: var(--sc-border);
+}
+.home-search, .people-search, .settings-info-tile {
+  background: var(--sc-surface-soft);
+}
+.home-content h1, .home-content h2, .home-content h3,
+.home-header h1, .chat-header strong, .chat-head-info strong,
+.settings-detail h1, .settings-detail h2, .settings-detail h3 {
+  color: var(--sc-text-primary);
+}
+.home-header p, .chat-head-info small, .chat-time,
+.settings-detail small, .settings-help-copy {
+  color: var(--sc-text-muted);
+}
+.primary-button, .settings-primary, .community-primary {
+  background: linear-gradient(120deg, var(--sc-accent), var(--sc-accent-strong));
+  color: var(--sc-accent-contrast);
+}
+.home-actions button, .add-filter-button, .settings-row-icon,
+.settings-top-icon, .nt-menu-icon {
+  color: var(--sc-accent);
+}
+.bottom-nav {
+  border-color: var(--sc-border);
+}
+.bottom-nav .nav-item { color: var(--sc-text-muted); }
+.bottom-nav .nav-item.active {
+  color: var(--sc-accent-strong);
+}
+input, select, textarea {
+  color: var(--sc-text-primary);
+}
+:where(button, a, input, select, textarea):focus-visible {
+  outline-color: var(--sc-accent);
+}
+@media (max-width: 420px) {
+  :root { --sc-icon-size: 18px; }
+  .bottom-nav .nav-item svg { width: 20px; height: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
