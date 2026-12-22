@@ -1,12 +1,17 @@
 -- Central ZUNE system notifications for Smart Chat.
 -- Additive only. Review and apply manually; never auto-deployed.
 create table if not exists public.zune_identity_links (
-  smart_chat_user_id uuid primary key references auth.users(id) on delete cascade,
-  zune_user_id uuid not null unique,
+  id uuid primary key default gen_random_uuid(),
+  smart_chat_user_id uuid not null references auth.users(id) on delete cascade,
+  zune_user_id uuid not null,
   linked_at timestamptz not null default now(),
   revoked_at timestamptz,
   created_at timestamptz not null default now()
 );
+create unique index if not exists zune_identity_links_active_chat_uidx
+  on public.zune_identity_links(smart_chat_user_id) where revoked_at is null;
+create unique index if not exists zune_identity_links_active_zune_uidx
+  on public.zune_identity_links(zune_user_id) where revoked_at is null;
 create index if not exists zune_identity_links_active_zune_idx
   on public.zune_identity_links(zune_user_id) where revoked_at is null;
 alter table public.zune_identity_links enable row level security;
