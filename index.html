@@ -1,56 +1,158 @@
 <!doctype html>
 <html lang="sw">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1b23"><meta name="description" content="SmartChat — Ungana. Ongea. Shiriki.">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css?v=4">
-<title>SmartChat</title>
-<link rel="stylesheet" href="./icon-3d.css?v=1"><link rel="stylesheet" href="./login-theme.css?v=2"><link rel="stylesheet" href="./auth-menu.css?v=1">  <link rel="stylesheet" href="./app-theme.css?v=1">
-<link rel="stylesheet" href="./language.css?v=1"><script src="./language-runtime.js?v=1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1b23">
+  <meta name="description" content="SmartChat — Ungana. Ongea. Shiriki.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css?v=4">
+  <title>SmartChat</title>
+  <link rel="stylesheet" href="./icon-3d.css?v=1">
+  <link rel="stylesheet" href="./login-theme.css?v=2">
+  <link rel="stylesheet" href="./auth-menu.css?v=1">
+  <link rel="stylesheet" href="./app-theme.css?v=1">
+  <link rel="stylesheet" href="./language.css?v=1">
+  <script src="./language-runtime.js?v=1"></script>
 </head>
 <body>
-<main class="page">
-  <details class="auth-overflow">
-    <summary aria-label="More options" title="More options"><span aria-hidden="true">⋮</span></summary>
-    <nav class="auth-overflow-menu" aria-label="More options">
-      <a href="./link-device.html"><span class="auth-menu-icon" aria-hidden="true">▦</span><span><strong>Link an existing device</strong><small>Connect this device using QR or code</small></span></a>
-    </nav>
-  </details>
-  <header class="brand">
-    <div class="wordmark" aria-label="SmartChat"><span>Smart</span><span>Chat</span></div>
-    <p data-i18n="tagline">Ungana. Ongea. Shiriki.</p>
-  </header>
-  <section class="auth-card" aria-labelledby="welcome-title">
-    <div class="card-glow"></div>
-    <div class="card-head">
-      <div><h1 id="welcome-title" data-i18n="welcome">Karibu tena!</h1><p data-i18n="subtitle">Ingia kwenye akaunti yako</p></div>
-    </div>
-    <div class="method-tabs" role="tablist" aria-label="Njia ya kuingia">
-      <button class="method-tab active" id="email-tab" type="button" data-method="email"><span class="tab-icon login-icon login-icon-tab" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m5 7 7 6 7-6"/></svg></span><span data-i18n="email">Barua pepe</span></button>
-      <button class="method-tab" id="phone-tab" type="button" data-method="phone"><span class="tab-icon login-icon login-icon-tab" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.8h10a2 2 0 0 1 2 2v12.4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5.8a2 2 0 0 1 2-2Z"/><path d="M9 6.8h6M10 17.2h4"/></svg></span><span data-i18n="phone">Simu</span></button>
-    </div>
-    <form id="email-form" class="auth-form">
-      <label for="email" data-i18n="emailAddress">Barua pepe</label>
-      <div class="field"><span class="field-icon login-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m5 7 7 6 7-6"/></svg></span><input id="email" type="email" autocomplete="email" placeholder="mfano@email.com" required></div>
-      <label for="password" data-i18n="password">Nenosiri</label>
-      <div class="field"><span class="field-icon login-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></svg></span><input id="password" type="password" autocomplete="current-password" placeholder="Ingiza nenosiri" required minlength="6"><button class="reveal login-icon reveal-icon" type="button" id="toggle-password" aria-label="Onyesha nenosiri"><svg viewBox="0 0 24 24"><path d="M2.8 12s3.2-6 9.2-6 9.2 6 9.2 6-3.2 6-9.2 6-9.2-6-9.2-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></div>
-      <div class="form-meta"><label class="remember"><input id="remember" type="checkbox" checked><span data-i18n="remember">Remember Me</span></label><button class="text-button" type="button" id="forgot" data-i18n="forgot">Umesahau nenosiri?</button></div>
-      <button class="primary-button" type="submit"><span data-i18n="login">Ingia kwenye akaunti</span><b>→</b></button>
-    </form>
-    <form id="phone-form" class="auth-form hidden">
-      <label for="phone-number" data-i18n="phoneNumber">Namba ya simu (pamoja na code ya nchi)</label>
-      <div class="field"><span class="field-icon login-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M12 8v8M8 12h8"/></svg></span><input id="phone-number" type="tel" autocomplete="tel" placeholder="+255 7XX XXX XXX" inputmode="tel" required></div>
-      <div id="otp-wrap" class="hidden"><label for="otp-code" data-i18n="otp">Msimbo wa OTP</label><div class="field"><span class="field-icon login-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg></span><input id="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Ingiza tarakimu 6"></div></div>
-      <button class="primary-button" type="submit" id="phone-submit"><span data-i18n="sendCode">Tuma msimbo wa uthibitisho</span><b>→</b></button>
-      <p class="hint" data-i18n="phoneHint">Tutakutumia msimbo wa uthibitisho kwa SMS.</p>
-    </form>
-    <div class="separator"><span></span><small data-i18n="orContinue">AU ENDELEA KWA</small><span></span></div>
-    <button class="social-button" id="google" type="button"><span class="google-g">G</span><span data-i18n="google">Endelea na Google</span></button>
-    <div class="signup-line"><span data-i18n="noAccount">Huna akaunti?</span> <button class="text-button strong" id="signup" type="button" data-i18n="signup">Jisajili</button></div>
-    <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
-  </section>
-  <footer>SmartChat <span>•</span> <span data-i18n="footer">Mawasiliano, kwa urahisi.</span></footer>
-</main>
-<script type="module" src="./app.js?v=6"></script>
-<script src="./auth-menu.js?v=1"></script>
-</body></html>
+  <main class="page">
+    <details class="auth-overflow" id="auth-overflow">
+      <summary aria-label="More options" title="More options">
+        <span aria-hidden="true">⋮</span>
+      </summary>
+      <nav class="auth-overflow-menu" aria-label="More options">
+        <a href="./link-device.html">
+          <span class="auth-menu-icon" aria-hidden="true">▦</span>
+          <span>
+            <strong>Link an existing device</strong>
+            <small>Connect this device using QR or code</small>
+          </span>
+        </a>
+      </nav>
+    </details>
+
+    <header class="brand">
+      <div class="wordmark" aria-label="SmartChat"><span>Smart</span><span>Chat</span></div>
+      <p data-i18n="tagline">Ungana. Ongea. Shiriki.</p>
+    </header>
+
+    <section class="auth-card" aria-labelledby="welcome-title">
+      <div class="card-glow"></div>
+      <div class="card-head">
+        <div>
+          <h1 id="welcome-title" data-i18n="welcome">Karibu tena!</h1>
+          <p data-i18n="subtitle">Ingia kwenye akaunti yako</p>
+        </div>
+      </div>
+
+      <div class="method-tabs" role="tablist" aria-label="Njia ya kuingia">
+        <button
+          class="method-tab active"
+          id="email-tab"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="email-form"
+          data-method="email">
+          <span class="tab-icon login-icon login-icon-tab" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m5 7 7 6 7-6"/></svg>
+          </span>
+          <span data-i18n="email">Barua pepe</span>
+        </button>
+
+        <button
+          class="method-tab"
+          id="phone-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="phone-form"
+          data-method="phone">
+          <span class="tab-icon login-icon login-icon-tab" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 3.8h10a2 2 0 0 1 2 2v12.4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5.8a2 2 0 0 1 2-2Z"/><path d="M9 6.8h6M10 17.2h4"/></svg>
+          </span>
+          <span data-i18n="phone">Simu</span>
+        </button>
+      </div>
+
+      <form id="email-form" class="auth-form" role="tabpanel" aria-labelledby="email-tab" novalidate>
+        <label for="email" data-i18n="emailAddress">Barua pepe</label>
+        <div class="field">
+          <span class="field-icon login-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m5 7 7 6 7-6"/></svg>
+          </span>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="mfano@email.com" required>
+        </div>
+
+        <label for="password" data-i18n="password">Nenosiri</label>
+        <div class="field">
+          <span class="field-icon login-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></svg>
+          </span>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Ingiza nenosiri" required minlength="6">
+          <button class="reveal login-icon reveal-icon" type="button" id="toggle-password" aria-label="Onyesha nenosiri" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M2.8 12s3.2-6 9.2-6 9.2 6 9.2 6-3.2 6-9.2 6-9.2-6-9.2-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+          </button>
+        </div>
+
+        <div class="form-meta">
+          <label class="remember">
+            <input id="remember" type="checkbox" checked>
+            <span data-i18n="remember">Remember Me</span>
+          </label>
+          <button class="text-button" type="button" id="forgot" data-i18n="forgot">Umesahau nenosiri?</button>
+        </div>
+
+        <button class="primary-button" type="submit">
+          <span data-i18n="login">Ingia kwenye akaunti</span><b>→</b>
+        </button>
+      </form>
+
+      <form id="phone-form" class="auth-form hidden" role="tabpanel" aria-labelledby="phone-tab" novalidate>
+        <label for="phone-number" data-i18n="phoneNumber">Namba ya simu (pamoja na code ya nchi)</label>
+        <div class="field">
+          <span class="field-icon login-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 3.5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M12 8v8M8 12h8"/></svg>
+          </span>
+          <input id="phone-number" name="phone" type="tel" autocomplete="tel" placeholder="+255 7XX XXX XXX" inputmode="tel" required>
+        </div>
+
+        <div id="otp-wrap" class="hidden">
+          <label for="otp-code" data-i18n="otp">Msimbo wa OTP</label>
+          <div class="field">
+            <span class="field-icon login-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>
+            </span>
+            <input id="otp-code" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Ingiza tarakimu 6">
+          </div>
+        </div>
+
+        <button class="primary-button" type="submit" id="phone-submit">
+          <span data-i18n="sendCode">Tuma msimbo wa uthibitisho</span><b>→</b>
+        </button>
+        <p class="hint" data-i18n="phoneHint">Tutakutumia msimbo wa uthibitisho kwa SMS.</p>
+      </form>
+
+      <div class="separator"><span></span><small data-i18n="orContinue">AU ENDELEA KWA</small><span></span></div>
+
+      <button class="social-button" id="google" type="button">
+        <span class="google-g" aria-hidden="true">G</span>
+        <span data-i18n="google">Endelea na Google</span>
+      </button>
+
+      <div class="signup-line">
+        <span data-i18n="noAccount">Huna akaunti?</span>
+        <button class="text-button strong" id="signup" type="button" data-i18n="signup">Jisajili</button>
+      </div>
+
+      <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
+    </section>
+
+    <footer>SmartChat <span>•</span> <span data-i18n="footer">Mawasiliano, kwa urahisi.</span></footer>
+  </main>
+
+  <script type="module" src="./app.js?v=7"></script>
+  <script src="./auth-menu.js?v=1"></script>
+</body>
+</html>
