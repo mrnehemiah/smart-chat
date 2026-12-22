@@ -154,7 +154,7 @@ function privacyDetail(key){
  const current=p[k]||def;
  open(label,desc,
  '<div class="privacy-detail-icon">✦</div><p class="settings-help-copy">Who can see '+label.toLowerCase()+'?</p>'+
- '<div class="privacy-choice-list">'+privacyChoices.map(([v,l])=>'<label class="privacy-choice-row"><span class="privacy-choice-radio"><input type="radio" name="privacy-choice" value="'+v+'" '+(current===v?"checked":"")+'><i></i></span><span><b>'+l+'</b><small>'+({everyone:"Anyone on Smart Chat",my_contacts:"People in your contacts",contacts_except:"Contact exclusion is not configured yet",nobody:"No one"}[v])+'</small></span></label>').join("")+'</div>'+
+ '<div class="privacy-choice-list">'+privacyChoices.map(([v,l])=>'<label class="privacy-choice-row"><span class="privacy-choice-radio"><input type="radio" name="privacy-choice" value="'+v+'" '+(current===v?"checked":"")+(v==="contacts_except"?" disabled":"")+'><i></i></span><span><b>'+l+'</b><small>'+({everyone:"Anyone on Smart Chat",my_contacts:"People in your contacts",contacts_except:"Contact exclusion is not configured yet",nobody:"No one"}[v])+'</small></span></label>').join("")+'</div>'+
  (key==="read_receipts"?'<p class="settings-help-copy">When read receipts are off, you will not see read receipts from other people in one-to-one chats.</p>':"")+
  (key==="groups_invitations"?'<p class="settings-help-copy">Group invitation enforcement will apply when the Groups service is connected.</p>':"")+
  '<button class="settings-primary" id="privacy-option-save">Save choice</button>'+errorLine());
