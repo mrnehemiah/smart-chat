@@ -72,7 +72,7 @@ const privacyFields=[
  ["profile_music","Profile Music","WHO CAN SEE MY PERSONAL INFORMATION","Choose who can see the music on your profile.","everyone"],
  ["profile_background","Profile Background","WHO CAN SEE MY PERSONAL INFORMATION","Control who can view your profile background.","everyone"],
  ["read_receipts","Read Receipts","MESSAGING & CONNECTIONS","Choose whether people can see when you have read their messages.","everyone"],
- ["groups_invitations","Groups & Invitations","MESSAGING & CONNECTIONS","Control who can add you to groups and send group invitations.","everyone"]
+ ["groups_invitations","Groups & Invitations","MESSAGING & CONNECTIONS","Group invitation restrictions are not enforced yet; this control is unavailable.","everyone"]
 ];
 const privacyChoices=[["everyone","Everyone"],["my_contacts","My Contacts"],["contacts_except","My Contacts Except… (not available yet)"],["nobody","Nobody"]];
 const privacyNames=Object.fromEntries(privacyChoices);
@@ -128,14 +128,14 @@ function privacy(){
  const p=profile.profile_privacy||{};
  const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  const groups=["WHO CAN SEE MY PERSONAL INFORMATION","MESSAGING & CONNECTIONS"];
- const summary=k=>privacyNames[p[k]||privacyFields.find(x=>x[0]===k)?.[4]||"everyone"]||"Everyone";
+ const summary=k=>k==="groups_invitations"?"Not active yet":(privacyNames[p[k]||privacyFields.find(x=>x[0]===k)?.[4]||"everyone"]||"Everyone");
  const privacyIcons={last_seen:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',online_status:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>',profile_photo:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',cover_photo:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>',about:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>',phone:'<svg viewBox="0 0 24 24"><path d="M7 3h3l2 5-2 2a14 14 0 0 0 4 4l2-2 5 2v3c0 1-1 2-2 2C10 19 5 14 5 5c0-1 1-2 2-2z"/></svg>',joined_date:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>',activity_status:'<svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>',profile_music:'<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',profile_background:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>',read_receipts:'<svg viewBox="0 0 24 24"><path d="m3 12 4 4L17 6m-4 10 2 2 6-7"/></svg>',groups_invitations:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3 2.5-5 6-5s5.5 2 6 5M17 8h5m-2.5-2.5v5"/></svg>',blocked_contacts:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>'};
  const row=([k,label,group,desc,def])=>'<button type="button" class="privacy-setting-row" data-privacy-open="'+k+'"><span class="privacy-row-icon">'+(privacyIcons[k]||privacyIcons.about)+'</span><span class="privacy-setting-copy"><b>'+label+'</b><small>'+desc+'</small></span><span class="privacy-setting-value">'+esc(summary(k))+'</span><span class="privacy-setting-chevron" aria-hidden="true">›</span></button>';
  open("Privacy",labels.privacy,
  '<div class="privacy-page-intro"><div class="privacy-shield"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div><div><strong>Your privacy, your choice</strong><p>Chagua nani anaweza kuona taarifa zako na kuwasiliana nawe.</p></div></div>'+
  groups.map(g=>'<section class="privacy-settings-section"><h3>'+g+'</h3>'+privacyFields.filter(x=>x[2]===g).map(row).join("")+'</section>').join("")+
  '<section class="privacy-settings-section">'+
- '<button type="button" class="privacy-setting-row" data-privacy-open="blocked_contacts"><span class="privacy-row-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg></span><span class="privacy-setting-copy"><b>Blocked Contacts</b><small>Manage people you have blocked.</small></span><span class="privacy-setting-value">Manage</span><span class="privacy-setting-chevron">›</span></button></section>'+
+ '<button type="button" class="privacy-setting-row" data-privacy-open="blocked_contacts"><span class="privacy-row-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg></span><span class="privacy-setting-copy"><b>Blocked Contacts</b><small>Manage people you have blocked.</small></span><span class="privacy-setting-value">Unavailable</span><span class="privacy-setting-chevron">›</span></button></section>'+
  '<input class="privacy-search-input" id="privacy-search-input" type="search" placeholder="Search privacy settings" aria-label="Search privacy settings" hidden><p class="settings-help-copy privacy-footnote">Your choices are saved to your Smart Chat account. Some audience options need the Contacts feature to be fully connected.</p>'+errorLine());
  activatePrivacyScreen();
  $("#settings-privacy-search-toggle")?.addEventListener("click",()=>{const q=$("#privacy-search-input");if(!q)return;q.hidden=!q.hidden;if(!q.hidden)q.focus();else{q.value="";document.querySelectorAll("[data-privacy-open]").forEach(x=>x.hidden=false)}});
@@ -145,7 +145,7 @@ function privacy(){
 function privacyDetail(key){
  if(key==="blocked_contacts"){
   open("Blocked Contacts","People you have blocked",
-   '<div class="privacy-detail-icon">⊘</div><div class="settings-info-tile"><strong>Blocked contacts management</strong><p class="settings-help-copy">Your blocked contacts list will appear here when the blocking service is connected. Blocking and unblocking must be enforced by the messaging service, not only by this screen.</p></div>');
+   '<div class="privacy-detail-icon">⊘</div><div class="settings-info-tile"><strong>Blocked contacts management</strong><p class="settings-help-copy">Blocking and unblocking are not available yet. This screen does not currently block messages or calls.</p></div>');
   activatePrivacyScreen();
   return;
  }
@@ -154,15 +154,16 @@ function privacyDetail(key){
  const current=p[k]||def;
  open(label,desc,
  '<div class="privacy-detail-icon">✦</div><p class="settings-help-copy">Who can see '+label.toLowerCase()+'?</p>'+
- '<div class="privacy-choice-list">'+privacyChoices.map(([v,l])=>'<label class="privacy-choice-row"><span class="privacy-choice-radio"><input type="radio" name="privacy-choice" value="'+v+'" '+(current===v?"checked":"")+(v==="contacts_except"?" disabled":"")+'><i></i></span><span><b>'+l+'</b><small>'+({everyone:"Anyone on Smart Chat",my_contacts:"People in your contacts",contacts_except:"Contact exclusion is not configured yet",nobody:"No one"}[v])+'</small></span></label>').join("")+'</div>'+
+ '<div class="privacy-choice-list">'+privacyChoices.map(([v,l])=>'<label class="privacy-choice-row"><span class="privacy-choice-radio"><input type="radio" name="privacy-choice" value="'+v+'" '+(current===v?"checked":"")+((v==="contacts_except"||key==="groups_invitations")?" disabled":"")+'><i></i></span><span><b>'+l+'</b><small>'+({everyone:"Anyone on Smart Chat",my_contacts:"People in your contacts",contacts_except:"Contact exclusion is not configured yet",nobody:"No one"}[v])+'</small></span></label>').join("")+'</div>'+
  (key==="read_receipts"?'<p class="settings-help-copy">When read receipts are off, you will not see read receipts from other people in one-to-one chats.</p>':"")+
- (key==="groups_invitations"?'<p class="settings-help-copy">Group invitation enforcement will apply when the Groups service is connected.</p>':"")+
+ (key==="groups_invitations"?'<p class="settings-help-copy">Not active yet: group invitation restrictions are not enforced by the Groups service, so this preference cannot be saved as an effective protection.</p>':"")+
  '<button class="settings-primary" id="privacy-option-save">Save choice</button>'+errorLine());
  activatePrivacyScreen();
  $("#privacy-option-save").onclick=async()=>{
   const selected=document.querySelector('input[name="privacy-choice"]:checked')?.value;
   if(!selected)return;
   if(selected==="contacts_except"){$("#settings-error").textContent="My Contacts Except haijawashwa bado kwa sababu orodha ya contacts wa kuondoa haijaunganishwa.";return;}
+  if(k==="groups_invitations"){$("#settings-error").textContent="Group invitation restrictions are not enforced yet.";return;}
   const b=$("#privacy-option-save");b.disabled=true;
   try{
    const next={...(profile.profile_privacy||{}),[k]:selected};
