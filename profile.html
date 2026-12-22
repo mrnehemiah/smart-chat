@@ -10,66 +10,26 @@
   <link rel="stylesheet" href="./icon-3d.css?v=1">
   <link rel="stylesheet" href="./app-theme.css?v=1">
   <link rel="stylesheet" href="./profile-3d.css?v=4">
+  <link rel="stylesheet" href="./profile-social.css?v=1">
   <link rel="stylesheet" href="./language.css?v=1">
   <script src="./language-runtime.js?v=1"></script>
 </head>
 <body class="home-body premium-profile-body">
   <main class="home-shell profile-shell premium-profile" data-view-mode="owner">
     <header class="premium-profile-top">
-      <a href="./home.html" class="premium-back" aria-label="Rudi">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-      </a>
-      <div>
-        <h1>Profile</h1>
-        <p>Wasifu wako wa SmartChat</p>
-      </div>
-      <button class="premium-more" id="profile-menu" type="button" aria-label="Chaguo za wasifu">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
-      </button>
+      <a href="./home.html" class="premium-back" aria-label="Rudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a>
+      <div><h1>Profile</h1><p>Wasifu wako wa SmartChat</p></div>
+      <button class="premium-more" id="profile-menu" type="button" aria-label="Chaguo za wasifu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
     </header>
-
-    <div class="profile-preview-banner" id="preview-banner" hidden role="status" aria-live="polite">
-      <span>Unatazama wasifu huu kama mgeni (Preview).</span>
-      <button type="button" id="exit-preview-btn">Rudi kwenye wasifu wako</button>
-    </div>
-
+    <div class="profile-preview-banner" id="preview-banner" hidden role="status" aria-live="polite"><span>Unatazama wasifu huu kama mgeni (Preview).</span><button type="button" id="exit-preview-btn">Rudi kwenye wasifu wako</button></div>
     <section class="premium-profile-hero">
-      <div class="premium-cover" id="profile-cover">
-        <span class="premium-cover-label">SMART CHAT PROFILE</span>
-        <button class="premium-cover-edit" id="cover-edit" type="button" data-owner-only aria-label="Badilisha picha ya jalada">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-        </button>
-      </div>
-
+      <div class="premium-cover" id="profile-cover"><span class="premium-cover-label">SMART CHAT PROFILE</span><button class="premium-cover-edit" id="cover-edit" type="button" data-owner-only aria-label="Badilisha picha ya jalada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
       <div class="premium-identity">
-        <div class="premium-avatar-wrap">
-          <button class="profile-avatar interactive-avatar premium-avatar" id="avatar-open" type="button" aria-label="Fungua picha ya wasifu">
-            <span id="avatar-fallback">S</span>
-            <img id="avatar-image" alt="Picha ya wasifu" hidden>
-            <i class="online-indicator" id="online-dot" data-privacy-field="activity"></i>
-          </button>
-          <button class="avatar-edit-control" id="avatar-edit" type="button" data-owner-only aria-label="Badilisha picha">✎</button>
-        </div>
-
-        <div class="premium-identity-copy">
-          <div class="premium-name-line">
-            <h2 id="profile-name">SmartChat</h2>
-            <span class="verified-badge hidden" id="verified-badge">✓</span>
-          </div>
-          <p id="profile-username" class="profile-username">@username</p>
-          <div class="premium-presence" data-privacy-field="activity">
-            <i class="status-dot"></i>
-            <span id="activity-label">Available</span>
-          </div>
-        </div>
-
-        <button class="premium-edit-profile" id="edit-profile" type="button" data-owner-only>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10.8-10.8a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z"/></svg>
-          Edit Profile
-        </button>
+        <div class="premium-avatar-wrap"><button class="profile-avatar interactive-avatar premium-avatar" id="avatar-open" type="button" aria-label="Fungua picha ya wasifu"><span id="avatar-fallback">S</span><img id="avatar-image" alt="Picha ya wasifu" hidden><i class="online-indicator" id="online-dot" data-privacy-field="activity"></i></button><button class="avatar-edit-control" id="avatar-edit" type="button" data-owner-only aria-label="Badilisha picha">✎</button></div>
+        <div class="premium-identity-copy"><div class="premium-name-line"><h2 id="profile-name">SmartChat</h2><span class="verified-badge hidden" id="verified-badge">✓</span></div><p id="profile-username" class="profile-username">@username</p><div class="premium-presence" data-privacy-field="activity"><i class="status-dot"></i><span id="activity-label">Available</span></div></div>
+        <button class="premium-edit-profile" id="edit-profile" type="button" data-owner-only><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10.8-10.8a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z"/></svg>Edit Profile</button>
       </div>
     </section>
-
     <section class="premium-profile-actions" aria-label="Profile actions" data-owner-only>
       <button type="button" data-action="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Share</span></button>
       <button type="button" data-action="qr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v2m-3 3h3v2h-3m-3-3v3"/></svg><span>QR Code</span></button>
@@ -78,92 +38,21 @@
       <button type="button" data-action="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg><span>Privacy</span></button>
       <button type="button" data-action="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.5 2.6-1.4-.5a7.8 7.8 0 0 1-1.6.9l-.3 1.5h-3l-.3-1.5a7.8 7.8 0 0 1-1.6-.9l-1.4.5-1.5-2.6 1.1-.9a7 7 0 0 1 0-2l-1.1-.9 1.5-2.6 1.4.5a7.8 7.8 0 0 1 1.6-.9l.3-1.5h3l.3 1.5a7.8 7.8 0 0 1 1.6.9l1.4-.5 1.5 2.6-1.1.9a7 7 0 0 1 0 2Z"/></svg><span>Settings</span></button>
     </section>
-
     <section class="public-profile-actions" id="public-profile-actions" hidden aria-label="Vitendo vya mawasiliano">
       <button type="button" data-public-chat="message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v12H9l-5 3z"/><path d="M8 10h8M8 13.5h5"/></svg><span>Message</span></button>
       <button type="button" data-public-chat="voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.8 10 7.5 8.2 9.4a14 14 0 0 0 6.4 6.4l1.9-1.8 3.7 2.8-.8 3.4c-.2.8-1 1.3-1.8 1.2C10 20.4 3.6 14 2.6 6.4c-.1-.8.4-1.6 1.2-1.8z"/></svg><span>Voice Call</span></button>
       <button type="button" data-public-chat="video"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg><span>Video Call</span></button>
     </section>
-
     <section class="premium-profile-content profile-layout-match">
-      <section class="profile-preview-card profile-growth-card" id="profile-growth-card" data-owner-only>
-        <header class="profile-preview-heading">
-          <span class="profile-preview-icon" aria-hidden="true">✦</span>
-          <h2>Profile progress</h2>
-        </header>
-        <div class="profile-progress-track" role="progressbar" aria-label="Profile completeness" aria-valuemin="0" aria-valuemax="100" id="profile-progress-bar">
-          <span id="profile-progress-fill"></span>
-        </div>
-        <div class="profile-progress-meta"><strong id="profile-progress-value">0%</strong><span id="profile-progress-hint">Kamilisha taarifa za wasifu wako.</span></div>
-        <div class="profile-progress-checks" id="profile-progress-checks"></div>
-      </section>
-
-      <section class="profile-preview-card profile-about-card">
-        <header class="profile-preview-heading">
-          <span class="profile-preview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"/><path d="M12 11v5m0-8h.01"/></svg></span>
-          <h2>About</h2>
-        </header>
-        <p class="profile-preview-about" id="profile-about">Ongeza maelezo yako mafupi.</p>
-        <div class="profile-preview-row" data-privacy-field="activity">
-          <span>Activity status</span><strong id="activity-value">Available</strong>
-        </div>
-      </section>
-
-      <section class="profile-preview-card profile-contact-card">
-        <header class="profile-preview-heading">
-          <span class="profile-preview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.8" width="16" height="18.4" rx="2.5"/><path d="M9 6h6M10 18h4"/></svg></span>
-          <h2>Contact information</h2>
-        </header>
-        <div class="profile-preview-row" id="phone-row" data-privacy-field="phone"><span>Phone number</span><strong id="profile-phone">—</strong></div>
-        <div class="profile-preview-row" id="email-row" data-privacy-field="email"><span>Email</span><strong id="profile-email">—</strong></div>
-        <div class="profile-preview-row" id="username-row"><span>Username</span><strong id="profile-contact-username">—</strong></div>
-        <div class="profile-preview-row" id="joined-row" data-privacy-field="joined"><span>Joined</span><strong id="joined-date">—</strong></div>
-        <div class="profile-preview-row" id="account-id-row" data-owner-only><span>Account ID</span><strong id="profile-account-id">—</strong></div>
-      </section>
-
-      <section class="profile-preview-card profile-media-card" data-privacy-field="media">
-        <header class="profile-preview-heading">
-          <span class="profile-preview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M15 14h6v7h-6z"/></svg></span>
-          <h2>Media, links and documents</h2>
-        </header>
-        <div class="profile-media-tabs" role="tablist" aria-label="Media categories">
-          <button type="button" class="is-active" role="tab" aria-selected="true" data-media-tab="photos">Photos</button>
-          <button type="button" role="tab" aria-selected="false" data-media-tab="links">Links</button>
-          <button type="button" role="tab" aria-selected="false" data-media-tab="documents">Documents</button>
-        </div>
-        <div id="profile-featured-status-list" class="profile-featured-status-list" aria-live="polite">
-          <p class="profile-help">Featured Status zitaonekana hapa.</p>
-        </div>
-        <p class="profile-media-empty" id="profile-media-empty" hidden></p>
-      </section>
-
-      <section class="profile-preview-card profile-settings-card" data-owner-only>
-        <button class="profile-settings-entry" id="open-settings" type="button">
-          <span class="profile-preview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.2 1-1.5 2.6-1.5-.6a8 8 0 0 1-1.7 1l-.2 1.6h-3l-.3-1.6a8 8 0 0 1-1.7-1l-1.5.6-1.5-2.6 1.2-1a7 7 0 0 1 0-2l-1.2-1 1.5-2.6 1.5.6a8 8 0 0 1 1.7-1l.3-1.6h3l.2 1.6a8 8 0 0 1 1.7 1l1.5-.6 1.5 2.6-1.2 1a7 7 0 0 1-.1 2Z"/></svg></span>
-          <strong>Profile settings</strong>
-          <span class="profile-settings-arrow">›</span>
-        </button>
-        <button class="profile-settings-secondary" id="privacy-action" type="button">Privacy settings</button>
-        <button class="profile-settings-secondary" id="appearance-visible" type="button">Appearance &amp; cover</button>
-        <button class="profile-settings-secondary" id="music-visible" type="button">Profile music</button>
-        <button class="profile-settings-secondary" id="status-visible" type="button">Add status</button>
-        <button class="profile-settings-secondary" id="contacts-visible" type="button">Contacts</button>
-        <button class="profile-settings-secondary" id="logout" type="button">Log out</button>
-      </section>
-
-      <div class="profile-hidden-feature-compat" aria-hidden="true" data-owner-only>
-        <span id="music-label">Hakuna muziki uliochaguliwa.</span>
-        <div id="music-player-wrap"></div>
-        <button id="music-action" type="button">Profile Music</button>
-        <button id="appearance-action" type="button">Appearance</button>
-        <button id="add-status" type="button">Add Status</button>
-        <button id="contacts-action" type="button">Contacts</button>
-      </div>
-
+      <section class="profile-preview-card profile-growth-card" id="profile-growth-card" data-owner-only><header class="profile-preview-heading"><span class="profile-preview-icon" aria-hidden="true">✦</span><h2>Profile progress</h2></header><div class="profile-progress-track" role="progressbar" aria-label="Profile completeness" aria-valuemin="0" aria-valuemax="100" id="profile-progress-bar"><span id="profile-progress-fill"></span></div><div class="profile-progress-meta"><strong id="profile-progress-value">0%</strong><span id="profile-progress-hint">Kamilisha taarifa za wasifu wako.</span></div><div class="profile-progress-checks" id="profile-progress-checks"></div></section>
+      <section class="profile-preview-card profile-about-card"><header class="profile-preview-heading"><span class="profile-preview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"/><path d="M12 11v5m0-8h.01"/></svg></span><h2>About</h2></header><p class="profile-preview-about" id="profile-about">Ongeza maelezo yako mafupi.</p><div class="profile-preview-row" data-privacy-field="activity"><span>Activity status</span><strong id="activity-value">Available</strong></div></section>
+      <section class="profile-preview-card profile-contact-card"><header class="profile-preview-heading"><span class="profile-preview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.8" width="16" height="18.4" rx="2.5"/><path d="M9 6h6M10 18h4"/></svg></span><h2>Contact information</h2></header><div class="profile-preview-row" id="phone-row" data-privacy-field="phone"><span>Phone number</span><strong id="profile-phone">—</strong></div><div class="profile-preview-row" id="email-row" data-privacy-field="email"><span>Email</span><strong id="profile-email">—</strong></div><div class="profile-preview-row" id="username-row"><span>Username</span><strong id="profile-contact-username">—</strong></div><div class="profile-preview-row" id="joined-row" data-privacy-field="joined"><span>Joined</span><strong id="joined-date">—</strong></div><div class="profile-preview-row" id="account-id-row" data-owner-only><span>Account ID</span><strong id="profile-account-id">—</strong></div></section>
+      <section class="profile-preview-card profile-media-card" data-privacy-field="media"><header class="profile-preview-heading"><span class="profile-preview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M15 14h6v7h-6z"/></svg></span><h2>Media, links and documents</h2></header><div class="profile-media-tabs" role="tablist" aria-label="Media categories"><button type="button" class="is-active" role="tab" aria-selected="true" data-media-tab="photos">Photos</button><button type="button" role="tab" aria-selected="false" data-media-tab="links">Links</button><button type="button" role="tab" aria-selected="false" data-media-tab="documents">Documents</button></div><div id="profile-featured-status-list" class="profile-featured-status-list" aria-live="polite"><p class="profile-help">Featured Status zitaonekana hapa.</p></div><p class="profile-media-empty" id="profile-media-empty" hidden></p></section>
+      <section class="profile-preview-card profile-settings-card" data-owner-only><button class="profile-settings-entry" id="open-settings" type="button"><span class="profile-preview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.2 1-1.5 2.6-1.5-.6a8 8 0 0 1-1.7 1l-.2 1.6h-3l-.3-1.6a8 8 0 0 1-1.7-1l-1.5.6-1.5-2.6 1.2-1a7 7 0 0 1 0-2l-1.2-1 1.5-2.6 1.5.6a8 8 0 0 1 1.7-1l.3-1.6h3l.2 1.6a8 8 0 0 1 1.7 1l1.5-.6 1.5 2.6-1.2 1a7 7 0 0 1-.1 2Z"/></svg></span><strong>Profile settings</strong><span class="profile-settings-arrow">›</span></button><button class="profile-settings-secondary" id="privacy-action" type="button">Privacy settings</button><button class="profile-settings-secondary" id="appearance-visible" type="button">Appearance &amp; cover</button><button class="profile-settings-secondary" id="music-visible" type="button">Profile music</button><button class="profile-settings-secondary" id="status-visible" type="button">Add status</button><button class="profile-settings-secondary" id="contacts-visible" type="button">Contacts</button><button class="profile-settings-secondary" id="logout" type="button">Log out</button></section>
+      <div class="profile-hidden-feature-compat" aria-hidden="true" data-owner-only><span id="music-label">Hakuna muziki uliochaguliwa.</span><div id="music-player-wrap"></div><button id="music-action" type="button">Profile Music</button><button id="appearance-action" type="button">Appearance</button><button id="add-status" type="button">Add Status</button><button id="contacts-action" type="button">Contacts</button></div>
       <p class="profile-note" id="notice" aria-live="polite"></p>
     </section>
   </main>
-
   <nav class="bottom-nav" aria-label="Smart Chat navigation">
     <a class="nav-item" href="./home.html" data-tab="messages" aria-label="Ujumbe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4z"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg><small>Ujumbe</small></a>
     <a class="nav-item" href="./status.html" data-tab="status" aria-label="Status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg><small>Status</small></a>
@@ -171,32 +60,14 @@
     <a class="nav-item" href="./calls.html" data-tab="calls" aria-label="Simu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.8 10 7.5 8.2 9.4a14 14 0 0 0 6.4 6.4l1.9-1.8 3.7 2.8-.8 3.4c-.2.8-1 1.3-1.8 1.2C10 20.4 3.6 14 2.6 6.4c-.1-.8.4-1.6 1.2-1.8z"/></svg><small>Simu</small></a>
     <a class="nav-item settings-nav-item" href="./settings.html" data-tab="settings" aria-label="Mipangilio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.1a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8Z"/><path d="m19.4 13.4 1.1.9-1.5 2.6-1.4-.5a7.8 7.8 0 0 1-1.6.9l-.3 1.5h-3l-.3-1.5a7.8 7.8 0 0 1-1.6-.9l-1.4.5-1.5-2.6 1.1-.9a7 7 0 0 1 0-2l-1.1-.9 1.5-2.6 1.4.5a7.8 7.8 0 0 1 1.6-.9l.3-1.5h3l.3 1.5a7.8 7.8 0 0 1 1.6.9l1.4-.5 1.5 2.6-1.1.9a7 7 0 0 1 0 2Z"/></svg><small>Mipangilio</small></a>
   </nav>
-
-  <div class="profile-viewer hidden" id="photo-viewer" role="dialog" aria-modal="true" aria-label="Kitazamaji cha picha">
-    <button class="viewer-close" id="viewer-close" type="button" aria-label="Funga">×</button>
-    <img id="viewer-image" alt="Picha iliyokuzwa">
-    <div class="viewer-tools">
-      <button id="viewer-zoom-out" type="button">−</button>
-      <button id="viewer-zoom-reset" type="button">Rudisha</button>
-      <button id="viewer-zoom-in" type="button">＋</button>
-    </div>
-  </div>
-
-  <div class="profile-sheet-backdrop hidden" id="profile-sheet">
-    <section class="profile-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-      <header>
-        <h2 id="sheet-title">Hariri Wasifu</h2>
-        <button id="sheet-close" type="button" aria-label="Funga">×</button>
-      </header>
-      <div id="sheet-content"></div>
-    </section>
-  </div>
-
+  <div class="profile-viewer hidden" id="photo-viewer" role="dialog" aria-modal="true" aria-label="Kitazamaji cha picha"><button class="viewer-close" id="viewer-close" type="button" aria-label="Funga">×</button><img id="viewer-image" alt="Picha iliyokuzwa"><div class="viewer-tools"><button id="viewer-zoom-out" type="button">−</button><button id="viewer-zoom-reset" type="button">Rudisha</button><button id="viewer-zoom-in" type="button">＋</button></div></div>
+  <div class="profile-sheet-backdrop hidden" id="profile-sheet"><section class="profile-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><header><h2 id="sheet-title">Hariri Wasifu</h2><button id="sheet-close" type="button" aria-label="Funga">×</button></header><div id="sheet-content"></div></section></div>
   <script type="module" src="./profile.js?v=7"></script>
   <script type="module" src="./profile-features.js?v=5"></script>
   <script type="module" src="./profile-layout.js?v=1"></script>
   <script type="module" src="./profile-enhancements.js?v=1"></script>
   <script type="module" src="./profile-privacy.js?v=1"></script>
+  <script type="module" src="./profile-social.js?v=1"></script>
   <script type="module" src="./linked-device-heartbeat.js?v=2"></script>
 </body>
 </html>
