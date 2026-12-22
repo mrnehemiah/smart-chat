@@ -3,7 +3,9 @@ const CHAT_URL="https://sbgppsuvajxvphuuzgbh.supabase.co";
 const CHAT_KEY="sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy";
 const ZUNE_KEY="sb_publishable_2TEqZv-NBM9n5knU46ngqA_wqO3V1uf";
 const LINK_URL=CHAT_URL+"/functions/v1/zune-account-link";
-const authStorage={getItem:k=>localStorage.getItem(k)??sessionStorage.getItem(k),setItem:(k,v)=>{(sessionStorage.getItem(k)&&!localStorage.getItem(k)?sessionStorage:localStorage).setItem(k,v)},removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)}};\nconst chat=createClient(CHAT_URL,CHAT_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:authStorage}});\nconst zune=createClient("https://rpkogiieegqgxqbzwxwo.supabase.co",ZUNE_KEY,{auth:{persistSession:true,autoRefreshToken:false,storage:authStorage}});
+const authStorage={getItem:k=>localStorage.getItem(k)??sessionStorage.getItem(k),setItem:(k,v)=>{(sessionStorage.getItem(k)&&!localStorage.getItem(k)?sessionStorage:localStorage).setItem(k,v)},removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)}};
+const chat=createClient(CHAT_URL,CHAT_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:authStorage}});
+const zune=createClient("https://rpkogiieegqgxqbzwxwo.supabase.co",ZUNE_KEY,{auth:{persistSession:true,autoRefreshToken:false,storage:authStorage}});
 const $=id=>document.getElementById(id),status=$("link-status"),connect=$("link-connect"),disconnect=$("link-disconnect"),message=$("link-message");
 let chatToken="",zuneToken="";
 async function readZuneToken(){const {data,error}=await zune.auth.getSession();if(error)throw error;return data.session?.access_token||"";}
