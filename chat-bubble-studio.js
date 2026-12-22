@@ -1,27 +1,353 @@
-import{createClient}from"https://esm.sh/@supabase/supabase-js@2.49.1";
-const STORE="smartchat.chat-bubbles.v1",URL="https://sbgppsuvajxvphuuzgbh.supabase.co",KEY="sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy";
-const authStorage={getItem:k=>localStorage.getItem(k)??sessionStorage.getItem(k),setItem:(k,v)=>{const t=sessionStorage.getItem(k)&&!localStorage.getItem(k)?sessionStorage:localStorage;t.setItem(k,v)},removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)}};
-const sb=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:authStorage}});
-const defaults={version:1,light:{outA:"#a3f0d4",outB:"#65dcb8",incoming:"#e8f1ee",outText:"#07352a",inText:"#20352e"},dark:{outA:"#a3f0d4",outB:"#65dcb8",incoming:"#23434a",outText:"#07352a",inText:"#e9f7f3"},shape:19,width:76,spacing:9,font:14,animation:true,grouping:true,quickReaction:"❤️",doubleTap:true,haptics:true,privacy:{hideNotificationPreview:false,copyRestriction:false,forwardRestriction:false,screenshotNotice:true},presets:[]};
-const clone=()=>JSON.parse(JSON.stringify(defaults)),merge=(a,b)=>{Object.entries(b||{}).forEach(([k,v])=>{a[k]=v&&typeof v==="object"&&!Array.isArray(v)?merge(a[k]&&typeof a[k]==="object"?a[k]:{},v):v});return a};
-let prefs=merge(clone(),(()=>{try{return JSON.parse(localStorage.getItem(STORE)||"{}")}catch{return{}}})()),me=null,previewMode="dark";
-const $=s=>document.querySelector(s),status=$("#bs-status");
-function syncPrivacyToWorker(){if(!("serviceWorker" in navigator))return;navigator.serviceWorker.ready.then(reg=>(navigator.serviceWorker.controller||reg.active)?.postMessage({type:"SMARTCHAT_PRIVACY_SETTINGS",hideNotificationPreview:!!prefs.privacy?.hideNotificationPreview})).catch(()=>{})}
-function getPath(path){return path.split(".").reduce((o,k)=>o?.[k],prefs)}
-function setPath(path,value){const keys=path.split("."),last=keys.pop(),target=keys.reduce((o,k)=>o[k]??(o[k]={}),prefs);target[last]=value}
-function preview(){const box=$("#bs-preview-chat"),p=prefs[previewMode];box.style.setProperty("--p-out-a",p.outA);box.style.setProperty("--p-out-b",p.outB);box.style.setProperty("--p-in",p.incoming);box.style.setProperty("--p-out-text",p.outText);box.style.setProperty("--p-in-text",p.inText);box.style.setProperty("--bs-radius",prefs.shape+"px");box.querySelectorAll(".bs-sample").forEach(x=>x.style.borderRadius=prefs.shape+"px");box.style.setProperty("--bs-width",prefs.width+"%");box.querySelectorAll(".bs-sample").forEach(x=>x.style.maxWidth=prefs.width+"%");box.style.gap=prefs.spacing+"px";box.style.fontSize=prefs.font+"px";box.classList.toggle("light",previewMode==="light");$("#bs-mode-label").textContent=previewMode==="dark"?"Dark preview":"Light preview"}
-function syncInputs(){document.querySelectorAll("[data-color]").forEach(x=>x.value=getPath(x.dataset.color)||"#000000");document.querySelectorAll("[data-setting]").forEach(x=>{const v=getPath(x.dataset.setting);if(x.type==="checkbox")x.checked=!!v;else{x.value=v??x.value;const out=$("#"+({"shape":"bs-shape-value","width":"bs-width-value","spacing":"bs-spacing-value","font":"bs-font-value"}[x.dataset.setting]||""));if(out)out.textContent=x.dataset.setting==="width"?v+"%":v+" px"}});preview();renderPresets()}
-function renderPresets(){$("#bs-saved-presets").innerHTML=(prefs.presets||[]).map((p,i)=>'<button type="button" data-use-preset="'+i+'">✦ '+String(p.name).replace(/[&<>"]/g,"")+'</button>').join("")}
-function setPreset(name){const colors={emerald:{outA:"#a3f0d4",outB:"#65dcb8",incoming:"#23434a",outText:"#07352a",inText:"#e9f7f3"},ocean:{outA:"#a8d8ff",outB:"#438fd2",incoming:"#233c59",outText:"#102d49",inText:"#edf6ff"},graphite:{outA:"#d8e0e5",outB:"#9aaab5",incoming:"#35424b",outText:"#1b2931",inText:"#f1f4f6"},sunset:{outA:"#ffd0a8",outB:"#f28c79",incoming:"#553b43",outText:"#4a271f",inText:"#fff0e9"}};for(const mode of ["light","dark"]){prefs[mode]={...prefs[mode],...colors[name]};if(mode==="light")prefs.light.incoming=name==="graphite"?"#e6eaed":name==="ocean"?"#e8f1fa":name==="sunset"?"#fff0e7":"#e8f1ee"}syncInputs();status.textContent=name+" preset imewekwa kwenye preview. Bonyeza Save changes."}
-async function load(){try{const{data,error}=await sb.auth.getSession();if(error)throw error;me=data.session?.user?.id||null;if(me){const q=await sb.from("user_chat_settings").select("settings").eq("user_id",me).maybeSingle();if(!q.error&&q.data?.settings?.chatBubble)prefs=merge(prefs,q.data.settings.chatBubble);}}catch(e){console.info("Cloud settings not available",e.message)}syncInputs();syncPrivacyToWorker()}
-async function save(){localStorage.setItem(STORE,JSON.stringify(prefs));syncPrivacyToWorker();window.dispatchEvent(new CustomEvent("smartchat:bubbles-updated",{detail:prefs}));if(me){try{const q=await sb.from("user_chat_settings").select("settings").eq("user_id",me).maybeSingle();if(q.error)throw q.error;const settings=merge({},q.data?.settings||{});settings.chatBubble=prefs;const w=await sb.from("user_chat_settings").upsert({user_id:me,settings,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(w.error)throw w.error;status.textContent="Imehifadhiwa kwenye kifaa na kusawazishwa kwenye akaunti." ;return}catch(e){status.textContent="Imehifadhiwa kwenye kifaa. Cloud sync inasubiri user_chat_settings/RLS kuidhinishwa: "+e.message;return}}status.textContent="Imehifadhiwa kwenye kifaa hiki. Ingia ili kusawazisha kwenye akaunti."}
-document.querySelectorAll("[data-color]").forEach(x=>x.addEventListener("input",()=>{setPath(x.dataset.color,x.value);preview();status.textContent="Mabadiliko hayajahifadhiwa."}));
-document.querySelectorAll("[data-setting]").forEach(x=>x.addEventListener("input",()=>{setPath(x.dataset.setting,x.type==="checkbox"?x.checked:Number(x.value));if(x.dataset.setting==="privacy.hideNotificationPreview")syncPrivacyToWorker();const o=$("#"+({"shape":"bs-shape-value","width":"bs-width-value","spacing":"bs-spacing-value","font":"bs-font-value"}[x.dataset.setting]||""));if(o)o.textContent=x.dataset.setting==="width"?x.value+"%":x.value+" px";preview();status.textContent="Mabadiliko hayajahifadhiwa."}));
-document.querySelectorAll("[data-preview-mode]").forEach(b=>b.addEventListener("click",()=>{previewMode=b.dataset.previewMode;document.querySelectorAll("[data-preview-mode]").forEach(x=>x.classList.toggle("active",x===b));preview()}));
-document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>setPreset(b.dataset.preset)));
-$("#bs-save-preset").addEventListener("click",()=>{const name=$("#bs-preset-name").value.trim();if(!name)return status.textContent="Andika jina la preset kwanza.";prefs.presets=[...(prefs.presets||[]).filter(x=>x.name!==name),{name,light:{...prefs.light},dark:{...prefs.dark},shape:prefs.shape,width:prefs.width,spacing:prefs.spacing,font:prefs.font}].slice(-12);$("#bs-preset-name").value="";renderPresets();status.textContent="Preset imehifadhiwa kwenye kifaa. Bonyeza Save changes kusawazisha."});
-$("#bs-saved-presets").addEventListener("click",e=>{const b=e.target.closest("[data-use-preset]");if(!b)return;const p=prefs.presets[Number(b.dataset.usePreset)];if(!p)return;prefs=merge(prefs,p);syncInputs();status.textContent="Preset imewekwa. Bonyeza Save changes."});
-$("#bs-save").addEventListener("click",save);
-$("#bs-reset").addEventListener("click",()=>{if(!confirm("Rudisha Chat Bubble kwenye muundo wa awali?"))return;prefs=clone();syncInputs();status.textContent="Muundo wa awali umewekwa. Bonyeza Save changes ili kuhifadhi."});
-window.addEventListener("storage",e=>{if(e.key===STORE&&e.newValue){prefs=merge(clone(),JSON.parse(e.newValue));syncInputs()}});
-await load();
+const STORAGE_KEY = 'smartchat_bubble_studio_v1';
+const PRESETS_KEY = 'smartchat_bubble_presets_v1';
+
+const BUILTIN_PRESETS = {
+  emerald: {
+    dark: { outA: '#a3f0d4', outB: '#65dcb8', incoming: '#23434a', outText: '#07352a', inText: '#e9f7f3' },
+    light: { outA: '#a3f0d4', outB: '#65dcb8', incoming: '#e8f1ee', outText: '#07352a', inText: '#20352e' }
+  },
+  ocean: {
+    dark: { outA: '#7dd3fc', outB: '#38bdf8', incoming: '#1e3a5f', outText: '#082f49', inText: '#e0f2fe' },
+    light: { outA: '#93c5fd', outB: '#3b82f6', incoming: '#e8f1fb', outText: '#0f294a', inText: '#172554' }
+  },
+  graphite: {
+    dark: { outA: '#cbd5e1', outB: '#94a3b8', incoming: '#27303f', outText: '#0f172a', inText: '#f1f5f9' },
+    light: { outA: '#cbd5e1', outB: '#64748b', incoming: '#eceff3', outText: '#0f172a', inText: '#1e293b' }
+  },
+  sunset: {
+    dark: { outA: '#fdba74', outB: '#fb7185', incoming: '#432735', outText: '#3b0d19', inText: '#fff1f2' },
+    light: { outA: '#fed7aa', outB: '#fb923c', incoming: '#fdf0e8', outText: '#431407', inText: '#4a1d14' }
+  }
+};
+
+const DEFAULT_STATE = {
+  previewMode: 'dark',
+  colors: {
+    dark: { ...BUILTIN_PRESETS.emerald.dark },
+    light: { ...BUILTIN_PRESETS.emerald.light }
+  },
+  shape: 19,
+  width: 76,
+  spacing: 9,
+  font: 14,
+  grouping: true,
+  animation: true,
+  doubleTap: true,
+  haptics: true,
+  privacy: {
+    hideNotificationPreview: false,
+    copyRestriction: false,
+    forwardRestriction: false,
+    screenshotNotice: true
+  }
+};
+
+function deepClone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function mergeState(saved) {
+  const base = deepClone(DEFAULT_STATE);
+  if (!saved || typeof saved !== 'object') return base;
+  return {
+    ...base,
+    ...saved,
+    colors: {
+      dark: { ...base.colors.dark, ...(saved.colors?.dark || {}) },
+      light: { ...base.colors.light, ...(saved.colors?.light || {}) }
+    },
+    privacy: {
+      ...base.privacy,
+      ...(saved.privacy || {})
+    }
+  };
+}
+
+function loadSavedState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return mergeState(raw ? JSON.parse(raw) : null);
+  } catch {
+    return deepClone(DEFAULT_STATE);
+  }
+}
+
+function loadCustomPresets() {
+  try {
+    const raw = localStorage.getItem(PRESETS_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveCustomPresets(presets) {
+  localStorage.setItem(PRESETS_KEY, JSON.stringify(presets));
+}
+
+// DOM references
+const previewCard = document.getElementById('bs-preview-card');
+const previewChat = document.getElementById('bs-preview-chat');
+const modeLabel = document.getElementById('bs-mode-label');
+const statusEl = document.getElementById('bs-status');
+const savedPresetsEl = document.getElementById('bs-saved-presets');
+const presetNameInput = document.getElementById('bs-preset-name');
+
+let state = loadSavedState();
+let customPresets = loadCustomPresets();
+let isDirty = false;
+
+function setStatus(text, variant = '') {
+  if (!statusEl) return;
+  statusEl.textContent = text;
+  statusEl.classList.remove('bs-status--dirty', 'bs-status--saved');
+  if (variant) statusEl.classList.add(variant);
+}
+
+function markDirty(message = 'Mabadiliko yako bado hayajahifadhiwa.') {
+  isDirty = true;
+  previewCard?.classList.add('is-dirty');
+  setStatus(message, 'bs-status--dirty');
+}
+
+function clearDirty(message = 'Mabadiliko yamehifadhiwa.') {
+  isDirty = false;
+  previewCard?.classList.remove('is-dirty');
+  setStatus(message, 'bs-status--saved');
+}
+
+function triggerHaptic(ms = 12) {
+  if (state.haptics && typeof navigator.vibrate === 'function') {
+    navigator.vibrate(ms);
+  }
+}
+
+function applyPreview() {
+  const mode = state.previewMode === 'light' ? 'light' : 'dark';
+  const palette = state.colors[mode] || state.colors.dark;
+
+  if (previewCard) {
+    previewCard.dataset.mode = mode;
+    previewCard.style.setProperty('--bs-out-a', palette.outA);
+    previewCard.style.setProperty('--bs-out-b', palette.outB);
+    previewCard.style.setProperty('--bs-in-bg', palette.incoming);
+    previewCard.style.setProperty('--bs-out-text', palette.outText);
+    previewCard.style.setProperty('--bs-in-text', palette.inText);
+    previewCard.style.setProperty('--bs-radius', `${state.shape}px`);
+    previewCard.style.setProperty('--bs-bubble-width', `${state.width}%`);
+    previewCard.style.setProperty('--bs-spacing', `${state.spacing}px`);
+    previewCard.style.setProperty('--bs-font-size', `${state.font}px`);
+  }
+
+  if (modeLabel) {
+    modeLabel.textContent = mode === 'dark' ? 'Dark preview' : 'Light preview';
+  }
+
+  if (previewChat) {
+    previewChat.dataset.grouping = String(Boolean(state.grouping));
+    previewChat.querySelectorAll('.bs-sample').forEach((el, idx) => {
+      if (!state.animation) {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+        return;
+      }
+      el.style.opacity = '0';
+      el.style.transform = 'scale(0.96) translateY(4px)';
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          el.style.opacity = '1';
+          el.style.transform = '';
+        }, idx * 45);
+      });
+    });
+  }
+
+  // Update preview mode buttons
+  document.querySelectorAll('[data-preview-mode]').forEach((btn) => {
+    const active = btn.dataset.previewMode === mode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  // Update range outputs
+  const shapeOut = document.getElementById('bs-shape-value');
+  const widthOut = document.getElementById('bs-width-value');
+  const spacingOut = document.getElementById('bs-spacing-value');
+  const fontOut = document.getElementById('bs-font-value');
+  if (shapeOut) shapeOut.textContent = `${state.shape} px`;
+  if (widthOut) widthOut.textContent = `${state.width}%`;
+  if (spacingOut) spacingOut.textContent = `${state.spacing} px`;
+  if (fontOut) fontOut.textContent = `${state.font} px`;
+}
+
+function syncControls() {
+  // Color inputs
+  document.querySelectorAll('[data-color]').forEach((input) => {
+    const [theme, key] = input.dataset.color.split('.');
+    if (state.colors[theme] && key in state.colors[theme]) {
+      input.value = state.colors[theme][key];
+    }
+  });
+
+  // Range & checkbox settings
+  document.querySelectorAll('[data-setting]').forEach((input) => {
+    const path = input.dataset.setting;
+    if (path.startsWith('privacy.')) {
+      const key = path.replace('privacy.', '');
+      input.checked = Boolean(state.privacy[key]);
+    } else if (input.type === 'checkbox') {
+      input.checked = Boolean(state[path]);
+    } else if (input.type === 'range') {
+      input.value = String(state[path]);
+    }
+  });
+}
+
+function renderCustomPresets() {
+  if (!savedPresetsEl) return;
+  savedPresetsEl.innerHTML = '';
+
+  const names = Object.keys(customPresets);
+  if (!names.length) return;
+
+  names.forEach((name) => {
+    const wrap = document.createElement('div');
+    wrap.style.display = 'inline-flex';
+    wrap.style.alignItems = 'center';
+    wrap.style.gap = '4px';
+
+    const applyBtn = document.createElement('button');
+    applyBtn.type = 'button';
+    applyBtn.className = 'bs-secondary';
+    applyBtn.textContent = name;
+    applyBtn.addEventListener('click', () => {
+      state.colors = deepClone(customPresets[name]);
+      syncControls();
+      applyPreview();
+      markDirty(`Preset "${name}" imetumika — bonyeza Save changes.`);
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'bs-reset';
+    delBtn.textContent = '×';
+    delBtn.setAttribute('aria-label', `Futa preset ${name}`);
+    delBtn.addEventListener('click', () => {
+      delete customPresets[name];
+      saveCustomPresets(customPresets);
+      renderCustomPresets();
+      setStatus(`Preset "${name}" imefutwa.`);
+    });
+
+    wrap.append(applyBtn, delBtn);
+    savedPresetsEl.appendChild(wrap);
+  });
+}
+
+// Event listeners: Preview mode switch
+document.querySelectorAll('[data-preview-mode]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.previewMode = btn.dataset.previewMode === 'light' ? 'light' : 'dark';
+    applyPreview();
+    triggerHaptic(8);
+  });
+});
+
+// Event listeners: Colors
+document.querySelectorAll('[data-color]').forEach((input) => {
+  input.addEventListener('input', () => {
+    const [theme, key] = input.dataset.color.split('.');
+    if (state.colors[theme] && key in state.colors[theme]) {
+      state.colors[theme][key] = input.value;
+      applyPreview();
+      markDirty();
+    }
+  });
+});
+
+// Event listeners: Sliders & toggles
+document.querySelectorAll('[data-setting]').forEach((input) => {
+  const eventName = input.type === 'range' ? 'input' : 'change';
+  input.addEventListener(eventName, () => {
+    const path = input.dataset.setting;
+    if (path.startsWith('privacy.')) {
+      const key = path.replace('privacy.', '');
+      state.privacy[key] = input.checked;
+    } else if (input.type === 'checkbox') {
+      state[path] = input.checked;
+    } else if (input.type === 'range') {
+      state[path] = Number(input.value);
+    }
+    applyPreview();
+    markDirty();
+  });
+});
+
+// Event listeners: Built-in presets
+document.querySelectorAll('[data-preset]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.preset;
+    const preset = BUILTIN_PRESETS[key];
+    if (!preset) return;
+    state.colors = deepClone(preset);
+    syncControls();
+    applyPreview();
+    markDirty(`Preset "${btn.textContent.trim()}" imechaguliwa.`);
+    triggerHaptic(10);
+  });
+});
+
+// Save custom preset
+document.getElementById('bs-save-preset')?.addEventListener('click', () => {
+  const rawName = (presetNameInput?.value || '').trim();
+  const name = rawName || `Custom ${Object.keys(customPresets).length + 1}`;
+  customPresets[name] = deepClone(state.colors);
+  saveCustomPresets(customPresets);
+  if (presetNameInput) presetNameInput.value = '';
+  renderCustomPresets();
+  setStatus(`Preset "${name}" imehifadhiwa.`, 'bs-status--saved');
+  triggerHaptic(12);
+});
+
+// Double-tap to ❤️ inside Live Preview
+previewChat?.addEventListener('dblclick', (e) => {
+  if (!state.doubleTap) return;
+  const sample = e.target.closest('.bs-sample');
+  if (!sample) return;
+
+  const existing = sample.querySelector('.bs-reaction-badge');
+  if (existing) {
+    existing.remove();
+  } else {
+    const badge = document.createElement('span');
+    badge.className = 'bs-reaction-badge';
+    badge.textContent = '❤️';
+    sample.appendChild(badge);
+  }
+  triggerHaptic(15);
+});
+
+// Reset & Save
+document.getElementById('bs-reset')?.addEventListener('click', () => {
+  state = deepClone(DEFAULT_STATE);
+  syncControls();
+  applyPreview();
+  markDirty('Imewekwa upya — bonyeza Save changes ili kuhifadhi.');
+});
+
+document.getElementById('bs-save')?.addEventListener('click', () => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    clearDirty('Mabadiliko yako yamehifadhiwa kikamilifu.');
+    triggerHaptic(18);
+  } catch {
+    setStatus('Imeshindwa kuhifadhi kwenye browser storage.', 'bs-status--dirty');
+  }
+});
+
+// Init
+syncControls();
+applyPreview();
+renderCustomPresets();
+setStatus(isDirty ? 'Mabadiliko yako bado hayajahifadhiwa.' : 'Tayari kuhariri.');
