@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./navigation-3d.css?v=3">
   <link rel="stylesheet" href="./icon-3d.css?v=1">
   <link rel="stylesheet" href="./app-theme.css?v=1">
-  <link rel="stylesheet" href="./profile-3d.css?v=3">
+  <link rel="stylesheet" href="./profile-3d.css?v=4">
   <link rel="stylesheet" href="./language.css?v=1">
   <script src="./language-runtime.js?v=1"></script>
 </head>
@@ -86,6 +86,18 @@
     </section>
 
     <section class="premium-profile-content profile-layout-match">
+      <section class="profile-preview-card profile-growth-card" id="profile-growth-card" data-owner-only>
+        <header class="profile-preview-heading">
+          <span class="profile-preview-icon" aria-hidden="true">✦</span>
+          <h2>Profile progress</h2>
+        </header>
+        <div class="profile-progress-track" role="progressbar" aria-label="Profile completeness" aria-valuemin="0" aria-valuemax="100" id="profile-progress-bar">
+          <span id="profile-progress-fill"></span>
+        </div>
+        <div class="profile-progress-meta"><strong id="profile-progress-value">0%</strong><span id="profile-progress-hint">Kamilisha taarifa za wasifu wako.</span></div>
+        <div class="profile-progress-checks" id="profile-progress-checks"></div>
+      </section>
+
       <section class="profile-preview-card profile-about-card">
         <header class="profile-preview-heading">
           <span class="profile-preview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"/><path d="M12 11v5m0-8h.01"/></svg></span>
@@ -183,6 +195,7 @@
   <script type="module" src="./profile.js?v=7"></script>
   <script type="module" src="./profile-features.js?v=5"></script>
   <script type="module" src="./profile-layout.js?v=1"></script>
+  <script type="module" src="./profile-enhancements.js?v=1"></script>
   <script type="module" src="./profile-privacy.js?v=1"></script>
   <script type="module" src="./linked-device-heartbeat.js?v=2"></script>
 </body>
