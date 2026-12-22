@@ -26,7 +26,8 @@ create table if not exists public.zune_system_notifications (
   id uuid primary key default gen_random_uuid(),
   source_app text not null check (source_app in ('marketplace','admin','seller','delivery','account','music')),
   source_event_id text not null check (char_length(source_event_id) between 1 and 160),
-  recipient_id uuid not null references auth.users(id) on delete cascade,
+  recipient_zune_user_id uuid not null,
+  recipient_id uuid references auth.users(id) on delete set null,
   event_type text not null check (char_length(event_type) between 2 and 80),
   category text not null check (category in ('orders','payments','delivery','account','security','seller','admin','music','promotions','support','system')),
   priority text not null default 'normal' check (priority in ('normal','important','security')),
@@ -43,6 +44,9 @@ create table if not exists public.zune_system_notifications (
 );
 create index if not exists zune_system_notifications_recipient_created_idx
   on public.zune_system_notifications(recipient_id, created_at desc);
+create index if not exists zune_system_notifications_pending_link_idx
+  on public.zune_system_notifications(recipient_zune_user_id, created_at)
+  where recipient_id is null;
 create index if not exists zune_system_notifications_unread_idx
   on public.zune_system_notifications(recipient_id, created_at desc) where read_at is null;
 alter table public.zune_system_notifications enable row level security;
