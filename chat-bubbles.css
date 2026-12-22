@@ -66,3 +66,9 @@ body.sc-bubble-no-animation .message-line{animation:none!important}
 .sc-bubble-actions button.danger .sc-menu-icon{color:#ff858b}
 .sc-bubble-actions button:focus-visible,.sc-bubble-reactions button:focus-visible{outline:2px solid #65dfbd;outline-offset:2px}
 @media(max-width:420px){.sc-bubble-actions button{flex-direction:column;gap:4px;min-height:58px;padding:6px 3px}.sc-bubble-actions .sc-menu-icon,.sc-bubble-actions .sc-menu-icon svg{width:20px;height:20px}.sc-bubble-actions .sc-menu-icon{flex-basis:20px}.sc-bubble-actions .sc-menu-label{font-size:10px;text-align:center}}
+
+/* Hard bounds and explicit outline rendering for embedded action SVGs */
+.sc-bubble-menu .sc-bubble-actions .sc-menu-icon{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:22px!important;height:22px!important;min-width:22px!important;max-width:22px!important;flex:0 0 22px!important;overflow:visible!important;line-height:0!important}
+.sc-bubble-menu .sc-bubble-actions .sc-menu-icon svg{display:block!important;position:static!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;max-width:20px!important;max-height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;overflow:visible!important}
+.sc-bubble-menu .sc-bubble-actions .sc-menu-icon svg *{fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.sc-bubble-menu .sc-bubble-actions button.danger .sc-menu-icon{color:#ff858b!important}
