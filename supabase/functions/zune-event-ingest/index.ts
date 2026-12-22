@@ -59,17 +59,17 @@ Deno.serve(async (req: Request) => {
     const { data: link, error: linkError } = await admin.from("zune_identity_links")
       .select("smart_chat_user_id").eq("zune_user_id", recipientZuneId).is("revoked_at", null).maybeSingle();
     if (linkError) throw linkError;
-    if (!link) return json({ accepted: false, reason: "recipient_not_linked" }, 202);
-
-    const metadata = event.metadata && typeof event.metadata === "object" && !Array.isArray(event.metadata) ? event.metadata : {};
+    // Keep events for unlinked recipients pending; the verified link flow
+    // assigns them to the correct Smart Chat account later.
     const { data, error } = await admin.from("zune_system_notifications").upsert({
-      source_app: source, source_event_id: sourceEventId, recipient_id: link.smart_chat_user_id,
+      source_app: source, source_event_id: sourceEventId,
+      recipient_zune_user_id: recipientZuneId, recipient_id: link?.smart_chat_user_id || null,
       event_type: eventType, category, priority, title_sw: titleSw, body_sw: bodySw,
-      title_en: titleEn, body_en: bodyEn, action_path: actionPath, metadata,
+      title_en: titleEn, body_en: bodyEn, action_path: actionPath, metadata: {},
       occurred_at: typeof event.occurred_at === "string" && !Number.isNaN(Date.parse(event.occurred_at)) ? event.occurred_at : new Date().toISOString()
     }, { onConflict: "source_app,source_event_id", ignoreDuplicates: true }).select("id").maybeSingle();
     if (error) throw error;
-    return json({ accepted: true, duplicate: !data, notification_id: data?.id || null });
+    return json({ accepted: true, pending_link: !link, duplicate: !data, notification_id: data?.id || null });
   } catch (error) {
     console.error("zune-event-ingest:", error instanceof Error ? error.message : "unknown error");
     return json({ error: "Event could not be processed." }, 500);
