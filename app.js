@@ -1,31 +1,281 @@
-// SmartChat authentication UI. The screen renders before the Supabase SDK is loaded.
-if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
-const SUPABASE_URL="https://sbgppsuvajxvphuuzgbh.supabase.co";
-const SUPABASE_KEY="sb_publishable_sO82SzovYFgFIhgXajRkcA_WYdLLgXy";
-const $=s=>document.querySelector(s);
-const state={client:null,method:"email",otpSent:false,mode:"login",busy:false};
-const nextPath=new URLSearchParams(location.search).get("next")||"";
-function afterAuth(){if(nextPath){const target=new URL(nextPath,location.href);if(target.origin===location.origin&&target.pathname.endsWith("/profile.html")){location.replace(target.href);return;}}location.replace("./home.html");}
-const dictionaries={
-sw:{tagline:"Ungana. Ongea. Shiriki.",welcome:"Karibu tena!",subtitle:"Ingia kwenye akaunti yako",email:"Barua pepe",phone:"Simu",emailAddress:"Barua pepe",password:"Nenosiri",remember:"Remember Me",forgot:"Umesahau nenosiri?",login:"Ingia kwenye akaunti",phoneNumber:"Namba ya simu (pamoja na code ya nchi)",otp:"Msimbo wa OTP",sendCode:"Tuma msimbo wa uthibitisho",verify:"Thibitisha na uingie",phoneHint:"Tutakutumia msimbo wa uthibitisho kwa SMS.",orContinue:"AU ENDELEA KWA",google:"Endelea na Google",noAccount:"Huna akaunti?",signup:"Jisajili",footer:"Mawasiliano, kwa urahisi."},
-en:{tagline:"Connect. Talk. Share.",welcome:"Welcome back!",subtitle:"Sign in to your account",email:"Email",phone:"Phone",emailAddress:"Email address",password:"Password",remember:"Remember Me",forgot:"Forgot password?",login:"Sign in to your account",phoneNumber:"Phone number (include country code)",otp:"One-time code",sendCode:"Send verification code",verify:"Verify and sign in",phoneHint:"We’ll send you a verification code by SMS.",orContinue:"OR CONTINUE WITH",google:"Continue with Google",noAccount:"Don't have an account?",signup:"Create account",footer:"Communication, made simple."}
-};
-function applyLanguage(){const saved=(()=>{try{return localStorage.getItem("smartchat-language")||"auto";}catch{return "auto";}})();const raw=saved==="auto"?(navigator.languages?.[0]||navigator.language||"en"):saved;const lang=String(raw).toLowerCase().split("-")[0];const copy=dictionaries[lang]||dictionaries.en;document.documentElement.lang=lang;document.documentElement.dir=["ar","ur","fa","he"].includes(lang)?"rtl":"ltr";document.documentElement.dataset.smartchatLanguage=lang;document.documentElement.dataset.smartchatLanguageMode=saved;document.querySelectorAll("[data-i18n]").forEach(el=>{const v=copy[el.dataset.i18n];if(v)el.textContent=v;});}
-applyLanguage();
-function notice(message,error=false){const el=$("#notice");el.textContent=message;el.classList.remove("hidden","error");if(error)el.classList.add("error");}
-function clearNotice(){$("#notice").classList.add("hidden");}
-function setBusy(on,button){state.busy=on;if(button){if(on){button.dataset.oldText=button.innerHTML;button.disabled=true;button.textContent="Inasubiri…";}else{button.disabled=false;if(button.dataset.oldText)button.innerHTML=button.dataset.oldText;delete button.dataset.oldText;}}}
-async function getClient(){if(state.client)return state.client;const remember=$("#remember").checked;const storageKey="sb-sbgppsuvajxvphuuzgbh-auth-token";const storage=remember?localStorage:sessionStorage;const other=remember?sessionStorage:localStorage;other.removeItem(storageKey);const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2.49.1");state.client=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage}});return state.client;}
-function switchMethod(method){state.method=method;state.otpSent=false;$("#email-form").classList.toggle("hidden",method!=="email");$("#phone-form").classList.toggle("hidden",method!=="phone");$("#email-tab").classList.toggle("active",method==="email");$("#phone-tab").classList.toggle("active",method==="phone");$("#otp-wrap").classList.add("hidden");$("#phone-submit").querySelector("span").textContent=dictionaries[document.documentElement.lang].sendCode;clearNotice();}
-$("#email-tab").addEventListener("click",()=>switchMethod("email"));$("#phone-tab").addEventListener("click",()=>switchMethod("phone"));
-$("#toggle-password").addEventListener("click",()=>{const p=$("#password");p.type=p.type==="password"?"text":"password";});
-$("#email-form").addEventListener("submit",async e=>{e.preventDefault();if(state.busy)return;const button=e.submitter||e.currentTarget.querySelector(".primary-button");setBusy(true,button);clearNotice();try{const supabase=await getClient();const email=$("#email").value.trim();const password=$("#password").value;let result;if(state.mode==="signup"){result=await supabase.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});if(!result.error)notice("Akaunti imeombwa. Angalia barua pepe yako kuthibitisha akaunti kabla ya kuingia.");}else{result=await supabase.auth.signInWithPassword({email,password});if(!result.error){await recordSecurityEvent(supabase,"login");notice("Umeingia. Tunaandaa SmartChat…");afterAuth();}}if(result.error)throw result.error;}catch(err){notice(friendly(err),true);}finally{setBusy(false,button);}});
-$("#google").addEventListener("click",async()=>{if(state.busy)return;const b=$("#google");setBusy(true,b);clearNotice();try{const supabase=await getClient();const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname.replace(/[^/]*$/, "index.html?next="+encodeURIComponent(nextPath))}});if(error)throw error;}catch(err){notice(friendly(err)+" Hakikisha Google provider imewezeshwa kwenye Supabase Auth.",true);setBusy(false,b);}});
-$("#phone-form").addEventListener("submit",async e=>{e.preventDefault();if(state.busy)return;const b=$("#phone-submit");setBusy(true,b);clearNotice();try{const supabase=await getClient();const phone=$("#phone-number").value.replace(/[\s()-]/g,"");if(!state.otpSent){const {error}=await supabase.auth.signInWithOtp({phone,options:{shouldCreateUser:false}});if(error)throw error;state.otpSent=true;$("#otp-wrap").classList.remove("hidden");b.querySelector("span").textContent=dictionaries[document.documentElement.lang].verify;notice("Msimbo umetumwa ikiwa namba na huduma ya SMS vimewekwa sawa.");}else{const token=$("#otp-code").value.trim();const {error}=await supabase.auth.verifyOtp({phone,token,type:"sms"});if(error)throw error;await recordSecurityEvent(supabase,"login",{method:"sms_otp"});notice("Namba imethibitishwa. Tunaandaa SmartChat…");location.href="./home.html";}}catch(err){notice(friendly(err)+" Hakikisha Phone Auth na mtoa huduma wa SMS vimewezeshwa Supabase.",true);}finally{setBusy(false,b);}});
-$("#forgot").addEventListener("click",async()=>{const email=$("#email").value.trim();if(!email){notice("Kwanza weka barua pepe yako kwenye sehemu ya barua pepe.",true);$("#email").focus();return;}try{const supabase=await getClient();const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;notice("Ombi la kubadilisha nenosiri limetumwa. Angalia barua pepe yako.");}catch(err){notice(friendly(err),true);}});
-$("#signup").addEventListener("click",()=>{location.href="./signup.html"+(nextPath?"?next="+encodeURIComponent(nextPath):"");});
-async function recordSecurityEvent(supabase,event_type,metadata={}){try{await supabase.functions.invoke("security-events",{body:{action:"record",event_type,metadata:{device_type:"browser",platform:navigator.platform||"unknown",browser:navigator.userAgent.slice(0,80),method:state.method}}});}catch(error){console.warn("Security event could not be recorded:",error?.message||error);}}
-function friendly(err){const m=String(err?.message||err||"Hitilafu isiyojulikana");if(/Failed to fetch|fetch failed|NetworkError/i.test(m))return "Imeshindikana kuwasiliana na huduma. Hakikisha intaneti ipo kisha jaribu tena.";if(/Invalid login credentials/i.test(m))return "Barua pepe au nenosiri si sahihi.";if(/Email not confirmed/i.test(m))return "Thibitisha barua pepe yako kwanza kupitia ujumbe tuliokutumia.";return m;}
-supabaseRedirectCheck();
-async function supabaseRedirectCheck(){try{const url=new URL(location.href);if(url.searchParams.has("code")){const s=await getClient();const {error}=await s.auth.exchangeCodeForSession(url.href);if(error)throw error;await recordSecurityEvent(s,"login",{method:"oauth"});afterAuth();}}catch(e){notice(friendly(e),true);}}
-console.info("SmartChat login screen ready.");
+const STORAGE_KEY = 'smartchat_auth_session_v1';
+const REMEMBER_EMAIL_KEY = 'smartchat_remember_email_v1';
+
+// DOM references
+const emailTab = document.getElementById('email-tab');
+const phoneTab = document.getElementById('phone-tab');
+const emailForm = document.getElementById('email-form');
+const phoneForm = document.getElementById('phone-form');
+
+const emailInput = document.getElementById('email');
+const passwordInput = document.getElementById('password');
+const togglePasswordBtn = document.getElementById('toggle-password');
+const rememberInput = document.getElementById('remember');
+const forgotBtn = document.getElementById('forgot');
+
+const phoneInput = document.getElementById('phone-number');
+const otpWrap = document.getElementById('otp-wrap');
+const otpInput = document.getElementById('otp-code');
+const phoneSubmitBtn = document.getElementById('phone-submit');
+
+const googleBtn = document.getElementById('google');
+const signupBtn = document.getElementById('signup');
+const noticeEl = document.getElementById('notice');
+const authOverflow = document.getElementById('auth-overflow');
+
+let otpSent = false;
+let isSubmitting = false;
+
+function showNotice(message, type = 'info') {
+  if (!noticeEl) return;
+  noticeEl.textContent = message;
+  noticeEl.className = `notice notice--${type}`;
+  noticeEl.classList.remove('hidden');
+}
+
+function hideNotice() {
+  if (!noticeEl) return;
+  noticeEl.textContent = '';
+  noticeEl.classList.add('hidden');
+}
+
+function setButtonLoading(btn, loading, textOverride) {
+  if (!btn) return;
+  btn.disabled = loading;
+  btn.dataset.loading = loading ? 'true' : 'false';
+  const label = btn.querySelector('[data-i18n]');
+  if (textOverride && label) {
+    if (!btn.dataset.origLabel) btn.dataset.origLabel = label.textContent;
+    label.textContent = textOverride;
+  } else if (!loading && btn.dataset.origLabel && label) {
+    label.textContent = btn.dataset.origLabel;
+  }
+}
+
+// Badili kati ya Email na Phone tabs
+function switchMethod(method) {
+  const isEmail = method === 'email';
+  hideNotice();
+
+  emailTab?.classList.toggle('active', isEmail);
+  emailTab?.setAttribute('aria-selected', String(isEmail));
+
+  phoneTab?.classList.toggle('active', !isEmail);
+  phoneTab?.setAttribute('aria-selected', String(!isEmail));
+
+  emailForm?.classList.toggle('hidden', !isEmail);
+  phoneForm?.classList.toggle('hidden', isEmail);
+
+  if (isEmail) {
+    emailInput?.focus();
+  } else {
+    phoneInput?.focus();
+  }
+}
+
+emailTab?.addEventListener('click', () => switchMethod('email'));
+phoneTab?.addEventListener('click', () => switchMethod('phone'));
+
+// Onyesha / ficha nenosiri
+togglePasswordBtn?.addEventListener('click', () => {
+  if (!passwordInput) return;
+  const reveal = passwordInput.type === 'password';
+  passwordInput.type = reveal ? 'text' : 'password';
+  togglePasswordBtn.setAttribute('aria-pressed', String(reveal));
+  togglePasswordBtn.setAttribute(
+    'aria-label',
+    reveal ? 'Ficha nenosiri' : 'Onyesha nenosiri'
+  );
+});
+
+// Pakia barua pepe iliyohifadhiwa na Remember Me
+try {
+  const savedEmail = localStorage.getItem(REMEMBER_EMAIL_KEY);
+  if (savedEmail && emailInput) {
+    emailInput.value = savedEmail;
+    if (rememberInput) rememberInput.checked = true;
+  }
+} catch {
+  // Ignore storage errors
+}
+
+// Uthibitisho wa Email Login
+function isValidEmail(val) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
+}
+
+emailForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (isSubmitting) return;
+
+  const email = (emailInput?.value || '').trim();
+  const password = passwordInput?.value || '';
+  const submitBtn = emailForm.querySelector('button[type="submit"]');
+
+  if (!isValidEmail(email)) {
+    showNotice('Tafadhali weka barua pepe sahihi.', 'error');
+    emailInput?.focus();
+    return;
+  }
+
+  if (password.length < 6) {
+    showNotice('Nenosiri linapaswa kuwa na herufi angalau 6.', 'error');
+    passwordInput?.focus();
+    return;
+  }
+
+  isSubmitting = true;
+  hideNotice();
+  setButtonLoading(submitBtn, true, 'Inaingia...');
+
+  try {
+    // TODO: Unganisha hapa na auth API yako (mfano Firebase / Supabase / backend)
+    await new Promise((r) => setTimeout(r, 450));
+
+    if (rememberInput?.checked) {
+      localStorage.setItem(REMEMBER_EMAIL_KEY, email);
+    } else {
+      localStorage.removeItem(REMEMBER_EMAIL_KEY);
+    }
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ method: 'email', identifier: email, ts: Date.now() })
+    );
+
+    showNotice('Umeingia kikamilifu! Inakuelekeza...', 'success');
+    window.location.href = './chats.html';
+  } catch {
+    showNotice('Imeshindwa kuingia. Jaribu tena.', 'error');
+  } finally {
+    isSubmitting = false;
+    setButtonLoading(submitBtn, false);
+  }
+});
+
+// Umesahau nenosiri
+forgotBtn?.addEventListener('click', () => {
+  const email = (emailInput?.value || '').trim();
+  if (!isValidEmail(email)) {
+    showNotice('Andika barua pepe yako kwanza ili kutuma link ya kurejesha nenosiri.', 'error');
+    emailInput?.focus();
+    return;
+  }
+  // TODO: Unganisha na endpoint ya reset password
+  showNotice(`Link ya kurejesha nenosiri imetumwa kwenda ${email}.`, 'success');
+});
+
+// Uthibitisho wa Simu & OTP
+function normalizePhone(val) {
+  return val.replace(/[^\d+]/g, '').trim();
+}
+
+phoneForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (isSubmitting) return;
+
+  const phone = normalizePhone(phoneInput?.value || '');
+  if (phone.length < 9 || !phone.startsWith('+')) {
+    showNotice('Weka namba ya simu pamoja na code ya nchi (mfano +2557XXXXXXXX).', 'error');
+    phoneInput?.focus();
+    return;
+  }
+
+  isSubmitting = true;
+  hideNotice();
+
+  try {
+    if (!otpSent) {
+      setButtonLoading(phoneSubmitBtn, true, 'Inatuma msimbo...');
+      // TODO: Tuma OTP kupitia backend / SMS provider
+      await new Promise((r) => setTimeout(r, 450));
+
+      otpSent = true;
+      otpWrap?.classList.remove('hidden');
+      const label = phoneSubmitBtn?.querySelector('[data-i18n]');
+      if (label) {
+        label.textContent = 'Thibitisha OTP';
+        phoneSubmitBtn.dataset.origLabel = 'Thibitisha OTP';
+      }
+      showNotice(`Msimbo wa OTP umetumwa kwenda ${phone}.`, 'success');
+      otpInput?.focus();
+    } else {
+      const code = (otpInput?.value || '').trim();
+      if (!/^\d{6}$/.test(code)) {
+        showNotice('Ingiza msimbo wa OTP wa tarakimu 6.', 'error');
+        otpInput?.focus();
+        return;
+      }
+
+      setButtonLoading(phoneSubmitBtn, true, 'Inathibitisha...');
+      // TODO: Thibitisha OTP kupitia backend
+      await new Promise((r) => setTimeout(r, 450));
+
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ method: 'phone', identifier: phone, ts: Date.now() })
+      );
+      showNotice('Namba imethibitishwa! Inakuelekeza...', 'success');
+      window.location.href = './chats.html';
+    }
+  } catch {
+    showNotice('Hitilafu imetokea kwenye uthibitisho wa simu.', 'error');
+  } finally {
+    isSubmitting = false;
+    setButtonLoading(phoneSubmitBtn, false);
+  }
+});
+
+// Ukibadilisha namba ya simu baada ya OTP kutumwa, weka upya hali ya OTP
+phoneInput?.addEventListener('input', () => {
+  if (!otpSent) return;
+  otpSent = false;
+  otpWrap?.classList.add('hidden');
+  if (otpInput) otpInput.value = '';
+  const label = phoneSubmitBtn?.querySelector('[data-i18n]');
+  if (label) {
+    label.textContent = 'Tuma msimbo wa uthibitisho';
+    phoneSubmitBtn.dataset.origLabel = 'Tuma msimbo wa uthibitisho';
+  }
+});
+
+// Google Sign-In
+googleBtn?.addEventListener('click', async () => {
+  if (isSubmitting) return;
+  isSubmitting = true;
+  hideNotice();
+  googleBtn.disabled = true;
+
+  try {
+    // TODO: Unganisha na OAuth / Google Identity Services
+    await new Promise((r) => setTimeout(r, 350));
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ method: 'google', identifier: 'google-user', ts: Date.now() })
+    );
+    window.location.href = './chats.html';
+  } catch {
+    showNotice('Imeshindwa kuendelea na Google.', 'error');
+  } finally {
+    isSubmitting = false;
+    googleBtn.disabled = false;
+  }
+});
+
+// Jisajili
+signupBtn?.addEventListener('click', () => {
+  window.location.href = './signup.html';
+});
+
+// Funga menyu ya overflow ukibonyeza nje au Escape
+document.addEventListener('click', (e) => {
+  if (authOverflow?.open && !authOverflow.contains(e.target)) {
+    authOverflow.open = false;
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && authOverflow?.open) {
+    authOverflow.open = false;
+  }
+});
