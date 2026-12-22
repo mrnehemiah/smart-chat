@@ -35,7 +35,7 @@ create table if not exists public.zune_system_notifications (
   body_sw text not null default '' check (char_length(body_sw) <= 1200),
   title_en text not null check (char_length(title_en) between 1 and 160),
   body_en text not null default '' check (char_length(body_en) <= 1200),
-  action_path text not null default '/home.html' check (char_length(action_path) <= 500),
+  action_path text not null default '/smart-chat/home.html' check (char_length(action_path) <= 500),
   metadata jsonb not null default '{}'::jsonb check (jsonb_typeof(metadata) = 'object'),
   occurred_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
