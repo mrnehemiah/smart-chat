@@ -234,7 +234,11 @@ function notifications(){
    prefs.preview.hideSensitive=prefs.push.privacy==="private";
   }
   const hide=prefs.push.privacy==="private";
-  try{navigator.serviceWorker?.controller?.postMessage({type:"SMARTCHAT_PRIVACY_SETTINGS",hideNotificationPreview:hide});}catch{}
+  try{
+   const message={type:"SMARTCHAT_PRIVACY_SETTINGS",hideNotificationPreview:hide};
+   navigator.serviceWorker?.controller?.postMessage(message);
+   navigator.serviceWorker?.getRegistration?.().then(reg=>reg?.active?.postMessage(message)).catch(()=>{});
+  }catch{}
  };
  const saveCloud=async(source)=>{
   syncNotificationPrivacy(source);
