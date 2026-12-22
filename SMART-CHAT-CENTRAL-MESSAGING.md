@@ -20,6 +20,7 @@ Marketplace, Admin, Seller Portal, Delivery, ZUNE Account and ZUNE Music publish
 - Verify every sender server-to-server; reject unsigned, stale and malformed events.
 - Require explicit verified linking of a ZUNE identity to a Smart Chat identity. Never infer identity from names or unverified contact fields.
 - Deduplicate by source_app + source_event_id.
+- Queue signed events for unlinked ZUNE identities without exposing them to any Smart Chat user; assign pending events only after verified linking.
 - Store recipient-scoped events and expose them only to that Smart Chat user through RLS.
 - Realtime updates feed the ZUNE Updates inbox; push is a separate user-controlled channel.
 - Provide category/channel preferences, mark-read, unread count, safe deep links and retention controls.
