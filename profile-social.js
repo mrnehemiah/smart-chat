@@ -40,6 +40,36 @@ function renderSocial(summary, isOwner) {
       ${summary.is_blocked_by_me ? '<p class="profile-help">Umemzuia mtumiaji huyu. Ondoa zuio ili kuendelea.</p>' : ''}
     `}
   `;
+
+  panel.querySelectorAll("[data-social-list]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      if (!isOwner) return;
+      const kind = button.dataset.socialList;
+      const { data: auth } = await supabase.auth.getUser();
+      const column = kind === "followers" ? "following_id" : "follower_id";
+      const idColumn = kind === "followers" ? "follower_id" : "following_id";
+      const { data: links, error } = await supabase.from("profile_follows").select(idColumn).eq(column, auth.user.id).order("created_at", { ascending: false });
+      if (error) return say("Imeshindikana kupakia orodha: " + error.message);
+      const ids = (links || []).map((row) => row[idColumn]);
+      const sheet = $("#profile-sheet");
+      $("#sheet-title").textContent = kind === "followers" ? "Followers" : "Following";
+      if (!ids.length) {
+        $("#sheet-content").innerHTML = '<p class="profile-help">Bado hakuna akaunti kwenye orodha hii.</p>';
+      } else {
+        const { data: profiles, error: profileError } = await supabase.from("public_profiles").select("id,display_name,username,avatar_url").in("id", ids);
+        if (profileError) return say("Imeshindikana kupakia wasifu: " + profileError.message);
+        const byId = new Map((profiles || []).map((profile) => [profile.id, profile]));
+        $("#sheet-content").innerHTML = ids.map((id) => {
+          const profile = byId.get(id);
+          const label = profile?.display_name || profile?.username || "Smart Chat user";
+          return '<a class="profile-social-person" href="./profile.html?user=' + encodeURIComponent(id) + '">' +
+            '<span class="profile-social-person-avatar">' + escapeHTML(label.slice(0, 1).toUpperCase()) + '</span>' +
+            '<span><strong>' + escapeHTML(label) + '</strong><small>' + escapeHTML(profile?.username ? "@" + profile.username : "") + '</small></span></a>';
+        }).join("");
+      }
+      sheet.classList.remove("hidden");
+    });
+  });
   if (!isOwner) {
     $("#profile-follow-toggle")?.addEventListener("click", async (event) => {
       const button = event.currentTarget;
