@@ -25,7 +25,14 @@ Deno.serve(async (req: Request) => {
     if (!chat.user.email_confirmed_at && !chat.user.phone_confirmed_at) return json({ error: "Verify the Smart Chat account before linking." }, 403);
     if (!zune.user.email_confirmed_at && !zune.user.phone_confirmed_at) return json({ error: "Verify the ZUNE Account before linking." }, 403);
     const body = await req.json().catch(() => ({}));
-    const action = body?.action === "unlink" ? "unlink" : "link";
+    const action = ["unlink", "status"].includes(body?.action) ? body.action : "link";
+    if (action === "status") {
+      const { data, error } = await admin.from("zune_identity_links")
+        .select("id,linked_at").eq("smart_chat_user_id", chat.user.id)
+        .eq("zune_user_id", zune.user.id).is("revoked_at", null).maybeSingle();
+      if (error) throw error;
+      return json({ linked: Boolean(data), linked_at: data?.linked_at || null });
+    }
     if (action === "unlink") {
       const { data, error } = await admin.from("zune_identity_links")
         .update({ revoked_at: new Date().toISOString() })
