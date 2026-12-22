@@ -27,8 +27,8 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
   if (req.headers.get("origin") !== "https://mrnehemiah.github.io") return json({ error: "Origin not allowed." }, 403);
   try {
-    const chatToken = (req.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "").trim();
-    const zuneToken = (req.headers.get("x-zune-authorization") || "").replace(/^Bearer\\s+/i, "").trim();
+    const chatToken = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+    const zuneToken = (req.headers.get("x-zune-authorization") || "").replace(/^Bearer\s+/i, "").trim();
     if (!chatToken || !zuneToken || chatToken === chatAnon || zuneToken === zuneAnon) {
       return json({ error: "Both signed-in sessions are required." }, 401);
     }
