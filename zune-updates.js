@@ -10,7 +10,7 @@ const labels={orders:"Oda",payments:"Malipo",delivery:"Usafirishaji",account:"Ak
 let me=null,items=[],filter="all",prefs={categories:{},in_app:true},channel=null;
 const security=n=>n.category==="security"||n.priority==="security";
 function enabled(n){return security(n)||prefs.in_app!==false&&prefs.categories?.[n.category]!==false}
-function safePath(path){return typeof path==="string"&&path.startsWith("/")&&!path.startsWith("//")&&!path.includes("\\")?path:"/home.html"}
+function safePath(path){return typeof path==="string"&&path.startsWith("/")&&!path.startsWith("//")&&!path.includes("\\")?path:"/smart-chat/home.html"}
 function time(v){const d=new Date(v);return Number.isNaN(+d)?"":d.toLocaleString(document.documentElement.lang==="en"?"en":"sw",{dateStyle:"medium",timeStyle:"short"})}
 function render(){
  const visible=items.filter(n=>enabled(n)&&(filter==="all"||filter==="unread"&&!n.read_at||filter==="important"&&n.priority!=="normal"));
