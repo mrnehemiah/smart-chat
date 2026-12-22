@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef8f3"><title>Connected Accounts — Smart Chat</title>
+<link rel="stylesheet" href="./style.css?v=26"><link rel="stylesheet" href="./app-theme.css?v=1">
+<style>
+:root{color-scheme:light dark;--ink:#193b30;--muted:#71867c;--green:#078b68}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% -12%,#d8f4e7 0,#eff7f2 55%,#eaf3ee 100%);color:var(--ink)}
+.link-page{width:min(100% - 28px,620px);margin:auto;padding:calc(22px + env(safe-area-inset-top)) 0 60px}
+.link-head{display:flex;align-items:center;gap:12px;margin-bottom:22px}.back{width:42px;height:42px;border-radius:14px;border:1px solid white;background:#fff;color:var(--green);font-size:24px;text-decoration:none;display:grid;place-items:center}.link-head h1{font-size:25px;margin:0}.link-head p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.link-card{background:#fff;border:1px solid white;border-radius:25px;padding:22px;box-shadow:0 12px 35px #174a3215}
+.link-brand{display:flex;align-items:center;gap:14px;margin-bottom:18px}.brand-icon{width:55px;height:55px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#eafff3,#bdebd4);color:#078b68;font-size:25px;font-weight:900}.link-brand h2{font-size:18px;margin:0}.link-brand p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.link-status{border-radius:15px;padding:14px;background:#f1f8f4;color:#456657;font-size:13px;line-height:1.5;margin:16px 0}
+.link-actions{display:grid;gap:10px}.action{min-height:48px;border:0;border-radius:15px;padding:12px 16px;font-weight:800;font-size:14px;cursor:pointer}.primary{background:linear-gradient(135deg,#0aa878,#087c60);color:white;box-shadow:0 7px 18px #078b6830}.secondary{background:#e9f6ef;color:#087c60}.danger{background:#fff0f0;color:#b13e3e}.action:disabled{opacity:.55;cursor:not-allowed}
+.link-help{font-size:12px;line-height:1.6;color:var(--muted);margin:18px 2px 0}.link-message{min-height:22px;margin:12px 0 0;text-align:center;font-size:12px;color:#087c60}
+@media(prefers-color-scheme:dark){body{background:#101d18;color:#e7f5ed}.link-card{background:#172b23;border-color:#294438}.link-status{background:#20382d;color:#b9d7c6}.link-brand p,.link-help{color:#a1b7ab}.secondary{background:#244638;color:#c5f2d8}}
+</style></head>
+<body><main class="link-page">
+<header class="link-head"><a class="back" href="./settings.html" aria-label="Back to settings">‹</a><div><h1>Connected Accounts</h1><p>Connect ZUNE with Smart Chat securely</p></div></header>
+<section class="link-card">
+<div class="link-brand"><div class="brand-icon">Z</div><div><h2>ZUNE Account</h2><p>Marketplace, services and Smart Chat notifications</p></div></div>
+<div class="link-status" id="link-status" role="status" aria-live="polite">Checking your signed-in accounts…</div>
+<div class="link-actions">
+<button class="action primary" id="link-connect" type="button" disabled>Connect ZUNE Account</button>
+<button class="action danger" id="link-disconnect" type="button" hidden>Disconnect accounts</button>
+<button class="action secondary" id="link-open-zune" type="button">Open ZUNE Account</button>
+</div>
+<p class="link-help">For security, Smart Chat verifies both active sessions directly with their respective Supabase Auth services. Your passwords are never sent to Smart Chat's linking function. Sign in to ZUNE in this browser, then return here to connect. One ZUNE account can connect to only one Smart Chat account at a time.</p>
+<p class="link-message" id="link-message" aria-live="polite"></p>
+</section></main>
+<script type="module" src="./account-link.js?v=1"></script></body></html>
