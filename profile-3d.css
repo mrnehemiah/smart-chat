@@ -443,3 +443,18 @@ body.premium-profile-body .profile-shell{
 .profile-settings-secondary:active{transform:scale(.985);background:rgba(106,226,193,.13);}
 #account-id-row strong{font-size:11px;letter-spacing:.035em;overflow-wrap:anywhere;}
 @media(max-width:390px){.premium-profile-actions button svg{width:17px!important;height:17px!important;flex-basis:17px}.profile-settings-secondary{min-height:38px}}
+
+
+/* Profile progress and QR additions */
+.profile-growth-card .profile-progress-track{height:9px;overflow:hidden;border-radius:999px;background:rgba(154,196,187,.16);border:1px solid rgba(154,206,196,.12)}
+.profile-growth-card .profile-progress-track>span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#39b98e,#9af0d3);transition:width .35s ease}
+.profile-progress-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;color:#b9d6ce;font-size:11px;line-height:1.45}
+.profile-progress-meta strong{color:#8cebd0;font-size:15px;font-variant-numeric:tabular-nums}
+.profile-progress-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.profile-progress-check{min-width:0;padding:9px 10px;border:1px solid rgba(151,206,199,.12);border-radius:11px;background:rgba(8,28,35,.25);color:#9db9b1;font-size:11px;line-height:1.35}
+.profile-progress-check.is-done{color:#9cebd1;border-color:rgba(90,205,162,.22);background:rgba(43,142,105,.1)}
+.profile-qr-wrap{display:grid;justify-items:center;gap:12px;padding:12px 4px 18px;text-align:center}
+#profile-qr-image{display:grid;place-items:center;min-height:240px;width:100%}
+#profile-qr-image canvas{max-width:100%;height:auto!important;border:10px solid #fff;border-radius:14px}
+.profile-qr-wrap .profile-save{width:100%;max-width:280px}
+@media(max-width:380px){.profile-progress-checks{grid-template-columns:1fr}.profile-progress-meta{align-items:flex-start;flex-direction:column;gap:4px}}
