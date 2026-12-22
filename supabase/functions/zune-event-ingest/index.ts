@@ -50,7 +50,7 @@ Deno.serve(async (req: Request) => {
     const priority = text(event.priority || "normal", 20);
     const titleSw = text(event.title_sw, 160), bodySw = text(event.body_sw, 1200);
     const titleEn = text(event.title_en, 160), bodyEn = text(event.body_en, 1200);
-    const actionPath = text(event.action_path || "/home.html", 500);
+    const actionPath = text(event.action_path || "/smart-chat/home.html", 500);
     if (!allowedSources.has(source) || !sourceEventId || !/^[0-9a-f-]{36}$/i.test(recipientZuneId) ||
         !/^[a-z][a-z0-9_.-]{1,79}$/.test(eventType) || !allowedCategories.has(category) ||
         !["normal", "important", "security"].includes(priority) || !titleSw || !titleEn ||
