@@ -24,6 +24,16 @@ Deno.serve(async (req: Request) => {
     if (chatError || !chat.user || zuneError || !zune.user) return json({ error: "One or both sessions are invalid." }, 401);
     if (!chat.user.email_confirmed_at && !chat.user.phone_confirmed_at) return json({ error: "Verify the Smart Chat account before linking." }, 403);
     if (!zune.user.email_confirmed_at && !zune.user.phone_confirmed_at) return json({ error: "Verify the ZUNE Account before linking." }, 403);
+    const body = await req.json().catch(() => ({}));
+    const action = body?.action === "unlink" ? "unlink" : "link";
+    if (action === "unlink") {
+      const { data, error } = await admin.from("zune_identity_links")
+        .update({ revoked_at: new Date().toISOString() })
+        .eq("smart_chat_user_id", chat.user.id).eq("zune_user_id", zune.user.id)
+        .is("revoked_at", null).select("id").maybeSingle();
+      if (error) throw error;
+      return json({ linked: false, unlinked: Boolean(data) });
+    }
 
     const [{ data: existingChat, error: existingChatError }, { data: existingZune, error: existingZuneError }] = await Promise.all([
       admin.from("zune_identity_links").select("id,zune_user_id,revoked_at").eq("smart_chat_user_id", chat.user.id).is("revoked_at", null).maybeSingle(),
@@ -33,13 +43,17 @@ Deno.serve(async (req: Request) => {
     if (existingZuneError) throw existingZuneError;
     if (existingChat && existingChat.zune_user_id !== zune.user.id) return json({ error: "This Smart Chat account is already linked to another ZUNE account." }, 409);
     if (existingZune && existingZune.smart_chat_user_id !== chat.user.id) return json({ error: "This ZUNE account is already linked to another Smart Chat account." }, 409);
-    if (existingChat && existingZune) return json({ linked: true, already_linked: true });
-
-    const { error } = await admin.from("zune_identity_links").insert({
-      smart_chat_user_id: chat.user.id, zune_user_id: zune.user.id, linked_at: new Date().toISOString()
-    });
-    if (error) throw error;
-    return json({ linked: true });
+    if (!existingChat || !existingZune) {
+      const { error } = await admin.from("zune_identity_links").insert({
+        smart_chat_user_id: chat.user.id, zune_user_id: zune.user.id, linked_at: new Date().toISOString()
+      });
+      if (error) throw error;
+    }
+    const { error: pendingError } = await admin.from("zune_system_notifications")
+      .update({ recipient_id: chat.user.id })
+      .eq("recipient_zune_user_id", zune.user.id).is("recipient_id", null);
+    if (pendingError) throw pendingError;
+    return json({ linked: true, already_linked: Boolean(existingChat && existingZune) });
   } catch (error) {
     console.error("zune-account-link:", error instanceof Error ? error.message : "unknown error");
     return json({ error: "Accounts could not be linked." }, 500);
